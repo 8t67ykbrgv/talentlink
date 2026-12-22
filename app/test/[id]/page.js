@@ -1,6 +1,5 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
-import { supabase } from '@/lib/supabase'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 
 export default function PasserTest() {
@@ -16,6 +15,13 @@ export default function PasserTest() {
   const [tabSwitches, setTabSwitches] = useState(0)
   const [warning, setWarning] = useState('')
   const [pasteCount, setPasteCount] = useState(0)
+  const [duration, setDuration] = useState(30)
+  const [poste, setPoste] = useState('')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [started, setStarted] = useState(false)
+  const [error, setError] = useState('')
+  const sentRef = useRef(false)
 
   useEffect(() => { fetchTest() }, [id])
 
@@ -56,7 +62,7 @@ export default function PasserTest() {
   }, [timeLeft])
 
   useEffect(() => {
-    if (questions.length === 0) return
+    if (questions.length === 0 || !started) return
     setQuestionTime(90)
     const timer = setInterval(() => {
       setQuestionTime(t => {
@@ -68,15 +74,30 @@ export default function PasserTest() {
       })
     }, 1000)
     return () => clearInterval(timer)
-  }, [current, questions.length])
+  }, [current, questions.length, started])
 
   async function fetchTest() {
-    const { data } = await supabase.from('tests').select('*, questions(*)').eq('id', id).single()
-    if (data) {
-      setQuestions(data.questions.sort((a,b) => a.position - b.position))
-      setTimeLeft(data.duration_minutes * 60)
-    }
+    try {
+      const res = await fetch(`/api/test/${id}`)
+      if (res.ok) {
+        const data = await res.json()
+        setQuestions(data.questions)
+        setDuration(data.test.duration_minutes)
+        setPoste(data.test.poste)
+      }
+    } catch (e) {}
     setLoading(false)
+  }
+
+  function startTest(e) {
+    e.preventDefault()
+    if (!name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
+      setError('Merci de renseigner un nom et un email valides.')
+      return
+    }
+    setError('')
+    setTimeLeft(duration * 60)
+    setStarted(true)
   }
 
   function selectAnswer(questionId, value) {
@@ -84,39 +105,46 @@ export default function PasserTest() {
   }
 
   async function submitTest() {
+    if (sentRef.current) return
+    sentRef.current = true
     setSubmitting(true)
-    let scoreTotal = 0
-    let scoreTech = 0, scoreSoft = 0, scoreLang = 0, scoreMetier = 0
-    let countTech = 0, countSoft = 0, countLang = 0, countMetier = 0
-
-    questions.forEach(q => {
-      const answer = answers[q.id]
-      let points = 0
-      if (q.type === 'qcm' && answer !== undefined && q.correct_answer?.index === answer) {
-        points = q.points
-      } else if (q.type !== 'qcm' && answer) {
-        points = Math.round(q.points * 0.7)
-      }
-      scoreTotal += points
-      if (q.category === 'tech') { scoreTech += points; countTech += q.points }
-      if (q.category === 'soft') { scoreSoft += points; countSoft += q.points }
-      if (q.category === 'lang') { scoreLang += points; countLang += q.points }
-      if (q.category === 'metier') { scoreMetier += points; countMetier += q.points }
-    })
-
-    const totalPoints = questions.reduce((a, q) => a + q.points, 0)
-    const globalScore = totalPoints > 0 ? Math.round(scoreTotal / totalPoints * 100) : 0
-    const techScore = countTech > 0 ? Math.round(scoreTech / countTech * 100) : 0
-    const softScore = countSoft > 0 ? Math.round(scoreSoft / countSoft * 100) : 0
-    const langScore = countLang > 0 ? Math.round(scoreLang / countLang * 100) : 0
-    const metierScore = countMetier > 0 ? Math.round(scoreMetier / countMetier * 100) : 0
-
-    const flagged = tabSwitches >= 3 || pasteCount >= 3
-    router.push(`/resultats?global=${globalScore}&tech=${techScore}&soft=${softScore}&lang=${langScore}&metier=${metierScore}&flagged=${flagged}&tabs=${tabSwitches}`)
+    try {
+      const res = await fetch('/api/submit-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ testId: id, name, email, answers, tabSwitches, pasteCount }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Erreur')
+      router.push(`/resultats?s=${data.sessionId}`)
+    } catch (e) {
+      sentRef.current = false
+      setSubmitting(false)
+      setTimeLeft(null)
+      setStarted(false)
+      setError(e.message || "Impossible d'enregistrer le test")
+    }
   }
 
   if (loading) return <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-400">Chargement du test...</div>
   if (questions.length === 0) return <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-400">Aucune question disponible</div>
+
+  if (!started) return (
+    <main className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
+      <form onSubmit={startTest} className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full">
+        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center mb-4"><span className="text-white text-sm font-bold">TL</span></div>
+        <h1 className="text-xl font-bold text-gray-900 mb-1">{poste || 'Test de compétences'}</h1>
+        <p className="text-sm text-gray-500 mb-6">{questions.length} questions · {duration} minutes. Votre score sera certifié et ajouté au Talent Pool si vous réussissez.</p>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet</label>
+        <input value={name} onChange={e => setName(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Sophie Martin" />
+        <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+        <input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="sophie@email.com" />
+        <p className="text-xs text-gray-400 mb-4">Le test est surveillé : changements d'onglet et copier-coller sont signalés au recruteur. Une seule tentative par email.</p>
+        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+        <button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition">Commencer le test →</button>
+      </form>
+    </main>
+  )
 
   const q = questions[current]
   const minutes = Math.floor(timeLeft / 60)

@@ -1,0 +1,19 @@
+import { NextResponse } from 'next/server'
+import { adminClient } from '@/lib/supabase-admin'
+
+export const dynamic = 'force-dynamic'
+
+// Résultat d'une session (l'identifiant de session est un UUID non devinable)
+export async function GET(_req, { params }) {
+  const { id } = await params
+  const db = adminClient()
+  const { data: s } = await db.from('scores')
+    .select('score_tech, score_soft, score_lang, score_metier, score_global, admitted, certificates(code), test_sessions(status)')
+    .eq('session_id', id).maybeSingle()
+  if (!s) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
+  const cert = Array.isArray(s.certificates) ? s.certificates[0] : s.certificates
+  return NextResponse.json({
+    global: s.score_global, tech: s.score_tech, soft: s.score_soft, lang: s.score_lang, metier: s.score_metier,
+    admitted: s.admitted, flagged: s.test_sessions?.status === 'flagged', code: cert?.code || null,
+  })
+}
