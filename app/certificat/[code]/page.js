@@ -109,7 +109,18 @@ function Certificat({ data }) {
     doc.setFontSize(8)
     doc.text(`Délivré le ${date}`, 60, 192, { align: 'center' })
     doc.text(`Code de vérification : ${code}`, 148.5, 192, { align: 'center' })
-    doc.text('talentlink.vercel.app', 237, 192, { align: 'center' })
+    const verifyUrl = `${window.location.origin}/verifier/${code}`
+    const QRCode = (await import('qrcode')).default
+    const qr = await QRCode.toDataURL(verifyUrl, { margin: 1, width: 300, color: { dark: '#0F172A', light: '#FFFFFF' } })
+    doc.setFillColor(255, 255, 255)
+    doc.roundedRect(246, 150, 30, 30, 2, 2, 'F')
+    doc.addImage(qr, 'PNG', 248, 152, 26, 26)
+    doc.setTextColor(150, 150, 150)
+    doc.setFontSize(7)
+    doc.text('Scannez pour vérifier', 261, 184, { align: 'center' })
+    doc.setTextColor(100, 100, 100)
+    doc.setFontSize(8)
+    doc.text(`Vérification : ${window.location.host}/verifier`, 237, 192, { align: 'center' })
 
     doc.save(`certificat-${name.replace(/\s+/g, '-')}-TalentLink.pdf`)
   }
@@ -169,6 +180,7 @@ function Certificat({ data }) {
             <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: 10, marginBottom: 4 }}>Code de vérification</div>
             <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12, fontFamily: 'monospace', letterSpacing: '0.1em' }}>{code}</div>
             <div style={{ color: 'rgba(255,255,255,0.2)', fontSize: 10, marginTop: 8 }}>Délivré le {date}</div>
+            <Link href={`/verifier/${code}`} style={{ color: '#F59E0B', fontSize: 11, marginTop: 8, display: 'inline-block' }}>Page de vérification publique →</Link>
           </div>
         </div>
 
