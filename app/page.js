@@ -1,332 +1,365 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-const NeuralBackground = dynamic(() => import('@/app/components/NeuralBackground'), { ssr: false })
-export default function Home() {
-  const [scrollY, setScrollY] = useState(0)
-  const [mounted, setMounted] = useState(false)
-  const canvasRef = useRef(null)
+import { useRef, useState, useEffect } from 'react'
+import { motion, useScroll, useTransform, useMotionValueEvent, useReducedMotion } from 'motion/react'
 
+const NeuralBackground = dynamic(() => import('@/app/components/NeuralBackground'), { ssr: false })
+
+const GOLD = 'linear-gradient(135deg, #B45309 0%, #F59E0B 40%, #FBBF24 60%, #CBD5E1 100%)'
+const wrap = { maxWidth: 1180, margin: '0 auto', padding: '0 28px' }
+
+function GoldText({ children }) {
+  return <span style={{ background: GOLD, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{children}</span>
+}
+
+/* ---------- Barre de navigation ---------- */
+function Nav() {
+  const [solid, setSolid] = useState(false)
   useEffect(() => {
-    setMounted(true)
-    const handleScroll = () => setScrollY(window.scrollY)
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    let animFrame
-    let nodes = []
-    function resize() {
-      // canvas
-      canvas.height = window.innerHeight
-      nodes = Array.from({ length: 60 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        r: Math.random() * 2 + 1
-      }))
-    }
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-      nodes.forEach(n => {
-        n.x += n.vx; n.y += n.vy
-        if (n.x < 0 || n.x > canvas.width) n.vx *= -1
-        if (n.y < 0 || n.y > canvas.height) n.vy *= -1
-        ctx.beginPath()
-        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(245,158,11,0.6)'
-        ctx.fill()
-      })
-      nodes.forEach((a, i) => {
-        nodes.slice(i + 1).forEach(b => {
-          const dist = Math.hypot(a.x - b.x, a.y - b.y)
-          if (dist < 120) {
-            ctx.beginPath()
-            ctx.moveTo(a.x, a.y)
-            ctx.lineTo(b.x, b.y)
-            ctx.strokeStyle = `rgba(245,158,11,${0.15 * (1 - dist / 120)})`
-            ctx.lineWidth = 0.8
-            ctx.stroke()
-          }
-        })
-      })
-      animFrame = requestAnimationFrame(draw)
-    }
-    setTimeout(() => {
-  resize()
-  draw()
-}, 100)
-    window.addEventListener('resize', resize)
-    return () => {
-      cancelAnimationFrame(animFrame)
-      window.removeEventListener('resize', resize)
-      window.removeEventListener('scroll', handleScroll)
-    }
+    const f = () => setSolid(window.scrollY > 40)
+    f(); window.addEventListener('scroll', f, { passive: true })
+    return () => window.removeEventListener('scroll', f)
   }, [])
   return (
-    <main style={{ fontFamily: 'sans-serif', background: '#FAFAF8', minHeight: '100vh', overflowX: 'hidden' }}>
+    <nav style={{
+      position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, height: 60,
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 28px',
+      background: solid ? 'rgba(15,23,42,0.88)' : 'transparent',
+      backdropFilter: solid ? 'saturate(180%) blur(20px)' : 'none',
+      WebkitBackdropFilter: solid ? 'saturate(180%) blur(20px)' : 'none',
+      borderBottom: solid ? '1px solid rgba(255,255,255,0.08)' : '1px solid transparent',
+      transition: 'all .4s ease',
+    }}>
+      <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+        <span style={{ width: 30, height: 30, borderRadius: 9, background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', display: 'grid', placeItems: 'center', color: '#0F172A', fontWeight: 800, fontSize: 13 }}>TL</span>
+        <span style={{ color: 'white', fontWeight: 700, fontSize: 16, letterSpacing: '-0.01em' }}>TalentLink</span>
+      </Link>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+        <Link className="tl-navlink" href="/offres" style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, textDecoration: 'none' }}>Offres</Link>
+        <Link className="tl-navlink" href="/verifier" style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, textDecoration: 'none' }}>Vérifier</Link>
+        <Link href="/login" style={{ background: 'white', color: '#0F172A', padding: '8px 18px', borderRadius: 100, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Connexion</Link>
+      </div>
+    </nav>
+  )
+}
 
-      <nav style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
-        background: scrollY > 50 ? 'rgba(250,250,248,0.95)' : 'transparent',
-        backdropFilter: scrollY > 50 ? 'blur(16px)' : 'none',
-        borderBottom: scrollY > 50 ? '1px solid rgba(180,150,80,0.15)' : 'none',
-        transition: 'all 0.4s ease', padding: '18px 48px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{
-            width: 38, height: 38, borderRadius: 10,
-            background: 'linear-gradient(135deg, #F59E0B, #FBBF24)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 12px rgba(245,158,11,0.4)'
-          }}>
-            <span style={{ color: 'white', fontWeight: 800, fontSize: 14 }}>TL</span>
+/* ---------- 1. Hero : le titre se dilate et s'efface au défilement ---------- */
+function Hero() {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -160])
+  const scale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.35])
+  const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0])
+  const bgY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 220])
+  return (
+    <section ref={ref} style={{ position: 'relative', height: '115vh', background: '#0F172A' }}>
+      <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
+        <motion.div style={{ position: 'absolute', inset: '-10% 0', y: bgY, opacity: 0.95 }}>
+          <NeuralBackground scrollY={0} />
+        </motion.div>
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(245,158,11,0.16), transparent 70%)' }} />
+        <motion.div style={{ y, scale, opacity, textAlign: 'center', position: 'relative', padding: '0 24px' }}>
+          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}
+            style={{ color: '#FBBF24', fontSize: 14, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 22 }}>
+            TalentLink
+          </motion.p>
+          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: .1 }}
+            style={{ fontSize: 'clamp(48px, 10.5vw, 148px)', fontWeight: 800, lineHeight: 0.98, letterSpacing: '-0.045em', color: 'white', margin: 0 }}>
+            Le talent<br />n'a pas de <GoldText>CV.</GoldText>
+          </motion.h1>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: .5 }}
+            style={{ color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(17px,2vw,24px)', maxWidth: 640, margin: '34px auto 40px', lineHeight: 1.5 }}>
+            Des tests de compétences. Des certificats infalsifiables. Un vivier de talents qui ne cesse de grandir.
+          </motion.p>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .7 }}
+            style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link href="/login" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A', padding: '15px 34px', borderRadius: 100, fontWeight: 700, fontSize: 16, textDecoration: 'none', boxShadow: '0 10px 40px rgba(245,158,11,0.4)' }}>Je recrute</Link>
+            <Link href="/offres" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)', color: 'white', padding: '15px 34px', borderRadius: 100, fontWeight: 600, fontSize: 16, textDecoration: 'none' }}>Je cherche un poste</Link>
+          </motion.div>
+        </motion.div>
+        <motion.div style={{ position: 'absolute', bottom: 28, left: '50%', x: '-50%', opacity }} animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
+          <div style={{ width: 22, height: 36, borderRadius: 12, border: '2px solid rgba(255,255,255,0.3)', display: 'flex', justifyContent: 'center', paddingTop: 7 }}>
+            <div style={{ width: 3, height: 8, borderRadius: 2, background: '#FBBF24' }} />
           </div>
-          <span style={{ fontWeight: 700, fontSize: 20, color: '#1A1A1A', letterSpacing: '-0.02em' }}>TalentLink</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
-          <Link href="/offres" style={{ color: '#4B5563', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>Offres</Link>
-          <Link href="/talent-pool" style={{ color: '#4B5563', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>Talent Pool</Link>
-          <Link href="/login" style={{ color: '#4B5563', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>Connexion</Link>
-          <Link href="/login" style={{
-            background: 'linear-gradient(135deg, #B45309, #F59E0B)',
-            color: 'white', padding: '10px 24px', borderRadius: 10,
-            fontSize: 14, fontWeight: 700, textDecoration: 'none',
-            boxShadow: '0 4px 15px rgba(245,158,11,0.35)'
-          }}>Commencer</Link>
-        </div>
-      </nav>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
 
-      <section style={{
-        minHeight: '100vh', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        position: 'relative', overflow: 'hidden',
-        background: '#0F172A',
-        paddingTop: 80
-      }}>
-        <NeuralBackground scrollY={scrollY} />
-        <div style={{
-          position: 'absolute', width: 800, height: 800, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(251,191,36,0.08) 0%, transparent 70%)',
-          top: -200, right: -200, transform: `translateY(${scrollY * 0.2}px)`
-        }} />
-        <div style={{
-          position: 'absolute', width: 500, height: 500, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(180,83,9,0.06) 0%, transparent 70%)',
-          bottom: 0, left: -100, transform: `translateY(${scrollY * -0.15}px)`
-        }} />
+/* ---------- 2. Manifeste : les mots s'allument au fil du défilement ---------- */
+function Word({ word, range, progress }) {
+  const opacity = useTransform(progress, range, [0.14, 1])
+  return <motion.span style={{ opacity, display: 'inline-block', marginRight: '0.28em' }}>{word}</motion.span>
+}
+function Manifesto() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.6'] })
+  const text = "Un CV raconte ce que vous dites. Un test prouve ce que vous savez. Ici, on ne juge ni un nom, ni une école, ni une photo. Seulement ce que vous savez faire."
+  const words = text.split(' ')
+  return (
+    <section ref={ref} style={{ background: '#0F172A', padding: '18vh 0' }}>
+      <p style={{ ...wrap, maxWidth: 1000, fontSize: 'clamp(30px, 5vw, 64px)', fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.03em', color: 'white' }}>
+        {words.map((w, i) => {
+          const start = (i / words.length) * 0.85, end = start + 0.12
+          return <Word key={i} word={w} progress={scrollYProgress} range={[start, Math.min(end, 1)]} />
+        })}
+      </p>
+    </section>
+  )
+}
 
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 8,
-          background: 'white', border: '1px solid rgba(245,158,11,0.25)',
-          borderRadius: 100, padding: '7px 18px', marginBottom: 36,
-          boxShadow: '0 2px 16px rgba(245,158,11,0.12)',
-          position: 'relative', zIndex: 10,
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-          transition: 'all 0.8s ease'
-        }}>
-          <span style={{ fontSize: 14 }}>🏆</span>
-          <span style={{ fontSize: 12, color: '#B45309', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Recrutement par compétences certifiées</span>
-        </div>
-
-        <h1 style={{
-          fontSize: 'clamp(44px, 8vw, 88px)', fontWeight: 800, lineHeight: 1.05,
-          letterSpacing: '-0.03em', textAlign: 'center', maxWidth: 900,
-          color: 'white', marginBottom: 28, padding: '0 24px',
-          position: 'relative', zIndex: 10,
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(30px)',
-          transition: 'all 0.8s ease 0.1s'
-        }}>
-          Montez sur le{' '}
-          <span style={{
-            background: 'linear-gradient(135deg, #B45309 0%, #F59E0B 40%, #FBBF24 60%, #94A3B8 80%, #CBD5E1 100%)',
-            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text', display: 'inline-block'
-          }}>podium</span>
-        </h1>
-
-        <p style={{
-          fontSize: 20, color: '#64748B', lineHeight: 1.7, textAlign: 'center',
-          maxWidth: 560, marginBottom: 44, padding: '0 24px', fontWeight: 400,
-          position: 'relative', zIndex: 10,
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-          transition: 'all 0.8s ease 0.2s'
-        }}>
-          Les meilleurs talents certifiés. Les recruteurs qui trouvent vrai. Une plateforme qui récompense la compétence.
-        </p>
-
-        <div style={{
-          display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center',
-          marginBottom: 80, padding: '0 24px', position: 'relative', zIndex: 10,
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-          transition: 'all 0.8s ease 0.3s'
-        }}>
-          <Link href="/login" style={{
-            background: 'linear-gradient(135deg, #B45309, #F59E0B)',
-            color: 'white', padding: '16px 40px', borderRadius: 14,
-            fontSize: 16, fontWeight: 700, textDecoration: 'none',
-            boxShadow: '0 8px 30px rgba(245,158,11,0.4)'
-          }}>Je recrute 🏆</Link>
-          <Link href="/offres" style={{
-            background: 'white', color: '#1A1A1A',
-            border: '1.5px solid rgba(0,0,0,0.1)',
-            padding: '16px 40px', borderRadius: 14,
-            fontSize: 16, fontWeight: 700, textDecoration: 'none',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.06)'
-          }}>Je cherche un poste →</Link>
-        </div>
-
-        <div style={{
-          display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
-          gap: 4, marginBottom: -2, position: 'relative', zIndex: 10,
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(40px)',
-          transition: 'all 1s ease 0.4s'
-        }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'linear-gradient(135deg, #94A3B8, #CBD5E1)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 20px rgba(148,163,184,0.4)', fontSize: 20 }}>👤</div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: '#94A3B8' }}>2</div>
-            <div style={{ width: 120, height: 100, background: 'linear-gradient(180deg, #CBD5E1 0%, #94A3B8 100%)', borderRadius: '8px 8px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ fontSize: 28 }}>🥈</span></div>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-            <div style={{ fontSize: 28 }}>👑</div>
-            <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'linear-gradient(135deg, #F59E0B, #FBBF24)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 30px rgba(245,158,11,0.5)', fontSize: 24, border: '3px solid #FBBF24' }}>👤</div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#F59E0B' }}>1</div>
-            <div style={{ width: 140, height: 140, background: 'linear-gradient(180deg, #FBBF24 0%, #F59E0B 50%, #D97706 100%)', borderRadius: '8px 8px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 -8px 40px rgba(245,158,11,0.3)' }}><span style={{ fontSize: 36 }}>🥇</span></div>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'linear-gradient(135deg, #CD7C2F, #B45309)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 20px rgba(180,83,9,0.3)', fontSize: 18 }}>👤</div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#B45309' }}>3</div>
-            <div style={{ width: 110, height: 70, background: 'linear-gradient(180deg, #CD7C2F 0%, #B45309 100%)', borderRadius: '8px 8px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ fontSize: 24 }}>🥉</span></div>
+/* ---------- 3. Scénario épinglé : l'offre, le test, le certificat ---------- */
+function MockOffer() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div style={{ color: '#FBBF24', fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 6 }}>Nouvelle offre</div>
+      <div style={{ color: 'white', fontSize: 26, fontWeight: 800, marginBottom: 22, letterSpacing: '-0.02em' }}>Data Engineer</div>
+      {[['Technique', 50, 'linear-gradient(90deg,#B45309,#F59E0B)'], ['Soft skills', 25, 'linear-gradient(90deg,#94A3B8,#CBD5E1)'], ['Langue', 15, 'linear-gradient(90deg,#CD7C2F,#FBBF24)'], ['Métier', 10, 'linear-gradient(90deg,#64748B,#94A3B8)']].map(([l, v, bg], i) => (
+        <div key={l} style={{ marginBottom: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: 'rgba(255,255,255,0.7)', fontSize: 13, marginBottom: 6 }}><span>{l}</span><span style={{ color: 'white', fontWeight: 600 }}>{v}%</span></div>
+          <div style={{ height: 8, background: 'rgba(255,255,255,0.08)', borderRadius: 6 }}>
+            <motion.div initial={{ width: 0 }} whileInView={{ width: `${v * 1.8}%` }} transition={{ duration: 1, delay: i * 0.12 }} style={{ height: 8, background: bg, borderRadius: 6 }} />
           </div>
         </div>
-        <div style={{ width: '100%', maxWidth: 440, height: 8, position: 'relative', zIndex: 10, background: 'linear-gradient(90deg, transparent, rgba(245,158,11,0.2), rgba(245,158,11,0.4), rgba(245,158,11,0.2), transparent)', borderRadius: 4 }} />
-      </section>
-      <section style={{ padding: '100px 48px', background: 'white' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 64 }}>
-            <h2 style={{ fontSize: 48, fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em', marginBottom: 16 }}>
-              Deux canaux,{' '}
-              <span style={{ background: 'linear-gradient(135deg, #B45309, #F59E0B)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>un seul outil</span>
-            </h2>
-            <p style={{ fontSize: 18, color: '#64748B' }}>Offres ouvertes ou chasse directe dans le Talent Pool.</p>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20 }}>
-            {[
-              { medal: '🏆', title: 'Tests sur mesure', desc: 'QCM, code, questions ouvertes. Vos critères, vos pondérations.', bg: '#FFFBEB', border: 'rgba(245,158,11,0.2)' },
-              { medal: '🥇', title: 'Talent Pool certifié', desc: "Browsez des profils vérifiés. Recrutez sans publier d'offre.", bg: '#FEF9EE', border: 'rgba(245,158,11,0.15)' },
-              { medal: '🤖', title: 'Correction IA', desc: 'Les réponses ouvertes notées par IA avec justification détaillée.', bg: '#F8F6F0', border: 'rgba(180,83,9,0.1)' },
-              { medal: '🛡️', title: 'Anti-triche intégré', desc: "Détection des changements d'onglet, timer par question, surveillance.", bg: '#FAFAF8', border: 'rgba(0,0,0,0.06)' },
-            ].map((f, i) => (
-              <div key={i} style={{ background: f.bg, borderRadius: 20, padding: '28px 24px', border: `1px solid ${f.border}`, cursor: 'default', transition: 'transform 0.2s, box-shadow 0.2s' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-6px)'; e.currentTarget.style.boxShadow = '0 16px 40px rgba(245,158,11,0.12)' }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none' }}>
-                <div style={{ fontSize: 32, marginBottom: 16 }}>{f.medal}</div>
-                <h3 style={{ fontSize: 18, fontWeight: 700, color: '#0F172A', marginBottom: 8 }}>{f.title}</h3>
-                <p style={{ fontSize: 14, color: '#64748B', lineHeight: 1.6 }}>{f.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ padding: '100px 48px', background: '#FFFBEB' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
-          <h2 style={{ fontSize: 44, fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em', marginBottom: 60 }}>De l'offre au podium</h2>
-          <div style={{ display: 'flex', gap: 0, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'center' }}>
-            {[
-              { icon: '📋', title: 'Publiez une offre', desc: 'Créez votre test en quelques minutes' },
-              { icon: '👥', title: 'Les candidats postulent', desc: 'Ils passent le test certifiant' },
-              { icon: '🤖', title: 'Correction automatique', desc: 'Scores en temps réel' },
-              { icon: '🏆', title: 'Le meilleur monte', desc: 'Recrutez sur la compétence réelle' },
-            ].map((s, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 0 }}>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 160, padding: '0 8px' }}>
-                  <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'linear-gradient(135deg, #F59E0B, #FBBF24)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, marginBottom: 12, boxShadow: '0 4px 20px rgba(245,158,11,0.3)' }}>{s.icon}</div>
-                  <div style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', marginBottom: 6 }}>{s.title}</div>
-                  <div style={{ fontSize: 13, color: '#64748B', lineHeight: 1.5 }}>{s.desc}</div>
-                </div>
-                {i < 3 && <div style={{ marginTop: 26, color: '#F59E0B', fontSize: 20 }}>→</div>}
-              </div>
-            ))}
+      ))}
+      <div style={{ marginTop: 18, color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>Seuil d'admission · 70 %</div>
+    </div>
+  )
+}
+function MockTest() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 18 }}>
+        <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>Question 3 / 12</span>
+        <span style={{ color: '#FBBF24', fontWeight: 700, fontSize: 14 }}>⏱ 0:48</span>
+      </div>
+      <div style={{ color: 'white', fontSize: 20, fontWeight: 700, lineHeight: 1.3, marginBottom: 20, letterSpacing: '-0.01em' }}>Que signifie ETL dans un pipeline de données ?</div>
+      {['Edit, Test, Launch', 'Extract, Transform, Load', 'Encode, Transfer, Link'].map((o, i) => (
+        <div key={o} style={{ padding: '12px 16px', borderRadius: 12, marginBottom: 10, fontSize: 14, color: i === 1 ? '#0F172A' : 'rgba(255,255,255,0.8)', fontWeight: i === 1 ? 700 : 400, background: i === 1 ? 'linear-gradient(135deg,#F59E0B,#FBBF24)' : 'rgba(255,255,255,0.06)', border: i === 1 ? 'none' : '1px solid rgba(255,255,255,0.1)' }}>{o}</div>
+      ))}
+      <div style={{ marginTop: 14, color: 'rgba(255,255,255,0.4)', fontSize: 12 }}>🛡 Session surveillée : onglets et copier-coller détectés</div>
+    </div>
+  )
+}
+function MockCertificate() {
+  const cells = Array.from({ length: 49 }, (_, i) => ((i * 7 + (i % 5) * 3) % 3) !== 0)
+  return (
+    <div style={{ width: '100%', textAlign: 'center' }}>
+      <div style={{ display: 'inline-block', background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', borderRadius: 8, padding: '4px 12px', marginBottom: 12 }}><span style={{ color: '#0F172A', fontWeight: 800, fontSize: 12 }}>TalentLink</span></div>
+      <div style={{ color: '#FBBF24', fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', marginBottom: 6 }}>Certificat de compétences</div>
+      <div style={{ color: 'white', fontSize: 22, fontWeight: 800, marginBottom: 2 }}>Sophie Martin</div>
+      <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, marginBottom: 16 }}>Data Engineer</div>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22 }}>
+        <div style={{ width: 84, height: 84, borderRadius: '50%', background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', display: 'grid', placeItems: 'center', boxShadow: '0 10px 36px rgba(245,158,11,0.45)' }}><span style={{ color: '#0F172A', fontSize: 26, fontWeight: 800 }}>90%</span></div>
+        <div style={{ background: 'white', padding: 7, borderRadius: 8 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 7px)', gap: 1 }}>
+            {cells.map((on, i) => <div key={i} style={{ width: 7, height: 7, background: on ? '#0F172A' : 'white' }} />)}
           </div>
         </div>
-      </section>
+      </div>
+      <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 14, fontFamily: 'monospace', letterSpacing: '0.1em' }}>Vérifiable : 5F2F3E33</div>
+    </div>
+  )
+}
 
-      <section style={{ padding: '100px 48px', background: 'white' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 64 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#F0FDF4', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 100, padding: '6px 16px', marginBottom: 24 }}>
-              <span style={{ fontSize: 14 }}>🌱</span>
-              <span style={{ fontSize: 12, color: '#16A34A', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Recrutement responsable</span>
+const STEPS = [
+  { n: '01', title: 'Le recruteur définit ce qui compte.', text: "Une offre, un test, des critères pondérés à sa façon : technique, soft skills, langue, métier. Le score reflète vraiment le poste.", Visual: MockOffer },
+  { n: '02', title: 'Le candidat prouve ce qu\'il sait.', text: "QCM, code, questions ouvertes, mises en situation. Chronométré, surveillé, identique pour tous.", Visual: MockTest },
+  { n: '03', title: 'Le résultat devient un certificat.', text: "Score détaillé, PDF et QR code. N'importe qui peut en vérifier l'authenticité en quelques secondes.", Visual: MockCertificate },
+]
+function Scrolly() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const [step, setStep] = useState(0)
+  useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(Math.min(2, Math.floor(v * 3 - 0.0001 + 0.0001))))
+  return (
+    <section ref={ref} style={{ position: 'relative', height: '380vh', background: 'linear-gradient(180deg,#0F172A,#111c33 50%,#0F172A)' }}>
+      <div style={{ position: 'sticky', top: 0, height: '100vh', display: 'flex', alignItems: 'center' }}>
+        <div style={{ ...wrap, width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 56, alignItems: 'center' }}>
+          <div>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 28 }}>
+              {STEPS.map((_, i) => <div key={i} style={{ height: 4, width: i === step ? 48 : 20, borderRadius: 4, background: i === step ? '#FBBF24' : 'rgba(255,255,255,0.18)', transition: 'all .5s ease' }} />)}
             </div>
-            <h2 style={{ fontSize: 44, fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em', marginBottom: 16 }}>
-              Zéro discrimination,{' '}
-              <span style={{ background: 'linear-gradient(135deg, #16A34A, #4ADE80)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>100% compétences</span>
-            </h2>
-            <p style={{ fontSize: 18, color: '#64748B', maxWidth: 560, margin: '0 auto', lineHeight: 1.7 }}>TalentLink élimine les biais inconscients du recrutement. Le CV devient invisible — seule la compétence compte.</p>
+            <div style={{ position: 'relative', minHeight: 240 }}>
+              {STEPS.map((s, i) => (
+                <div key={s.n} style={{ position: i === 0 ? 'relative' : 'absolute', top: 0, left: 0, right: 0, opacity: i === step ? 1 : 0, transform: i === step ? 'none' : `translateY(${i < step ? -30 : 30}px)`, transition: 'all .6s ease', pointerEvents: i === step ? 'auto' : 'none' }}>
+                  <div style={{ color: '#F59E0B', fontWeight: 800, fontSize: 15, marginBottom: 14 }}>{s.n}</div>
+                  <h2 style={{ color: 'white', fontSize: 'clamp(30px,4.4vw,56px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.035em', margin: '0 0 20px' }}>{s.title}</h2>
+                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 19, lineHeight: 1.55, maxWidth: 460, margin: 0 }}>{s.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
-            {[
-              { icon: '🙈', title: 'CV invisible', desc: "Le nom, l'école, l'âge et l'origine ne sont pas visibles. Le recruteur juge uniquement le score." },
-              { icon: '⚖️', title: 'Égalité des chances', desc: "Un autodidacte et un diplômé d'HEC passent le même test. Le meilleur gagne." },
-              { icon: '📊', title: 'Score objectif', desc: 'Les décisions sont basées sur des données mesurables, pas sur des impressions subjectives.' },
-              { icon: '🏛️', title: 'Conformité légale', desc: "Aligné avec la loi française sur la non-discrimination à l'embauche (Art. L1132-1 du Code du travail)." },
-              { icon: '🌍', title: 'Diversité & inclusion', desc: 'Les biais liés au genre, à l\'origine ou au parcours sont structurellement éliminés du processus.' },
-              { icon: '🔍', title: 'Transparence totale', desc: 'Chaque candidat reçoit son score détaillé. Le processus est traçable et auditable.' },
-            ].map((f, i) => (
-              <div key={i} style={{ background: '#F0FDF4', borderRadius: 20, padding: '28px 24px', border: '1px solid rgba(34,197,94,0.15)', transition: 'transform 0.2s, box-shadow 0.2s' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 12px 30px rgba(34,197,94,0.1)' }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none' }}>
-                <div style={{ fontSize: 32, marginBottom: 14 }}>{f.icon}</div>
-                <h3 style={{ fontSize: 17, fontWeight: 700, color: '#0F172A', marginBottom: 8 }}>{f.title}</h3>
-                <p style={{ fontSize: 14, color: '#64748B', lineHeight: 1.6 }}>{f.desc}</p>
-              </div>
-            ))}
-          </div>
-          <div style={{ marginTop: 48, padding: '32px 40px', borderRadius: 20, background: 'linear-gradient(135deg, #0F172A, #1E293B)', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-            <p style={{ fontSize: 20, color: 'white', fontStyle: 'italic', marginBottom: 12, fontFamily: 'Georgia, serif', lineHeight: 1.6, position: 'relative' }}>"La compétence n'a pas de genre, pas d'origine, pas d'école. Elle se prouve."</p>
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', position: 'relative' }}>La promesse TalentLink</p>
+          <div style={{ display: 'grid', placeItems: 'center' }}>
+            <div style={{ width: '100%', maxWidth: 420, minHeight: 380, borderRadius: 32, padding: 32, display: 'grid', alignItems: 'center', background: 'linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03))', border: '1px solid rgba(255,255,255,0.14)', boxShadow: '0 40px 100px rgba(0,0,0,0.5), 0 0 80px rgba(245,158,11,0.08)', backdropFilter: 'blur(10px)' }}>
+              {STEPS.map(({ Visual }, i) => i === step && (
+                <motion.div key={i} initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .55 }}>
+                  <Visual />
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
+  )
+}
 
-      <section style={{ margin: '0 40px 80px', borderRadius: 28, padding: '80px 48px', textAlign: 'center', background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #0F172A 100%)', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: -100, left: '50%', transform: 'translateX(-50%)', width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%)' }} />
-        <div style={{ fontSize: 48, marginBottom: 20 }}>🏆</div>
-        <h2 style={{ fontSize: 44, fontWeight: 800, color: 'white', letterSpacing: '-0.02em', marginBottom: 16, position: 'relative' }}>
-          Prêt à recruter les{' '}
-          <span style={{ background: 'linear-gradient(135deg, #F59E0B, #FBBF24)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>vrais talents</span> ?
+/* ---------- 4. Podium : les marches montent au défilement ---------- */
+function Podium() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'center 0.55'] })
+  const g = useTransform(scrollYProgress, [0.25, 1], [0, 1])
+  const s = useTransform(scrollYProgress, [0.1, 0.8], [0, 1])
+  const b = useTransform(scrollYProgress, [0, 0.65], [0, 1])
+  const cols = [
+    { label: '2', h: 220, sc: s, bg: 'linear-gradient(180deg,#E2E8F0,#94A3B8)', name: 'Argent' },
+    { label: '1', h: 300, sc: g, bg: 'linear-gradient(180deg,#FDE68A,#F59E0B 55%,#B45309)', name: 'Or' },
+    { label: '3', h: 160, sc: b, bg: 'linear-gradient(180deg,#E0A468,#B45309)', name: 'Bronze' },
+  ]
+  return (
+    <section ref={ref} style={{ background: '#FAFAF8', padding: '16vh 0 0', overflow: 'hidden' }}>
+      <div style={{ ...wrap, textAlign: 'center' }}>
+        <h2 style={{ fontSize: 'clamp(38px,6.4vw,92px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: '#0F172A', margin: '0 0 22px' }}>
+          Tout le monde<br />mérite son <GoldText>podium.</GoldText>
         </h2>
-        <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.6)', marginBottom: 40, position: 'relative' }}>Rejoignez TalentLink. Gratuit pour commencer.</p>
-        <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', position: 'relative' }}>
-          <Link href="/login" style={{ background: 'linear-gradient(135deg, #F59E0B, #FBBF24)', color: '#0F172A', padding: '16px 40px', borderRadius: 14, fontSize: 16, fontWeight: 800, textDecoration: 'none', boxShadow: '0 8px 30px rgba(245,158,11,0.3)' }}>Créer un compte recruteur</Link>
-          <Link href="/offres" style={{ background: 'rgba(255,255,255,0.08)', color: 'white', border: '1px solid rgba(255,255,255,0.15)', padding: '16px 40px', borderRadius: 14, fontSize: 16, fontWeight: 700, textDecoration: 'none' }}>Voir les offres</Link>
+        <p style={{ color: '#64748B', fontSize: 'clamp(17px,1.8vw,22px)', maxWidth: 620, margin: '0 auto 70px', lineHeight: 1.5 }}>
+          Même sans être recruté, chaque candidat qui franchit le seuil entre dans le Talent Pool certifié, consultable par tous les recruteurs.
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 10 }}>
+          {cols.map((c) => (
+            <div key={c.label} style={{ width: 'min(30vw, 190px)' }}>
+              <div style={{ height: c.h, position: 'relative' }}>
+                <motion.div style={{ scaleY: c.sc, transformOrigin: 'bottom', height: '100%', background: c.bg, borderRadius: '16px 16px 0 0', boxShadow: '0 -10px 50px rgba(245,158,11,0.18)', display: 'grid', placeItems: 'center' }}>
+                  <span style={{ fontSize: 'clamp(40px,7vw,84px)', fontWeight: 800, color: 'rgba(15,23,42,0.85)' }}>{c.label}</span>
+                </motion.div>
+              </div>
+            </div>
+          ))}
         </div>
-      </section>
+        <div style={{ height: 6, maxWidth: 640, margin: '0 auto', background: 'linear-gradient(90deg,transparent,#F59E0B,transparent)' }} />
+      </div>
+    </section>
+  )
+}
 
-      <footer style={{ padding: '32px 48px', borderTop: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 8, background: 'linear-gradient(135deg, #F59E0B, #FBBF24)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 8px rgba(245,158,11,0.3)' }}>
-            <span style={{ color: 'white', fontWeight: 800, fontSize: 11 }}>TL</span>
-          </div>
-          <span style={{ fontWeight: 700, color: '#1A1A1A', fontSize: 15 }}>TalentLink</span>
+/* ---------- 5. Défilement horizontal : l'engagement RSE ---------- */
+const CARDS = [
+  { icon: '🙈', title: 'Zéro CV', text: "Ni nom, ni âge, ni école, ni photo ne comptent dans le score. Seules les réponses parlent." },
+  { icon: '⚖️', title: 'Mêmes questions pour tous', text: "Chaque candidat d'une offre passe exactement le même test, avec le même temps." },
+  { icon: '🔍', title: 'Un score transparent', text: "Le recruteur fixe ses critères et leurs poids. Le candidat voit son résultat détaillé." },
+  { icon: '🛡️', title: 'Anti-triche intégré', text: "Changements d'onglet et copier-coller détectés et signalés. L'effort reste honnête." },
+  { icon: '✅', title: 'Certificat vérifiable', text: "Chaque certificat porte un code et un QR code : impossible de le falsifier sans se faire voir." },
+]
+function Horizontal() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const x = useTransform(scrollYProgress, [0.05, 0.95], ['0%', '-62%'])
+  return (
+    <section ref={ref} style={{ position: 'relative', height: '420vh', background: '#0F172A' }}>
+      <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <div style={{ ...wrap, width: '100%', marginBottom: 40 }}>
+          <p style={{ color: '#FBBF24', fontSize: 14, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 14px' }}>Engagement RSE</p>
+          <h2 style={{ color: 'white', fontSize: 'clamp(34px,5.6vw,76px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, margin: 0 }}>
+            Recruter sans <GoldText>biais.</GoldText>
+          </h2>
         </div>
-        <p style={{ fontSize: 13, color: '#94A3B8' }}>© 2026 TalentLink · Recrutement par compétences</p>
-        <div style={{ display: 'flex', gap: 24 }}>
-          <Link href="/offres" style={{ fontSize: 13, color: '#64748B', textDecoration: 'none' }}>Offres</Link>
-          <Link href="/talent-pool" style={{ fontSize: 13, color: '#64748B', textDecoration: 'none' }}>Talent Pool</Link>
-          <Link href="/login" style={{ fontSize: 13, color: '#64748B', textDecoration: 'none' }}>Connexion</Link>
+        <motion.div style={{ x, display: 'flex', gap: 22, paddingLeft: 'max(28px, calc((100vw - 1180px) / 2 + 28px))', width: 'max-content' }}>
+          {CARDS.map((c) => (
+            <div key={c.title} style={{ width: 'min(78vw, 400px)', minHeight: 300, borderRadius: 28, padding: 32, background: 'linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03))', border: '1px solid rgba(255,255,255,0.12)' }}>
+              <div style={{ fontSize: 40, marginBottom: 26 }}>{c.icon}</div>
+              <h3 style={{ color: 'white', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 12px' }}>{c.title}</h3>
+              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: 0 }}>{c.text}</p>
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- 6. Deux portes d'entrée, en parallaxe ---------- */
+function Float({ children, speed, style }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], [speed, -speed])
+  return <motion.div ref={ref} style={{ y, ...style }}>{children}</motion.div>
+}
+function TwoDoors() {
+  return (
+    <section style={{ background: '#FAFAF8', padding: '18vh 0' }}>
+      <div style={wrap}>
+        <h2 style={{ fontSize: 'clamp(36px,6vw,84px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: '#0F172A', textAlign: 'center', margin: '0 0 80px' }}>
+          Deux façons de<br /><GoldText>trouver le bon.</GoldText>
+        </h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 28, alignItems: 'start' }}>
+          <Float speed={50}>
+            <div style={{ borderRadius: 32, padding: 40, background: '#0F172A', minHeight: 360 }}>
+              <div style={{ color: '#FBBF24', fontWeight: 700, fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 18 }}>Les offres</div>
+              <h3 style={{ color: 'white', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px' }}>Publiez, les talents viennent.</h3>
+              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Créez une offre et son test. Partagez le lien. Les candidats sont classés par score, du meilleur au plus à l'aise.</p>
+              <Link href="/login" style={{ color: '#FBBF24', fontWeight: 700, textDecoration: 'none' }}>Publier une offre →</Link>
+            </div>
+          </Float>
+          <Float speed={-50}>
+            <div style={{ borderRadius: 32, padding: 40, background: 'linear-gradient(160deg,#FEF3C7,#FDE68A)', minHeight: 360 }}>
+              <div style={{ color: '#B45309', fontWeight: 700, fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 18 }}>Le Talent Pool</div>
+              <h3 style={{ color: '#0F172A', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px' }}>Allez chercher, sans attendre.</h3>
+              <p style={{ color: '#78350F', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Parcourez les profils certifiés, filtrez par compétence, lisez leur radar, et invitez directement par email.</p>
+              <Link href="/login" style={{ color: '#0F172A', fontWeight: 700, textDecoration: 'none' }}>Explorer le vivier →</Link>
+            </div>
+          </Float>
         </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- 7. Appel final ---------- */
+function Final() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] })
+  const scale = useTransform(scrollYProgress, [0, 1], [0.82, 1])
+  const radius = useTransform(scrollYProgress, [0, 1], [90, 0])
+  return (
+    <section ref={ref} style={{ background: '#FAFAF8' }}>
+      <motion.div style={{ scale, borderRadius: radius, background: '#0F172A', padding: '16vh 24px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 60% at 50% 100%, rgba(245,158,11,0.28), transparent 70%)' }} />
+        <h2 style={{ position: 'relative', color: 'white', fontSize: 'clamp(40px,8vw,112px)', fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1, margin: '0 0 28px' }}>
+          Montez sur le<br /><GoldText>podium.</GoldText>
+        </h2>
+        <p style={{ position: 'relative', color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(17px,2vw,22px)', maxWidth: 520, margin: '0 auto 40px' }}>Prouvez ce que vous savez. Trouvez ceux qui savent.</p>
+        <div style={{ position: 'relative', display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link href="/login" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A', padding: '16px 38px', borderRadius: 100, fontWeight: 700, fontSize: 17, textDecoration: 'none', boxShadow: '0 10px 40px rgba(245,158,11,0.4)' }}>Commencer</Link>
+          <Link href="/offres" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)', color: 'white', padding: '16px 38px', borderRadius: 100, fontWeight: 600, fontSize: 17, textDecoration: 'none' }}>Voir les offres</Link>
+        </div>
+      </motion.div>
+      <footer style={{ ...wrap, padding: '36px 28px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, color: '#94A3B8', fontSize: 14 }}>
+        <span>© TalentLink</span>
+        <span style={{ display: 'flex', gap: 20 }}>
+          <Link href="/offres" style={{ color: '#94A3B8', textDecoration: 'none' }}>Offres</Link>
+          <Link href="/verifier" style={{ color: '#94A3B8', textDecoration: 'none' }}>Vérifier un certificat</Link>
+          <Link href="/login" style={{ color: '#94A3B8', textDecoration: 'none' }}>Connexion</Link>
+        </span>
       </footer>
+    </section>
+  )
+}
 
+export default function Home() {
+  return (
+    <main style={{ background: '#0F172A', overflowX: 'clip' }}>
+      <Nav />
+      <Hero />
+      <Manifesto />
+      <Scrolly />
+      <Podium />
+      <Horizontal />
+      <TwoDoors />
+      <Final />
     </main>
   )
 }

@@ -130,9 +130,9 @@ export default function PasserTest() {
   if (questions.length === 0) return <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-400">Aucune question disponible</div>
 
   if (!started) return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
-      <form onSubmit={startTest} className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full">
-        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center mb-4"><span className="text-white text-sm font-bold">TL</span></div>
+    <main className="min-h-screen flex items-center justify-center p-6" style={{ background: 'radial-gradient(ellipse at top, #1E293B 0%, #0F172A 60%)' }}>
+      <form onSubmit={startTest} className="tl-rise bg-white rounded-3xl p-8 max-w-md w-full" style={{ boxShadow: '0 30px 80px rgba(0,0,0,0.45)', border: '1px solid rgba(245,158,11,0.35)' }}>
+        <div className="inline-block rounded-lg px-3 py-1 mb-4" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)' }}><span className="text-xs font-extrabold" style={{ color: '#0F172A' }}>TalentLink</span></div>
         <h1 className="text-xl font-bold text-gray-900 mb-1">{poste || 'Test de compétences'}</h1>
         <p className="text-sm text-gray-500 mb-6">{questions.length} questions · {duration} minutes. Votre score sera certifié et ajouté au Talent Pool si vous réussissez.</p>
         <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet</label>
@@ -141,7 +141,7 @@ export default function PasserTest() {
         <input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="sophie@email.com" />
         <p className="text-xs text-gray-400 mb-4">Le test est surveillé : changements d'onglet et copier-coller sont signalés au recruteur. Une seule tentative par email.</p>
         {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
-        <button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition">Commencer le test →</button>
+        <button type="submit" className="w-full py-3 rounded-xl font-bold transition hover:brightness-105" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A', boxShadow: '0 6px 24px rgba(245,158,11,0.35)' }}>Commencer le test →</button>
       </form>
     </main>
   )
@@ -154,21 +154,21 @@ export default function PasserTest() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+      <nav className="px-6 py-4 flex items-center justify-between" style={{ background: '#0F172A' }}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center"><span className="text-white text-sm font-bold">TL</span></div>
-          <span className="font-semibold text-gray-900">Test en cours</span>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)' }}><span className="text-sm font-extrabold" style={{ color: '#0F172A' }}>TL</span></div>
+          <span className="font-semibold text-white">{poste || 'Test en cours'}</span>
         </div>
         <div className="flex items-center gap-4">
           {tabSwitches > 0 && <span className="text-xs bg-orange-50 text-orange-600 px-2 py-1 rounded-full">⚠️ {tabSwitches} changement{tabSwitches > 1 ? 's' : ''} d'onglet</span>}
-          <div className={`flex items-center gap-2 text-sm font-medium ${timeLeft < 300 ? 'text-red-500' : 'text-gray-600'}`}>
+          <div className={`flex items-center gap-2 text-sm font-medium ${timeLeft < 300 ? 'text-red-400' : 'text-white/80'}`}>
             ⏱ {minutes}:{seconds < 10 ? '0' : ''}{seconds}
           </div>
         </div>
       </nav>
 
-      <div className="h-1 bg-gray-200">
-        <div className="h-1 bg-blue-600 transition-all" style={{ width: `${progress}%` }}></div>
+      <div className="h-1" style={{ background: '#1E293B' }}>
+        <div className="h-1 transition-all" style={{ background: 'linear-gradient(90deg,#B45309,#FBBF24)', width: `${progress}%` }}></div>
       </div>
 
       {warning && (

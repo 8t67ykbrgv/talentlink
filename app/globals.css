@@ -1,26 +1,49 @@
 @import "tailwindcss";
 
+/* Identité TalentLink : marine, or, argent, bronze */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --tl-navy: #0F172A;
+  --tl-navy-2: #1E293B;
+  --tl-gold: #F59E0B;
+  --tl-gold-light: #FBBF24;
+  --tl-gold-dark: #B45309;
+  --tl-silver: #94A3B8;
+  --tl-bronze: #CD7C2F;
+  --tl-cream: #FAFAF8;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Les écrans de l'application utilisaient le bleu Tailwind par défaut ("générique") :
+   on le remplace globalement par la palette marine + or. */
+@theme {
+  --color-blue-50: #FFFBEB;
+  --color-blue-100: #FEF3C7;
+  --color-blue-200: #FDE68A;
+  --color-blue-300: #FCD34D;
+  --color-blue-400: #FBBF24;
+  --color-blue-500: #F59E0B;
+  --color-blue-600: #0F172A;
+  --color-blue-700: #1E293B;
+  --color-blue-800: #0B1220;
+  --color-gray-50: #FAFAF8;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--tl-cream);
+  color: #0F172A;
+  -webkit-font-smoothing: antialiased;
 }
+
+h1, h2, h3 { letter-spacing: -0.02em; }
+
+/* Boutons principaux marine : liseré doré au survol */
+button.bg-blue-600:not(:disabled):hover,
+a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
+
+@keyframes tl-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.tl-rise { animation: tl-rise 0.6s ease both; }
+@keyframes tl-ring { from { stroke-dashoffset: var(--tl-circ); } to { stroke-dashoffset: var(--tl-offset); } }
+.tl-ring { animation: tl-ring 1.4s cubic-bezier(.2,.8,.2,1) 0.2s both; }
+
+/* Navigation de la page d'accueil : liens masqués sur petit écran */
+.tl-navlink { display: none; }
+@media (min-width: 640px) { .tl-navlink { display: inline; } }
