@@ -27,7 +27,7 @@
   --color-gray-50: #FAFAF8;
 }
 
-html { font-size: 93.75%; } /* légèrement dézoomé : 15px au lieu de 16px */
+html { font-size: 90%; } /* dézoomé : 14,4px au lieu de 16px */
 
 body {
   background: var(--tl-cream);
