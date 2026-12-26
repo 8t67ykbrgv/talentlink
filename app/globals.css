@@ -73,7 +73,7 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 .tl-glass-navy {
   background:
     radial-gradient(130% 90% at 0% 0%, rgba(255,255,255,0.2), transparent 50%),
-    linear-gradient(150deg, rgba(15,23,42,0.6), rgba(15,23,42,0.38));
+    linear-gradient(150deg, rgba(15,23,42,0.96), rgba(15,23,42,0.88));
 }
 .tl-glass-gold {
   background:

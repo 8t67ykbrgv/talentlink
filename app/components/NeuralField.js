@@ -22,7 +22,7 @@ export default function NeuralField() {
     let W = 0, H = 0, dpr = 1, nodes = [], pulses = [], raf = 0
     let scroll = window.scrollY, lastScroll = scroll, vel = 0
     const mouse = { x: -9999, y: -9999 }
-    let zones = [], tick = 0, ripples = []
+    let zones = [], tick = 0
     const DIM = 0.22 // luminosité restante derrière un texte ou une carte
 
     // zones à estomper : textes et cartes visibles (mises à jour 1 image sur 3)
@@ -31,7 +31,6 @@ export default function NeuralField() {
       document.querySelectorAll('h1, h2, h3, p, .tl-glass, [data-dim]').forEach(el => {
         const r = el.getBoundingClientRect()
         if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > H) return
-        if (el.closest('[data-hidden="1"]')) return
         if (parseFloat(getComputedStyle(el).opacity) < 0.15) return
         out.push([r.left - 10, r.top - 8, r.right + 10, r.bottom + 8])
       })
@@ -63,24 +62,11 @@ export default function NeuralField() {
       pulses = []
     }
 
-    function onDrop(e) { ripples.push({ x: e.detail.x, y: e.detail.y, t0: performance.now() }) }
-    // intensité de l'onde de choc d'une goutte en un point (0..1) et direction de poussée
-    function wave(x, y, now) {
-      let w = 0, px = 0, py = 0
-      for (const r of ripples) {
-        const rad = (now - r.t0) * 0.62, dx = x - r.x, dy = y - r.y
-        const d = Math.hypot(dx, dy) || 1
-        const k = Math.exp(-Math.pow((d - rad) / 70, 2)) * Math.max(0, 1 - rad / 1500)
-        w += k; px += (dx / d) * k; py += (dy / d) * k
-      }
-      return { w: Math.min(w, 1), px, py }
-    }
     function onScroll() { scroll = window.scrollY }
     function onMove(e) { mouse.x = e.clientX; mouse.y = e.clientY }
     function onLeave() { mouse.x = mouse.y = -9999 }
 
     function frame(t) {
-      ripples = ripples.filter(r => t - r.t0 < 2600)
       vel += (Math.abs(scroll - lastScroll) - vel) * 0.12
       lastScroll = scroll
       const boost = Math.min(vel / 40, 1.5)
@@ -94,8 +80,7 @@ export default function NeuralField() {
           if (n.x < -20) n.x = W + 20; else if (n.x > W + 20) n.x = -20
         }
         const sy = (((n.y - scroll * 0.35 * n.depth) % H) + H) % H
-        const wv = ripples.length ? wave(n.x, sy, t) : { w: 0, px: 0, py: 0 }
-        return { n, x: n.x + wv.px * 16, y: sy + wv.py * 16, wv: wv.w }
+        return { n, x: n.x, y: sy }
       })
 
       const LINK = W < 640 ? 120 : 165
@@ -111,9 +96,8 @@ export default function NeuralField() {
             const mx = (pts[i].x + pts[j].x) / 2 - mouse.x, my = (pts[i].y + pts[j].y) / 2 - mouse.y
             const near = Math.max(0, 1 - Math.sqrt(mx * mx + my * my) / 220)
             const dm = dimAt((pts[i].x + pts[j].x) / 2, (pts[i].y + pts[j].y) / 2)
-            const wl = ripples.length ? Math.max((pts[i].wv + pts[j].wv) / 2, 0) : 0
-            const f = Math.min(1, dm + (1 - dm) * Math.max(near, wl)) // souris ou onde : éclat retrouvé, même sous un texte
-            ctx.strokeStyle = `rgba(${ORANGE},${Math.min((0.2 + 0.5 * k + 0.4 * near + 0.25 * boost * k + 0.6 * wl) * f, 1)})`
+            const f = dm + (1 - dm) * near // la souris rend l'éclat, même sous un texte
+            ctx.strokeStyle = `rgba(${ORANGE},${Math.min((0.2 + 0.5 * k + 0.4 * near + 0.25 * boost * k) * f, 1)})`
             ctx.lineWidth = 0.7 + 1.1 * k + near
             ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke()
             links.push([i, j])
@@ -146,24 +130,15 @@ export default function NeuralField() {
         return true
       })
 
-      // l'anneau lumineux de l'onde
-      for (const r of ripples) {
-        const rad = (t - r.t0) * 0.62, a = Math.max(0, 1 - rad / 1500)
-        ctx.strokeStyle = `rgba(255,150,50,${0.5 * a})`; ctx.lineWidth = 2
-        ctx.shadowColor = `rgba(${ORANGE},1)`; ctx.shadowBlur = 18
-        ctx.beginPath(); ctx.arc(r.x, r.y, rad, 0, Math.PI * 2); ctx.stroke()
-      }
-      ctx.shadowBlur = 0
-
       // neurones : points orange lumineux qui « respirent »
-      for (const { n, x, y, wv } of pts) {
+      for (const { n, x, y } of pts) {
         const pulse = 0.75 + 0.25 * Math.sin(t / 600 + n.ph)
         const mdx = x - mouse.x, mdy = y - mouse.y
         const near = Math.max(0, 1 - Math.sqrt(mdx * mdx + mdy * mdy) / 160)
         const dm = dimAt(x, y)
-        const f = Math.min(1, dm + (1 - dm) * Math.max(near, wv))
-        const r = n.r * (pulse + near * 0.9 + wv * 1.4) * (0.7 + 0.3 * f)
-        ctx.shadowBlur = (10 + 14 * near + 26 * wv) * f
+        const f = dm + (1 - dm) * near
+        const r = n.r * (pulse + near * 0.9) * (0.7 + 0.3 * f)
+        ctx.shadowBlur = (10 + 14 * near) * f
         ctx.fillStyle = `rgba(${ORANGE},${(0.75 + 0.25 * pulse) * f})`
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
         ctx.shadowBlur = 0
@@ -178,14 +153,12 @@ export default function NeuralField() {
     raf = requestAnimationFrame(frame)
     window.addEventListener('resize', init)
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('tl-drop', onDrop)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerleave', onLeave)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', init)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('tl-drop', onDrop)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerleave', onLeave)
     }

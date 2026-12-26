@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useRef, useState, useEffect } from 'react'
-import { motion, useScroll, useTransform, useMotionValue, useMotionValueEvent, useReducedMotion, useInView } from 'motion/react'
+import { motion, useScroll, useTransform, useMotionValueEvent, useReducedMotion } from 'motion/react'
 
 const NeuralField = dynamic(() => import('@/app/components/NeuralField'), { ssr: false })
 
@@ -11,106 +11,6 @@ const wrap = { maxWidth: 1020, margin: '0 auto', padding: '0 28px' }
 
 function GoldText({ children }) {
   return <span className="tl-serif" style={{ fontSize: '1.1em', letterSpacing: '-0.02em', background: GOLD, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{children}</span>
-}
-
-
-/* ---------- La goutte : tombe, touche la surface, déclenche une onde, et révèle le contenu ---------- */
-function Drop({ children, anchor = 70, delay = 0, style }) {
-  const ref = useRef(null)
-  const reduce = useReducedMotion()
-  const inView = useInView(ref, { once: true, amount: 0.2 })
-  const [phase, setPhase] = useState(reduce ? 2 : 0) // 0 caché · 1 la goutte tombe · 2 révélé
-  useEffect(() => {
-    if (!inView || reduce) return
-    setPhase(1)
-    const t = setTimeout(() => {
-      setPhase(2)
-      const r = ref.current?.getBoundingClientRect()
-      if (r) window.dispatchEvent(new CustomEvent('tl-drop', { detail: { x: r.left + r.width / 2, y: r.top + anchor } }))
-    }, 720 + delay)
-    return () => clearTimeout(t)
-  }, [inView]) // eslint-disable-line
-  const revealed = phase === 2
-  return (
-    <div ref={ref} style={{ position: 'relative', ...style }}>
-      {/* la goutte */}
-      {phase === 1 && (
-        <motion.div initial={{ y: -220, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.72, delay: delay / 1000, ease: [0.55, 0, 1, 0.45] }}
-          style={{ position: 'absolute', left: '50%', top: anchor, zIndex: 5, pointerEvents: 'none', marginLeft: -6 }}>
-          <div style={{ position: 'absolute', left: 5, bottom: 6, width: 2, height: 90, background: 'linear-gradient(to top, rgba(255,106,0,0.9), transparent)' }} />
-          <div style={{ width: 12, height: 16, marginTop: -8, borderRadius: '50% 50% 50% 50% / 62% 62% 38% 38%', background: 'radial-gradient(circle at 35% 30%, #FFE2B0, #FF6A00 60%)', boxShadow: '0 0 22px 6px rgba(255,106,0,0.7)' }} />
-        </motion.div>
-      )}
-      {/* les ondes à la surface */}
-      {revealed && !reduce && [0, 1, 2].map(i => (
-        <motion.div key={i} initial={{ scale: 0, opacity: 0.9 }} animate={{ scale: 1, opacity: 0 }}
-          transition={{ duration: 1.8, delay: i * 0.22, ease: 'easeOut' }}
-          style={{ position: 'absolute', left: '50%', top: anchor, width: 900, height: 330, marginLeft: -450, marginTop: -165, borderRadius: '50%', border: '2px solid rgba(255,140,40,0.9)', boxShadow: '0 0 30px rgba(255,106,0,0.45), inset 0 0 30px rgba(255,106,0,0.25)', pointerEvents: 'none', zIndex: 1 }} />
-      ))}
-      {/* le contenu s'ouvre depuis le point d'impact */}
-      <motion.div
-        data-hidden={revealed ? undefined : '1'}
-        initial={false}
-        animate={revealed
-          ? { clipPath: `circle(160% at 50% ${anchor}px)`, opacity: 1, filter: 'blur(0px)' }
-          : { clipPath: `circle(0% at 50% ${anchor}px)`, opacity: 0, filter: 'blur(14px)' }}
-        transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
-        style={{ position: 'relative', zIndex: 2 }}>
-        {children}
-      </motion.div>
-    </div>
-  )
-}
-
-/* ---------- L'axone : un fil lumineux qui traverse toute la page ---------- */
-const AX_W = 100, AX_H = 1000
-const AXON = (() => {
-  const pts = [[50, 0], [24, 90], [78, 190], [30, 300], [74, 410], [26, 520], [76, 630], [34, 740], [70, 850], [50, 1000]]
-  let d = `M${pts[0][0]} ${pts[0][1]}`
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2
-    d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`
-  }
-  return d
-})()
-function Axon() {
-  const { scrollY } = useScroll()
-  const drawn = useMotionValue(0)
-  const pathRef = useRef(null)
-  const headRef = useRef(null)
-  const reduce = useReducedMotion()
-  // la tête du fil reste dans l'écran (aux 62 % de la hauteur) et le fil se dessine derrière elle
-  function place() {
-    const path = pathRef.current, head = headRef.current
-    if (!path || !head) return
-    const total = path.getTotalLength()
-    const docH = document.documentElement.scrollHeight
-    const target = Math.min(Math.max((window.scrollY + window.innerHeight * 0.62) / docH, 0.001), 0.999) * AX_H
-    let lo = 0, hi = total
-    for (let i = 0; i < 16; i++) {
-      const mid = (lo + hi) / 2
-      if (path.getPointAtLength(mid).y < target) lo = mid; else hi = mid
-    }
-    const pt = path.getPointAtLength(hi)
-    head.style.left = (pt.x / AX_W) * 100 + '%'
-    head.style.top = (pt.y / AX_H) * 100 + '%'
-    drawn.set(reduce ? 1 : hi / total)
-  }
-  useMotionValueEvent(scrollY, 'change', place)
-  useEffect(() => { place(); window.addEventListener('resize', place); return () => window.removeEventListener('resize', place) }, []) // eslint-disable-line
-  return (
-    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1 }}>
-      <svg viewBox={`0 0 ${AX_W} ${AX_H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
-        <path ref={pathRef} d={AXON} fill="none" stroke="rgba(255,106,0,0.16)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-        <motion.path d={AXON} fill="none" stroke="rgba(255,120,20,0.95)" strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke"
-          style={{ pathLength: drawn, filter: 'drop-shadow(0 0 5px rgba(255,106,0,0.9)) drop-shadow(0 0 14px rgba(255,106,0,0.55))' }} />
-      </svg>
-      <div ref={headRef} style={{ position: 'absolute', left: '50%', top: 0, width: 0, height: 0 }}>
-        <div style={{ position: 'absolute', left: -8, top: -8, width: 16, height: 16, borderRadius: '50%', background: 'radial-gradient(circle, #fff 0%, #FFB347 35%, #FF6A00 70%)', boxShadow: '0 0 24px 8px rgba(255,106,0,0.75), 0 0 80px 24px rgba(255,106,0,0.35)' }} />
-      </div>
-    </div>
-  )
 }
 
 /* ---------- Barre de navigation ---------- */
@@ -154,7 +54,7 @@ function Hero() {
   const scale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.35])
   const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0])
   return (
-    <section ref={ref} style={{ position: 'relative', height: '115vh' }}>
+    <section ref={ref} style={{ position: 'relative', height: '115vh', background: '#0F172A' }}>
       <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(245,158,11,0.16), transparent 70%)' }} />
         <motion.div style={{ y, scale, opacity, textAlign: 'center', position: 'relative', padding: '0 24px' }}>
@@ -197,15 +97,13 @@ function Manifesto() {
   const text = "Un CV raconte ce que vous dites. Un test prouve ce que vous savez. Ici, on ne juge ni un nom, ni une école, ni une photo. Seulement ce que vous savez faire."
   const words = text.split(' ')
   return (
-    <section ref={ref} style={{ padding: '18vh 0' }}>
-      <Drop anchor={30}>
+    <section ref={ref} style={{ background: '#0F172A', padding: '18vh 0' }}>
       <p style={{ ...wrap, maxWidth: 1000, fontSize: 'clamp(24px, 3.9vw, 48px)', fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.03em', color: 'white' }}>
         {words.map((w, i) => {
           const start = (i / words.length) * 0.85, end = start + 0.12
           return <Word key={i} word={w} progress={scrollYProgress} range={[start, Math.min(end, 1)]} />
         })}
       </p>
-      </Drop>
     </section>
   )
 }
@@ -275,7 +173,7 @@ function Scrolly() {
   const [step, setStep] = useState(0)
   useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(Math.min(2, Math.floor(v * 3 - 0.0001 + 0.0001))))
   return (
-    <section ref={ref} style={{ position: 'relative', height: '380vh' }}>
+    <section ref={ref} style={{ position: 'relative', height: '380vh', background: 'linear-gradient(180deg,#0F172A,#111c33 50%,#0F172A)' }}>
       <div style={{ position: 'sticky', top: 0, height: '100vh', display: 'flex', alignItems: 'center' }}>
         <div style={{ ...wrap, width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 56, alignItems: 'center' }}>
           <div>
@@ -320,13 +218,12 @@ function Podium() {
     { label: '3', h: 160, sc: b, bg: 'linear-gradient(180deg,#E0A468,#B45309)', name: 'Bronze' },
   ]
   return (
-    <section ref={ref} style={{ padding: '16vh 0 0', overflow: 'hidden' }}>
-      <Drop anchor={50}>
+    <section ref={ref} style={{ background: '#FAFAF8', padding: '16vh 0 0', overflow: 'hidden' }}>
       <div style={{ ...wrap, textAlign: 'center' }}>
-        <h2 style={{ fontSize: 'clamp(30px,4.8vw,66px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: 'white', margin: '0 0 22px' }}>
+        <h2 style={{ fontSize: 'clamp(30px,4.8vw,66px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: '#0F172A', margin: '0 0 22px' }}>
           Tout le monde<br />mérite son <GoldText>podium.</GoldText>
         </h2>
-        <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(17px,1.8vw,22px)', maxWidth: 620, margin: '0 auto 70px', lineHeight: 1.5 }}>
+        <p style={{ color: '#64748B', fontSize: 'clamp(17px,1.8vw,22px)', maxWidth: 620, margin: '0 auto 70px', lineHeight: 1.5 }}>
           Même sans être recruté, chaque candidat qui franchit le seuil entre dans le Talent Pool certifié, consultable par tous les recruteurs.
         </p>
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 10 }}>
@@ -342,7 +239,6 @@ function Podium() {
         </div>
         <div style={{ height: 6, maxWidth: 640, margin: '0 auto', background: 'linear-gradient(90deg,transparent,#F59E0B,transparent)' }} />
       </div>
-      </Drop>
     </section>
   )
 }
@@ -360,16 +256,14 @@ function Horizontal() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const x = useTransform(scrollYProgress, [0.05, 0.95], ['0%', '-62%'])
   return (
-    <section ref={ref} style={{ position: 'relative', height: '420vh' }}>
+    <section ref={ref} style={{ position: 'relative', height: '420vh', background: '#0F172A' }}>
       <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <Drop anchor={20} style={{ width: '100%' }}>
         <div style={{ ...wrap, width: '100%', marginBottom: 40 }}>
           <p style={{ color: '#FBBF24', fontSize: 14, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 14px' }}>Engagement RSE</p>
           <h2 style={{ color: 'white', fontSize: 'clamp(27px,4.2vw,56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, margin: 0 }}>
             Recruter sans <GoldText>biais.</GoldText>
           </h2>
         </div>
-        </Drop>
         <motion.div style={{ x, display: 'flex', gap: 22, paddingLeft: 'max(28px, calc((100vw - 1020px) / 2 + 28px))', width: 'max-content' }}>
           {CARDS.map((c) => (
             <div key={c.title} className="tl-glass" style={{ width: 'min(78vw, 400px)', minHeight: 300, borderRadius: 28, padding: 32 }}>
@@ -393,33 +287,27 @@ function Float({ children, speed, style }) {
 }
 function TwoDoors() {
   return (
-    <section style={{ padding: '18vh 0' }}>
+    <section style={{ background: '#FAFAF8', padding: '18vh 0' }}>
       <div style={wrap}>
-        <Drop anchor={40}>
-        <h2 style={{ fontSize: 'clamp(29px,4.5vw,60px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: 'white', textAlign: 'center', margin: '0 0 80px' }}>
+        <h2 style={{ fontSize: 'clamp(29px,4.5vw,60px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: '#0F172A', textAlign: 'center', margin: '0 0 80px' }}>
           Deux façons de<br /><GoldText>trouver le bon.</GoldText>
         </h2>
-        </Drop>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 28, alignItems: 'start' }}>
- <Float speed={50}>
-            <Drop anchor={60} delay={150}>
+          <Float speed={50}>
             <div className="tl-glass tl-glass-navy" style={{ borderRadius: 32, padding: 40, minHeight: 360 }}>
               <div style={{ color: '#FBBF24', fontWeight: 700, fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 18 }}>Les offres</div>
               <h3 style={{ color: 'white', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px' }}>Publiez, les talents viennent.</h3>
               <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Créez une offre et son test. Partagez le lien. Les candidats sont classés par score, du meilleur au plus à l'aise.</p>
               <Link href="/login" style={{ color: '#FBBF24', fontWeight: 700, textDecoration: 'none' }}>Publier une offre →</Link>
             </div>
-            </Drop>
           </Float>
- <Float speed={-50}>
-            <Drop anchor={60} delay={450}>
+          <Float speed={-50}>
             <div className="tl-glass tl-glass-gold" style={{ borderRadius: 32, padding: 40, minHeight: 360 }}>
               <div style={{ color: '#B45309', fontWeight: 700, fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 18 }}>Le Talent Pool</div>
               <h3 style={{ color: '#0F172A', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px' }}>Allez chercher, sans attendre.</h3>
               <p style={{ color: '#78350F', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Parcourez les profils certifiés, filtrez par compétence, lisez leur radar, et invitez directement par email.</p>
               <Link href="/login" style={{ color: '#0F172A', fontWeight: 700, textDecoration: 'none' }}>Explorer le vivier →</Link>
             </div>
-            </Drop>
           </Float>
         </div>
       </div>
@@ -430,26 +318,22 @@ function TwoDoors() {
 /* ---------- 7. Appel final ---------- */
 function Final() {
   const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
-  const glow = useTransform(scrollYProgress, [0, 1], [0.2, 1])
-  const rise = useTransform(scrollYProgress, [0, 1], ['40%', '0%'])
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] })
+  const scale = useTransform(scrollYProgress, [0, 1], [0.82, 1])
+  const radius = useTransform(scrollYProgress, [0, 1], [90, 0])
   return (
-    <section ref={ref} style={{ position: 'relative', overflow: 'hidden' }}>
-      {/* l'océan de lumière qui monte en bas de page */}
-      <motion.div aria-hidden="true" style={{ position: 'absolute', left: '-20%', right: '-20%', bottom: 0, height: '120%', y: rise, opacity: glow, zIndex: 0, pointerEvents: 'none',
-        background: 'radial-gradient(ellipse 55% 55% at 50% 100%, rgba(255,106,0,0.42), rgba(245,158,11,0.16) 45%, transparent 72%)' }} />
-      <div style={{ position: 'relative', padding: '22vh 24px 16vh', textAlign: 'center' }}>
-        <Drop anchor={60}>
-        <h2 style={{ color: 'white', fontSize: 'clamp(32px,6vw,82px)', fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1, margin: '0 0 28px' }}>
+    <section ref={ref} style={{ background: '#FAFAF8' }}>
+      <motion.div style={{ scale, borderRadius: radius, background: '#0F172A', padding: '16vh 24px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 60% at 50% 100%, rgba(245,158,11,0.28), transparent 70%)' }} />
+        <h2 style={{ position: 'relative', color: 'white', fontSize: 'clamp(32px,6vw,82px)', fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1, margin: '0 0 28px' }}>
           Montez sur le<br /><GoldText>podium.</GoldText>
         </h2>
-        <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(17px,2vw,22px)', maxWidth: 520, margin: '0 auto 40px' }}>Prouvez ce que vous savez. Trouvez ceux qui savent.</p>
-        <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <p style={{ position: 'relative', color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(17px,2vw,22px)', maxWidth: 520, margin: '0 auto 40px' }}>Prouvez ce que vous savez. Trouvez ceux qui savent.</p>
+        <div style={{ position: 'relative', display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link href="/login" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A', padding: '16px 38px', borderRadius: 100, fontWeight: 700, fontSize: 17, textDecoration: 'none', boxShadow: '0 10px 40px rgba(245,158,11,0.4)' }}>Commencer</Link>
-          <Link href="/offres" className="tl-glass" style={{ color: 'white', padding: '16px 38px', borderRadius: 100, fontWeight: 600, fontSize: 17, textDecoration: 'none' }}>Voir les offres</Link>
+          <Link href="/offres" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)', color: 'white', padding: '16px 38px', borderRadius: 100, fontWeight: 600, fontSize: 17, textDecoration: 'none' }}>Voir les offres</Link>
         </div>
-        </Drop>
-      </div>
+      </motion.div>
       <footer style={{ ...wrap, padding: '36px 28px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, color: '#94A3B8', fontSize: 14 }}>
         <span>© TalentLink</span>
         <span style={{ display: 'flex', gap: 20 }}>
@@ -464,13 +348,7 @@ function Final() {
 
 export default function Home() {
   return (
-    <main className="tl-land" style={{ position: 'relative', overflowX: 'clip',
-      background: `radial-gradient(70% 9% at 82% 14%, rgba(255,106,0,0.13), transparent 70%),
-        radial-gradient(60% 8% at 12% 36%, rgba(245,158,11,0.10), transparent 70%),
-        radial-gradient(70% 9% at 85% 58%, rgba(255,106,0,0.11), transparent 70%),
-        radial-gradient(60% 8% at 10% 78%, rgba(245,158,11,0.09), transparent 70%),
-        #0B1220` }}>
-      <Axon />
+    <main className="tl-land" style={{ background: '#0F172A', overflowX: 'clip' }}>
       <NeuralField />
       <Nav />
       <Hero />
