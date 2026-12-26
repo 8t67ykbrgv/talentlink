@@ -51,3 +51,7 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 /* Navigation de la page d'accueil : liens masqués sur petit écran */
 .tl-navlink { display: none; }
 @media (min-width: 640px) { .tl-navlink { display: inline; } }
+
+/* Page d'accueil : le réseau de neurones (z-index 1) passe derrière tout le contenu (z-index 2) */
+.tl-land section > *:not([style*="position"]) { position: relative; }
+.tl-land section > * { z-index: 2; }

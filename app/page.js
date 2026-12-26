@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { useRef, useState, useEffect } from 'react'
 import { motion, useScroll, useTransform, useMotionValueEvent, useReducedMotion } from 'motion/react'
 
-const NeuralBackground = dynamic(() => import('@/app/components/NeuralBackground'), { ssr: false })
+const NeuralField = dynamic(() => import('@/app/components/NeuralField'), { ssr: false })
 
 const GOLD = 'linear-gradient(135deg, #B45309 0%, #F59E0B 40%, #FBBF24 60%, #CBD5E1 100%)'
 const wrap = { maxWidth: 1020, margin: '0 auto', padding: '0 28px' }
@@ -52,13 +52,9 @@ function Hero() {
   const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -160])
   const scale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.35])
   const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0])
-  const bgY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 220])
   return (
     <section ref={ref} style={{ position: 'relative', height: '115vh', background: '#0F172A' }}>
       <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
-        <motion.div style={{ position: 'absolute', inset: '-10% 0', y: bgY, opacity: 0.95 }}>
-          <NeuralBackground scrollY={0} />
-        </motion.div>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(245,158,11,0.16), transparent 70%)' }} />
         <motion.div style={{ y, scale, opacity, textAlign: 'center', position: 'relative', padding: '0 24px' }}>
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}
@@ -351,7 +347,8 @@ function Final() {
 
 export default function Home() {
   return (
-    <main style={{ background: '#0F172A', overflowX: 'clip' }}>
+    <main className="tl-land" style={{ background: '#0F172A', overflowX: 'clip' }}>
+      <NeuralField />
       <Nav />
       <Hero />
       <Manifesto />

@@ -1,0 +1,139 @@
+'use client'
+import { useEffect, useRef } from 'react'
+
+/*
+  Réseau de neurones plein écran, fixe, qui traverse toute la page d'accueil.
+  - orange vif, avec halo lumineux
+  - les neurones glissent à des vitesses différentes quand on défile (profondeur / parallaxe)
+  - des impulsions de lumière courent le long des liens, plus nombreuses quand on défile vite
+  - la souris attire et active les neurones proches
+*/
+const ORANGE = '255,106,0'
+const HOT = '255,170,60'
+
+export default function NeuralField() {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let W = 0, H = 0, dpr = 1, nodes = [], pulses = [], raf = 0
+    let scroll = window.scrollY, lastScroll = scroll, vel = 0
+    const mouse = { x: -9999, y: -9999 }
+
+    function init() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      W = window.innerWidth; H = window.innerHeight
+      canvas.width = W * dpr; canvas.height = H * dpr
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px'
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const count = W < 640 ? 46 : Math.min(120, Math.round((W * H) / 14000))
+      nodes = Array.from({ length: count }, () => {
+        const depth = 0.25 + Math.random() * 1.1 // 0.25 = loin (lent), 1.35 = près (rapide)
+        return {
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+          depth, r: 1.3 + depth * 1.9, ph: Math.random() * Math.PI * 2,
+        }
+      })
+      pulses = []
+    }
+
+    function onScroll() { scroll = window.scrollY }
+    function onMove(e) { mouse.x = e.clientX; mouse.y = e.clientY }
+    function onLeave() { mouse.x = mouse.y = -9999 }
+
+    function frame(t) {
+      vel += (Math.abs(scroll - lastScroll) - vel) * 0.12
+      lastScroll = scroll
+      const boost = Math.min(vel / 40, 1.5)
+      ctx.clearRect(0, 0, W, H)
+
+      // position à l'écran de chaque neurone (le défilement les fait glisser selon leur profondeur)
+      const pts = nodes.map(n => {
+        if (!reduce) {
+          n.x += n.vx; n.y += n.vy
+          if (n.x < -20) n.x = W + 20; else if (n.x > W + 20) n.x = -20
+        }
+        const sy = (((n.y - scroll * 0.35 * n.depth) % H) + H) % H
+        return { n, x: n.x, y: sy }
+      })
+
+      const LINK = W < 640 ? 120 : 165
+      const links = []
+      ctx.lineCap = 'round'
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y
+          const d2 = dx * dx + dy * dy
+          if (d2 < LINK * LINK) {
+            const d = Math.sqrt(d2), k = 1 - d / LINK
+            // lien plus vif s'il est proche de la souris
+            const mx = (pts[i].x + pts[j].x) / 2 - mouse.x, my = (pts[i].y + pts[j].y) / 2 - mouse.y
+            const near = Math.max(0, 1 - Math.sqrt(mx * mx + my * my) / 220)
+            ctx.strokeStyle = `rgba(${ORANGE},${Math.min(0.2 + 0.5 * k + 0.4 * near + 0.25 * boost * k, 1)})`
+            ctx.lineWidth = 0.7 + 1.1 * k + near
+            ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke()
+            links.push([i, j])
+          }
+        }
+      }
+
+      // impulsions de lumière le long des liens
+      if (!reduce && links.length) {
+        const rate = 0.05 + boost * 0.35
+        if (Math.random() < rate && pulses.length < 40) {
+          const l = links[(Math.random() * links.length) | 0]
+          pulses.push({ a: l[0], b: l[1], t: 0, s: 0.012 + Math.random() * 0.02 })
+        }
+      }
+      ctx.shadowColor = `rgba(${ORANGE},1)`
+      ctx.shadowBlur = 14
+      pulses = pulses.filter(p => {
+        p.t += p.s * (1 + boost)
+        if (p.t >= 1 || !pts[p.a] || !pts[p.b]) return false
+        const dx = pts[p.a].x - pts[p.b].x, dy = pts[p.a].y - pts[p.b].y
+        if (dx * dx + dy * dy > LINK * LINK) return false
+        const x = pts[p.a].x + (pts[p.b].x - pts[p.a].x) * p.t
+        const y = pts[p.a].y + (pts[p.b].y - pts[p.a].y) * p.t
+        ctx.fillStyle = `rgba(${HOT},1)`
+        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill()
+        return true
+      })
+
+      // neurones : points orange lumineux qui « respirent »
+      for (const { n, x, y } of pts) {
+        const pulse = 0.75 + 0.25 * Math.sin(t / 600 + n.ph)
+        const mdx = x - mouse.x, mdy = y - mouse.y
+        const near = Math.max(0, 1 - Math.sqrt(mdx * mdx + mdy * mdy) / 160)
+        const r = n.r * (pulse + near * 0.9)
+        ctx.shadowBlur = 10 + 14 * near
+        ctx.fillStyle = `rgba(${ORANGE},${0.75 + 0.25 * pulse})`
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
+        ctx.shadowBlur = 0
+        ctx.fillStyle = 'rgba(255,236,200,0.95)'
+        ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, Math.PI * 2); ctx.fill()
+      }
+      ctx.shadowBlur = 0
+      raf = requestAnimationFrame(frame)
+    }
+
+    init()
+    raf = requestAnimationFrame(frame)
+    window.addEventListener('resize', init)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerleave', onLeave)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', init)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerleave', onLeave)
+    }
+  }, [])
+
+  return <canvas ref={ref} aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none' }} />
+}
