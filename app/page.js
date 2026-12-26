@@ -7,7 +7,7 @@ import { motion, useScroll, useTransform, useMotionValueEvent, useReducedMotion 
 const NeuralBackground = dynamic(() => import('@/app/components/NeuralBackground'), { ssr: false })
 
 const GOLD = 'linear-gradient(135deg, #B45309 0%, #F59E0B 40%, #FBBF24 60%, #CBD5E1 100%)'
-const wrap = { maxWidth: 1180, margin: '0 auto', padding: '0 28px' }
+const wrap = { maxWidth: 1080, margin: '0 auto', padding: '0 28px' }
 
 function GoldText({ children }) {
   return <span style={{ background: GOLD, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{children}</span>
@@ -66,11 +66,11 @@ function Hero() {
             TalentLink
           </motion.p>
           <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: .1 }}
-            style={{ fontSize: 'clamp(48px, 10.5vw, 148px)', fontWeight: 800, lineHeight: 0.98, letterSpacing: '-0.045em', color: 'white', margin: 0 }}>
+            style={{ fontSize: 'clamp(42px, 9.2vw, 128px)', fontWeight: 800, lineHeight: 0.98, letterSpacing: '-0.045em', color: 'white', margin: 0 }}>
             Le talent<br />n'a pas de <GoldText>CV.</GoldText>
           </motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: .5 }}
-            style={{ color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(17px,2vw,24px)', maxWidth: 640, margin: '34px auto 40px', lineHeight: 1.5 }}>
+            style={{ color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(16px,1.8vw,21px)', maxWidth: 640, margin: '34px auto 40px', lineHeight: 1.5 }}>
             Des tests de compétences. Des certificats infalsifiables. Un vivier de talents qui ne cesse de grandir.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .7 }}
@@ -101,7 +101,7 @@ function Manifesto() {
   const words = text.split(' ')
   return (
     <section ref={ref} style={{ background: '#0F172A', padding: '18vh 0' }}>
-      <p style={{ ...wrap, maxWidth: 1000, fontSize: 'clamp(30px, 5vw, 64px)', fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.03em', color: 'white' }}>
+      <p style={{ ...wrap, maxWidth: 1000, fontSize: 'clamp(26px, 4.4vw, 56px)', fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.03em', color: 'white' }}>
         {words.map((w, i) => {
           const start = (i / words.length) * 0.85, end = start + 0.12
           return <Word key={i} word={w} progress={scrollYProgress} range={[start, Math.min(end, 1)]} />
@@ -187,8 +187,8 @@ function Scrolly() {
               {STEPS.map((s, i) => (
                 <div key={s.n} style={{ position: i === 0 ? 'relative' : 'absolute', top: 0, left: 0, right: 0, opacity: i === step ? 1 : 0, transform: i === step ? 'none' : `translateY(${i < step ? -30 : 30}px)`, transition: 'all .6s ease', pointerEvents: i === step ? 'auto' : 'none' }}>
                   <div style={{ color: '#F59E0B', fontWeight: 800, fontSize: 15, marginBottom: 14 }}>{s.n}</div>
-                  <h2 style={{ color: 'white', fontSize: 'clamp(30px,4.4vw,56px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.035em', margin: '0 0 20px' }}>{s.title}</h2>
-                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 19, lineHeight: 1.55, maxWidth: 460, margin: 0 }}>{s.text}</p>
+                  <h2 style={{ color: 'white', fontSize: 'clamp(27px,3.9vw,50px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.035em', margin: '0 0 20px' }}>{s.title}</h2>
+                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, maxWidth: 440, margin: 0 }}>{s.text}</p>
                 </div>
               ))}
             </div>
@@ -223,7 +223,7 @@ function Podium() {
   return (
     <section ref={ref} style={{ background: '#FAFAF8', padding: '16vh 0 0', overflow: 'hidden' }}>
       <div style={{ ...wrap, textAlign: 'center' }}>
-        <h2 style={{ fontSize: 'clamp(38px,6.4vw,92px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: '#0F172A', margin: '0 0 22px' }}>
+        <h2 style={{ fontSize: 'clamp(33px,5.6vw,80px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: '#0F172A', margin: '0 0 22px' }}>
           Tout le monde<br />mérite son <GoldText>podium.</GoldText>
         </h2>
         <p style={{ color: '#64748B', fontSize: 'clamp(17px,1.8vw,22px)', maxWidth: 620, margin: '0 auto 70px', lineHeight: 1.5 }}>
@@ -263,11 +263,11 @@ function Horizontal() {
       <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
         <div style={{ ...wrap, width: '100%', marginBottom: 40 }}>
           <p style={{ color: '#FBBF24', fontSize: 14, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 14px' }}>Engagement RSE</p>
-          <h2 style={{ color: 'white', fontSize: 'clamp(34px,5.6vw,76px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, margin: 0 }}>
+          <h2 style={{ color: 'white', fontSize: 'clamp(30px,4.9vw,66px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, margin: 0 }}>
             Recruter sans <GoldText>biais.</GoldText>
           </h2>
         </div>
-        <motion.div style={{ x, display: 'flex', gap: 22, paddingLeft: 'max(28px, calc((100vw - 1180px) / 2 + 28px))', width: 'max-content' }}>
+        <motion.div style={{ x, display: 'flex', gap: 22, paddingLeft: 'max(28px, calc((100vw - 1080px) / 2 + 28px))', width: 'max-content' }}>
           {CARDS.map((c) => (
             <div key={c.title} style={{ width: 'min(78vw, 400px)', minHeight: 300, borderRadius: 28, padding: 32, background: 'linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03))', border: '1px solid rgba(255,255,255,0.12)' }}>
               <div style={{ fontSize: 40, marginBottom: 26 }}>{c.icon}</div>
@@ -292,7 +292,7 @@ function TwoDoors() {
   return (
     <section style={{ background: '#FAFAF8', padding: '18vh 0' }}>
       <div style={wrap}>
-        <h2 style={{ fontSize: 'clamp(36px,6vw,84px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: '#0F172A', textAlign: 'center', margin: '0 0 80px' }}>
+        <h2 style={{ fontSize: 'clamp(32px,5.3vw,74px)', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.04em', color: '#0F172A', textAlign: 'center', margin: '0 0 80px' }}>
           Deux façons de<br /><GoldText>trouver le bon.</GoldText>
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 28, alignItems: 'start' }}>
@@ -328,7 +328,7 @@ function Final() {
     <section ref={ref} style={{ background: '#FAFAF8' }}>
       <motion.div style={{ scale, borderRadius: radius, background: '#0F172A', padding: '16vh 24px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 60% at 50% 100%, rgba(245,158,11,0.28), transparent 70%)' }} />
-        <h2 style={{ position: 'relative', color: 'white', fontSize: 'clamp(40px,8vw,112px)', fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1, margin: '0 0 28px' }}>
+        <h2 style={{ position: 'relative', color: 'white', fontSize: 'clamp(35px,7vw,98px)', fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1, margin: '0 0 28px' }}>
           Montez sur le<br /><GoldText>podium.</GoldText>
         </h2>
         <p style={{ position: 'relative', color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(17px,2vw,22px)', maxWidth: 520, margin: '0 auto 40px' }}>Prouvez ce que vous savez. Trouvez ceux qui savent.</p>
