@@ -25,10 +25,11 @@ function Nav() {
     <nav style={{
       position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, height: 60,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 28px',
-      background: solid ? 'rgba(15,23,42,0.88)' : 'transparent',
-      backdropFilter: solid ? 'saturate(180%) blur(20px)' : 'none',
-      WebkitBackdropFilter: solid ? 'saturate(180%) blur(20px)' : 'none',
-      borderBottom: solid ? '1px solid rgba(255,255,255,0.08)' : '1px solid transparent',
+      background: solid ? 'rgba(15,23,42,0.68)' : 'transparent',
+      backdropFilter: solid ? 'saturate(200%) blur(26px)' : 'none',
+      WebkitBackdropFilter: solid ? 'saturate(200%) blur(26px)' : 'none',
+      borderBottom: solid ? '1px solid rgba(255,255,255,0.14)' : '1px solid transparent',
+      boxShadow: solid ? 'inset 0 -1px 0 rgba(255,255,255,0.06), 0 10px 40px rgba(0,0,0,0.25)' : 'none',
       transition: 'all .4s ease',
     }}>
       <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
@@ -72,7 +73,7 @@ function Hero() {
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .7 }}
             style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/login" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A', padding: '15px 34px', borderRadius: 100, fontWeight: 700, fontSize: 16, textDecoration: 'none', boxShadow: '0 10px 40px rgba(245,158,11,0.4)' }}>Je recrute</Link>
-            <Link href="/offres" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)', color: 'white', padding: '15px 34px', borderRadius: 100, fontWeight: 600, fontSize: 16, textDecoration: 'none' }}>Je cherche un poste</Link>
+            <Link href="/offres" className="tl-glass" style={{ color: 'white', padding: '15px 34px', borderRadius: 100, fontWeight: 600, fontSize: 16, textDecoration: 'none' }}>Je cherche un poste</Link>
           </motion.div>
         </motion.div>
         <motion.div style={{ position: 'absolute', bottom: 28, left: '50%', x: '-50%', opacity }} animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
@@ -190,7 +191,7 @@ function Scrolly() {
             </div>
           </div>
           <div style={{ display: 'grid', placeItems: 'center' }}>
-            <div style={{ width: '100%', maxWidth: 420, minHeight: 380, borderRadius: 32, padding: 32, display: 'grid', alignItems: 'center', background: 'linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03))', border: '1px solid rgba(255,255,255,0.14)', boxShadow: '0 40px 100px rgba(0,0,0,0.5), 0 0 80px rgba(245,158,11,0.08)', backdropFilter: 'blur(10px)' }}>
+            <div className="tl-glass" style={{ width: '100%', maxWidth: 420, minHeight: 380, borderRadius: 32, padding: 32, display: 'grid', alignItems: 'center' }}>
               {STEPS.map(({ Visual }, i) => i === step && (
                 <motion.div key={i} initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .55 }}>
                   <Visual />
@@ -265,7 +266,7 @@ function Horizontal() {
         </div>
         <motion.div style={{ x, display: 'flex', gap: 22, paddingLeft: 'max(28px, calc((100vw - 1020px) / 2 + 28px))', width: 'max-content' }}>
           {CARDS.map((c) => (
-            <div key={c.title} style={{ width: 'min(78vw, 400px)', minHeight: 300, borderRadius: 28, padding: 32, background: 'linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03))', border: '1px solid rgba(255,255,255,0.12)' }}>
+            <div key={c.title} className="tl-glass" style={{ width: 'min(78vw, 400px)', minHeight: 300, borderRadius: 28, padding: 32 }}>
               <div style={{ fontSize: 40, marginBottom: 26 }}>{c.icon}</div>
               <h3 style={{ color: 'white', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 12px' }}>{c.title}</h3>
               <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: 0 }}>{c.text}</p>
@@ -293,7 +294,7 @@ function TwoDoors() {
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 28, alignItems: 'start' }}>
           <Float speed={50}>
-            <div style={{ borderRadius: 32, padding: 40, background: '#0F172A', minHeight: 360 }}>
+            <div className="tl-glass tl-glass-navy" style={{ borderRadius: 32, padding: 40, minHeight: 360 }}>
               <div style={{ color: '#FBBF24', fontWeight: 700, fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 18 }}>Les offres</div>
               <h3 style={{ color: 'white', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px' }}>Publiez, les talents viennent.</h3>
               <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Créez une offre et son test. Partagez le lien. Les candidats sont classés par score, du meilleur au plus à l'aise.</p>
@@ -301,7 +302,7 @@ function TwoDoors() {
             </div>
           </Float>
           <Float speed={-50}>
-            <div style={{ borderRadius: 32, padding: 40, background: 'linear-gradient(160deg,#FEF3C7,#FDE68A)', minHeight: 360 }}>
+            <div className="tl-glass tl-glass-gold" style={{ borderRadius: 32, padding: 40, minHeight: 360 }}>
               <div style={{ color: '#B45309', fontWeight: 700, fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 18 }}>Le Talent Pool</div>
               <h3 style={{ color: '#0F172A', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px' }}>Allez chercher, sans attendre.</h3>
               <p style={{ color: '#78350F', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Parcourez les profils certifiés, filtrez par compétence, lisez leur radar, et invitez directement par email.</p>

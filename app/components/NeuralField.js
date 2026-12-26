@@ -22,6 +22,27 @@ export default function NeuralField() {
     let W = 0, H = 0, dpr = 1, nodes = [], pulses = [], raf = 0
     let scroll = window.scrollY, lastScroll = scroll, vel = 0
     const mouse = { x: -9999, y: -9999 }
+    let zones = [], tick = 0
+    const DIM = 0.22 // luminosité restante derrière un texte ou une carte
+
+    // zones à estomper : textes et cartes visibles (mises à jour 1 image sur 3)
+    function readZones() {
+      const out = []
+      document.querySelectorAll('h1, h2, h3, p, .tl-glass, [data-dim]').forEach(el => {
+        const r = el.getBoundingClientRect()
+        if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > H) return
+        if (parseFloat(getComputedStyle(el).opacity) < 0.15) return
+        out.push([r.left - 10, r.top - 8, r.right + 10, r.bottom + 8])
+      })
+      zones = out
+    }
+    function dimAt(x, y) {
+      for (let k = 0; k < zones.length; k++) {
+        const z = zones[k]
+        if (x > z[0] && x < z[2] && y > z[1] && y < z[3]) return DIM
+      }
+      return 1
+    }
 
     function init() {
       dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -50,6 +71,7 @@ export default function NeuralField() {
       lastScroll = scroll
       const boost = Math.min(vel / 40, 1.5)
       ctx.clearRect(0, 0, W, H)
+      if (tick++ % 3 === 0) readZones()
 
       // position à l'écran de chaque neurone (le défilement les fait glisser selon leur profondeur)
       const pts = nodes.map(n => {
@@ -73,7 +95,9 @@ export default function NeuralField() {
             // lien plus vif s'il est proche de la souris
             const mx = (pts[i].x + pts[j].x) / 2 - mouse.x, my = (pts[i].y + pts[j].y) / 2 - mouse.y
             const near = Math.max(0, 1 - Math.sqrt(mx * mx + my * my) / 220)
-            ctx.strokeStyle = `rgba(${ORANGE},${Math.min(0.2 + 0.5 * k + 0.4 * near + 0.25 * boost * k, 1)})`
+            const dm = dimAt((pts[i].x + pts[j].x) / 2, (pts[i].y + pts[j].y) / 2)
+            const f = dm + (1 - dm) * near // la souris rend l'éclat, même sous un texte
+            ctx.strokeStyle = `rgba(${ORANGE},${Math.min((0.2 + 0.5 * k + 0.4 * near + 0.25 * boost * k) * f, 1)})`
             ctx.lineWidth = 0.7 + 1.1 * k + near
             ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke()
             links.push([i, j])
@@ -98,7 +122,10 @@ export default function NeuralField() {
         if (dx * dx + dy * dy > LINK * LINK) return false
         const x = pts[p.a].x + (pts[p.b].x - pts[p.a].x) * p.t
         const y = pts[p.a].y + (pts[p.b].y - pts[p.a].y) * p.t
-        ctx.fillStyle = `rgba(${HOT},1)`
+        const pm = Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / 220)
+        const pf = dimAt(x, y); const pa = pf + (1 - pf) * pm
+        ctx.shadowBlur = 14 * pa
+        ctx.fillStyle = `rgba(${HOT},${pa})`
         ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill()
         return true
       })
@@ -108,12 +135,14 @@ export default function NeuralField() {
         const pulse = 0.75 + 0.25 * Math.sin(t / 600 + n.ph)
         const mdx = x - mouse.x, mdy = y - mouse.y
         const near = Math.max(0, 1 - Math.sqrt(mdx * mdx + mdy * mdy) / 160)
-        const r = n.r * (pulse + near * 0.9)
-        ctx.shadowBlur = 10 + 14 * near
-        ctx.fillStyle = `rgba(${ORANGE},${0.75 + 0.25 * pulse})`
+        const dm = dimAt(x, y)
+        const f = dm + (1 - dm) * near
+        const r = n.r * (pulse + near * 0.9) * (0.7 + 0.3 * f)
+        ctx.shadowBlur = (10 + 14 * near) * f
+        ctx.fillStyle = `rgba(${ORANGE},${(0.75 + 0.25 * pulse) * f})`
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
         ctx.shadowBlur = 0
-        ctx.fillStyle = 'rgba(255,236,200,0.95)'
+        ctx.fillStyle = `rgba(255,236,200,${0.95 * f})`
         ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, Math.PI * 2); ctx.fill()
       }
       ctx.shadowBlur = 0
