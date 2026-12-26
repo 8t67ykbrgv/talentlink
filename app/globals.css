@@ -30,12 +30,14 @@
 html { font-size: 90%; } /* dézoomé : 14,4px au lieu de 16px */
 
 body {
+  font-family: var(--font-body), system-ui, sans-serif;
   background: var(--tl-cream);
   color: #0F172A;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { letter-spacing: -0.02em; }
+h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.02em; }
+.tl-serif { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-weight: 400; }
 
 /* Boutons principaux marine : liseré doré au survol */
 button.bg-blue-600:not(:disabled):hover,

@@ -10,7 +10,7 @@ const GOLD = 'linear-gradient(135deg, #B45309 0%, #F59E0B 40%, #FBBF24 60%, #CBD
 const wrap = { maxWidth: 1020, margin: '0 auto', padding: '0 28px' }
 
 function GoldText({ children }) {
-  return <span style={{ background: GOLD, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{children}</span>
+  return <span className="tl-serif" style={{ fontSize: '1.1em', letterSpacing: '-0.02em', background: GOLD, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{children}</span>
 }
 
 /* ---------- Barre de navigation ---------- */
@@ -33,7 +33,7 @@ function Nav() {
     }}>
       <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
         <span style={{ width: 30, height: 30, borderRadius: 9, background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', display: 'grid', placeItems: 'center', color: '#0F172A', fontWeight: 800, fontSize: 13 }}>TL</span>
-        <span style={{ color: 'white', fontWeight: 700, fontSize: 16, letterSpacing: '-0.01em' }}>TalentLink</span>
+        <span style={{ color: 'white', fontFamily: 'var(--font-display), sans-serif', fontWeight: 700, fontSize: 17, letterSpacing: '-0.01em' }}>TalentLink</span>
       </Link>
       <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
         <Link className="tl-navlink" href="/offres" style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, textDecoration: 'none' }}>Offres</Link>
