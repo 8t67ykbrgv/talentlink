@@ -3,6 +3,12 @@ import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import RadarChart from '@/app/components/RadarChart'
+
+async function authHeaders() {
+  const { data: { session } } = await supabase.auth.getSession()
+  return session ? { Authorization: `Bearer ${session.access_token}` } : null
+}
+
 export default function TalentPool() {
   const [candidates, setCandidates] = useState([])
   const [loading, setLoading] = useState(true)
@@ -11,6 +17,8 @@ export default function TalentPool() {
   const [sent, setSent] = useState({})
   const [offers, setOffers] = useState([])
   const [selectedOffer, setSelectedOffer] = useState('')
+  const [error, setError] = useState('')
+  const [needLogin, setNeedLogin] = useState(false)
 
   useEffect(() => { fetchCandidates(); fetchOffers() }, [])
 
@@ -21,42 +29,29 @@ export default function TalentPool() {
   }
 
   async function fetchCandidates() {
-    const { data } = await supabase
-      .from('scores')
-      .select(`*, test_sessions(invitations(users(full_name, email), job_offers(title)))`)
-      .eq('admitted', true)
-      .order('score_global', { ascending: false })
-    setCandidates(data || [])
+    const headers = await authHeaders()
+    if (!headers) { setNeedLogin(true); setLoading(false); return }
+    const res = await fetch('/api/talent-pool', { headers })
+    const data = await res.json().catch(() => ({}))
+    if (res.status === 401) setNeedLogin(true)
+    else if (!res.ok) setError(data.error || 'Erreur de chargement')
+    else setCandidates(data.candidates || [])
     setLoading(false)
   }
 
   async function inviteCandidate(candidate) {
     setSending(candidate.id)
-    const user = candidate.test_sessions?.invitations?.users
-    const offer = offers.find(o => o.id === selectedOffer)
-    if (!user || !offer) { setSending(null); return }
-
-    const token = Math.random().toString(36).substring(2) + Date.now().toString(36)
-
-    await supabase.from('invitations').insert([{
-      offer_id: selectedOffer,
-      candidate_id: user.id,
-      token,
-      status: 'pending'
-    }])
-
-    const res = await fetch('/api/invite', {
+    setError('')
+    const headers = await authHeaders()
+    if (!headers || !selectedOffer) { setSending(null); return }
+    const res = await fetch('/api/talent-pool/invite', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        candidatEmail: user.email,
-        candidatName: user.full_name,
-        offreTitle: offer.title,
-        invitationToken: token
-      })
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scoreId: candidate.id, offerId: selectedOffer }),
     })
-
-    if (res.ok) setSent({...sent, [candidate.id]: true})
+    const data = await res.json().catch(() => ({}))
+    if (res.ok) setSent({ ...sent, [candidate.id]: true })
+    else setError(data.error || "Impossible d'envoyer l'invitation")
     setSending(null)
   }
 
@@ -115,7 +110,14 @@ export default function TalentPool() {
           </div>
         )}
 
-        {loading ? (
+        {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3 mb-4">{error}</div>}
+
+        {needLogin ? (
+          <div className="text-center py-12 bg-white rounded-2xl border border-gray-200">
+            <p className="text-gray-700 mb-3">Le Talent Pool est réservé aux recruteurs connectés.</p>
+            <Link href="/login" className="inline-block bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-700 transition">Se connecter</Link>
+          </div>
+        ) : loading ? (
           <div className="text-center py-12 text-gray-400">Chargement...</div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-2xl border border-gray-200">
