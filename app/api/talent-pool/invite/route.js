@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { requireRecruiter } from '@/lib/require-recruiter'
+import { getOrCreateCompany } from '@/lib/company'
 
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
@@ -21,7 +22,8 @@ export async function POST(req) {
     if (!candidate) return NextResponse.json({ error: 'Candidat introuvable' }, { status: 404 })
 
     // Offre + son test
-    const { data: offer } = await db.from('job_offers').select('id, title, status').eq('id', offerId).maybeSingle()
+    const company = await getOrCreateCompany(db, r.user)
+    const { data: offer } = await db.from('job_offers').select('id, title, status').eq('id', offerId).eq('company_id', company.id).maybeSingle()
     if (!offer || offer.status !== 'active') return NextResponse.json({ error: 'Offre inactive ou introuvable' }, { status: 404 })
     const { data: test } = await db.from('tests').select('id').eq('offer_id', offer.id).eq('status', 'active').limit(1).maybeSingle()
     if (!test) return NextResponse.json({ error: "Cette offre n'a pas encore de test actif" }, { status: 400 })

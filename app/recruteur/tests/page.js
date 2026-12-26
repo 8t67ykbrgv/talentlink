@@ -1,6 +1,6 @@
 'use client'
-import { useState } from 'react'
-import { supabase } from '@/lib/supabase'
+import { useState, useEffect } from 'react'
+import { apiFetch } from '@/lib/api-client'
 import Link from 'next/link'
 
 export default function CreerTest() {
@@ -10,6 +10,21 @@ export default function CreerTest() {
   const [currentQ, setCurrentQ] = useState({ type: 'qcm', category: 'tech', content: '', points: 10, options: ['', '', '', ''], correct_answer: 0 })
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [offers, setOffers] = useState([])
+  const [offerId, setOfferId] = useState('')
+  const [error, setError] = useState('')
+  const [needLogin, setNeedLogin] = useState(false)
+
+  useEffect(() => {
+    apiFetch('/api/recruteur/offers').then(({ ok, status, data }) => {
+      if (status === 401) { setNeedLogin(true); return }
+      if (!ok) { setError(data.error || 'Erreur de chargement'); return }
+      setOffers(data.offers)
+      const wanted = new URLSearchParams(window.location.search).get('offer')
+      const first = data.offers.find(o => o.id === wanted) || data.offers.find(o => o.tests.length === 0) || data.offers[0]
+      if (first) setOfferId(first.id)
+    })
+  }, [])
 
   function addQuestion() {
     if (!currentQ.content) return
@@ -22,28 +37,16 @@ export default function CreerTest() {
   }
 
   async function saveTest() {
-    setSaving(true)
-    const { data: testData, error } = await supabase.from('tests').insert([{
-      title: test.title,
-      duration_minutes: parseInt(test.duration_minutes),
-      offer_id: '00000000-0000-0000-0000-000000000001',
-      status: 'active'
-    }]).select().single()
-
-    if (!error && testData) {
-      const questionsToInsert = questions.map((q, i) => ({
-        test_id: testData.id,
-        type: q.type,
-        category: q.category,
-        content: q.content,
-        points: q.points,
-        position: i,
-        options: q.type === 'qcm' ? { choices: q.options.map((o, idx) => ({ label: String.fromCharCode(65+idx), text: o })) } : null,
-        correct_answer: q.type === 'qcm' ? { index: q.correct_answer } : null,
-      }))
-      await supabase.from('questions').insert(questionsToInsert)
-      setSaved(true)
-    }
+    setSaving(true); setError('')
+    const { ok, data } = await apiFetch('/api/recruteur/tests', {
+      method: 'POST',
+      body: JSON.stringify({
+        offerId, title: test.title, duration_minutes: parseInt(test.duration_minutes),
+        questions: questions.map(q => ({ type: q.type, category: q.category, content: q.content, points: q.points, options: q.options, correct_answer: q.correct_answer })),
+      }),
+    })
+    if (ok) setSaved(true)
+    else setError(data.error || 'Impossible de publier le test')
     setSaving(false)
   }
 
@@ -102,6 +105,15 @@ export default function CreerTest() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-6">Informations du test</h2>
             <div className="space-y-4">
+              {needLogin && <p className="text-sm text-red-600">Connexion requise. <Link href="/login" className="underline">Se connecter</Link></p>}
+              {!needLogin && offers.length === 0 && <p className="text-sm text-orange-600">Créez d'abord une offre dans le <Link href="/recruteur" className="underline">dashboard</Link>.</p>}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Offre concernée</label>
+                <select value={offerId} onChange={e => setOfferId(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  {offers.map(o => <option key={o.id} value={o.id}>{o.title}{o.tests.length ? ' (a déjà un test)' : ''}</option>)}
+                </select>
+              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Titre du test</label>
                 <input value={test.title} onChange={e => setTest({...test, title: e.target.value})}
@@ -113,8 +125,8 @@ export default function CreerTest() {
                 <input type="range" min="10" max="120" step="5" value={test.duration_minutes}
                   onChange={e => setTest({...test, duration_minutes: e.target.value})} className="w-full" />
               </div>
-              <button onClick={() => test.title && setStep(2)}
-                disabled={!test.title}
+              <button onClick={() => test.title && offerId && setStep(2)}
+                disabled={!test.title || !offerId}
                 className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition disabled:opacity-50">
                 Continuer →
               </button>
@@ -230,6 +242,7 @@ export default function CreerTest() {
                 <span className="font-medium text-gray-900">{questions.reduce((a, q) => a + q.points, 0)}</span>
               </div>
             </div>
+            {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3 mb-4">{error}</div>}
             <div className="flex gap-3">
               <button onClick={() => setStep(2)} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition">
                 ← Modifier

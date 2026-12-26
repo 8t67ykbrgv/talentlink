@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import RadarChart from '@/app/components/RadarChart'
+import { apiFetch } from '@/lib/api-client'
 
 async function authHeaders() {
   const { data: { session } } = await supabase.auth.getSession()
@@ -23,9 +24,11 @@ export default function TalentPool() {
   useEffect(() => { fetchCandidates(); fetchOffers() }, [])
 
   async function fetchOffers() {
-    const { data } = await supabase.from('job_offers').select('id, title').eq('status', 'active')
-    setOffers(data || [])
-    if (data?.length > 0) setSelectedOffer(data[0].id)
+    const { ok, data } = await apiFetch('/api/recruteur/offers')
+    if (!ok) return
+    const active = (data.offers || []).filter(o => o.status === 'active' && o.tests.length > 0)
+    setOffers(active)
+    if (active.length > 0) setSelectedOffer(active[0].id)
   }
 
   async function fetchCandidates() {

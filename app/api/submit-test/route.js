@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase-admin'
+import { normalizeWeights } from '@/lib/company'
 
 const CATS = ['tech', 'soft', 'lang', 'metier']
 
@@ -68,7 +69,7 @@ export async function POST(req) {
     CATS.forEach(c => { pct[c] = maxs[c] > 0 ? Math.round(sums[c] / maxs[c] * 100) : 0 })
 
     // Score global pondéré par les critères de l'offre, sur les catégories réellement testées
-    const w = offer.weights || {}
+    const w = normalizeWeights(offer.weights)
     let wSum = 0, wTot = 0
     CATS.forEach(c => { if (maxs[c] > 0) { const wc = Number(w[c]) || 0; wSum += wc * pct[c]; wTot += wc } })
     const global = wTot > 0
