@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { apiFetch } from '@/lib/api-client'
 import Link from 'next/link'
-import { TEST_TEMPLATES } from '@/lib/test-templates'
+import { TEST_TEMPLATES, TEMPLATE_FAMILIES } from '@/lib/test-templates'
 
 export default function CreerTest() {
   const [step, setStep] = useState(1)
@@ -16,6 +16,8 @@ export default function CreerTest() {
   const [error, setError] = useState('')
   const [needLogin, setNeedLogin] = useState(false)
   const [templateUsed, setTemplateUsed] = useState('')
+  const [family, setFamily] = useState('')
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     apiFetch('/api/recruteur/offers').then(({ ok, status, data }) => {
@@ -116,8 +118,20 @@ export default function CreerTest() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-2">Partir d'un modèle</h2>
             <p className="text-sm text-gray-500 mb-4">Gagnez du temps : choisissez un modèle TalentLink, puis modifiez-le librement (questions, durée, titre).</p>
-            <div className="grid sm:grid-cols-2 gap-3 mb-8">
-              {TEST_TEMPLATES.map(t => (
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un métier (ex : comptable, commercial, RH...)"
+              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <div className="flex flex-wrap gap-2 mb-4">
+              {['', ...TEMPLATE_FAMILIES].map(f => (
+                <button key={f || 'all'} type="button" onClick={() => setFamily(f)}
+                  className={`text-xs px-3 py-1.5 rounded-full border transition ${family === f ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-200 text-gray-600 hover:border-blue-500'}`}>
+                  {f || 'Tous'}
+                </button>
+              ))}
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3 mb-2 max-h-96 overflow-y-auto pr-1">
+              {TEST_TEMPLATES
+                .filter(t => (!family || t.family === family) && (!search.trim() || (t.title + ' ' + t.description + ' ' + t.family).toLowerCase().includes(search.trim().toLowerCase())))
+                .map(t => (
                 <button key={t.id} type="button" onClick={() => applyTemplate(t)}
                   className={`text-left rounded-xl border p-4 transition ${templateUsed === t.id ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500' : 'border-gray-200 hover:border-blue-500'}`}>
                   <div className="flex items-center gap-2 mb-1"><span className="text-xl">{t.icon}</span><span className="font-semibold text-gray-900 text-sm">{t.title}</span></div>
@@ -125,7 +139,11 @@ export default function CreerTest() {
                   <p className="text-xs text-gray-400">{t.questions.length} questions · {t.duration_minutes} min</p>
                 </button>
               ))}
+              {TEST_TEMPLATES.filter(t => (!family || t.family === family) && (!search.trim() || (t.title + ' ' + t.description + ' ' + t.family).toLowerCase().includes(search.trim().toLowerCase()))).length === 0 && (
+                <p className="text-sm text-gray-400 col-span-2">Aucun modèle ne correspond. Vous pouvez créer un test de zéro ci-dessous.</p>
+              )}
             </div>
+            <p className="text-xs text-gray-400 mb-6">{TEST_TEMPLATES.length} modèles disponibles. Ils sont orientés France : relisez-les et adaptez-les à votre entreprise.</p>
             {templateUsed && (
               <p className="text-sm text-gray-600 mb-6 -mt-4">Modèle chargé. À l'étape suivante, vous pourrez supprimer ou ajouter des questions. <button type="button" onClick={clearTemplate} className="underline text-gray-500">Repartir de zéro</button></p>
             )}
