@@ -130,7 +130,7 @@ export default function RecruteurDashboard() {
                 </div>
                 {test && (
                   <div className="mt-3 bg-gray-50 rounded-xl px-3 py-2 text-xs text-gray-600 break-all">
-                    Lien du test à envoyer aux candidats : <span className="font-mono">{origin}/test/{test.id}</span>
+                    Cette offre est visible par tous les candidats sur la page <Link href="/offres" className="underline">Offres</Link>, qui peuvent passer le test en direct. Lien direct (facultatif) : <span className="font-mono">{origin}/test/{test.id}</span>
                   </div>
                 )}
                 <div className="flex gap-4 mt-4 pt-4 border-t border-gray-100 flex-wrap">

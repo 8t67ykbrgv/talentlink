@@ -110,7 +110,7 @@ export default function CreerTest() {
         <p className="text-gray-500 mb-4">{offerForm.title} · {questions.length} question{questions.length > 1 ? 's' : ''}</p>
         {testId && (
           <div className="bg-gray-50 rounded-xl px-3 py-2 text-xs text-gray-600 break-all mb-6 text-left">
-            Lien à envoyer aux candidats : <span className="font-mono">{typeof window !== 'undefined' ? window.location.origin : ''}/test/{testId}</span>
+            Votre offre est maintenant visible sur la page Offres, où les candidats passent le test en direct. Lien direct (facultatif) : <span className="font-mono">{typeof window !== 'undefined' ? window.location.origin : ''}/test/{testId}</span>
           </div>
         )}
         <div className="flex gap-3 justify-center">
