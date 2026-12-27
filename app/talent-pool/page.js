@@ -132,7 +132,7 @@ export default function TalentPool() {
             {filtered.map(c => {
               const user = c.test_sessions?.invitations?.users
               const offer = c.test_sessions?.invitations?.job_offers
-              const initials = user?.full_name?.split(' ').map(n => n[0]).join('') || '?'
+              const initials = user?.full_name?.split(' ').pop()?.slice(0, 2) || '?'
               return (
                 <div key={c.id} className="bg-white rounded-2xl border border-gray-200 p-6 hover:border-blue-200 transition">
                   <div className="flex items-center gap-4">

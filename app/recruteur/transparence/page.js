@@ -54,6 +54,7 @@ function Dossier() {
                 <tr key={k} className="border-t border-gray-100"><td className="py-1.5">{l}</td><td>{totalW > 0 ? Math.round(d.offer.weights[k] / totalW * 100) : 0}%</td><td>{d.questionsByCategory[k] || 0}</td></tr>
               ))}
             </tbody></table>
+            <p className="text-sm text-gray-600 mt-3">Anonymisation : le recruteur consulte d'abord des candidats sous pseudonyme, classés par score. L'identité n'est dévoilée que pour la liste finale, définie comme les {d.offer.shortlistSize} meilleurs scores au-dessus du seuil (à égalité avec le dernier retenu, tous sont retenus), et seulement quand le recruteur le décide. Identités dévoilées à ce jour : {d.stats.revealed}.</p>
             <p className="text-sm text-gray-600 mt-3">Seuil d'admission : {d.offer.threshold}%. Les critères sans question ne comptent pas dans le score. Une session est signalée à partir de 3 changements d'onglet ou 3 copier-coller et n'est alors pas admise automatiquement.</p>
           </section>
 

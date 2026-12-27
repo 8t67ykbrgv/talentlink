@@ -17,7 +17,7 @@ const STEP_LABELS = ['Le poste', 'Le test', 'Questions', 'Publication']
 export default function CreerTest() {
   const [step, setStep] = useState(0)
   const [existingOffer, setExistingOffer] = useState(false)
-  const [offerForm, setOfferForm] = useState({ title: '', description: '', threshold: 70 })
+  const [offerForm, setOfferForm] = useState({ title: '', description: '', threshold: 70, shortlistSize: 10 })
   const [weights, setWeights] = useState(DEFAULT_WEIGHTS)
   const [createdOfferId, setCreatedOfferId] = useState('')
   const [testId, setTestId] = useState('')
@@ -196,6 +196,12 @@ export default function CreerTest() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Seuil minimum d'admission : {offerForm.threshold}%</label>
                 <input type="range" min="0" max="100" value={offerForm.threshold} onChange={e => setOfferForm({ ...offerForm, threshold: e.target.value })} className="w-full" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Liste finale : les {offerForm.shortlistSize} meilleurs candidats</label>
+                <input type="number" min="1" max="200" value={offerForm.shortlistSize} onChange={e => setOfferForm({ ...offerForm, shortlistSize: parseInt(e.target.value) || 1 })}
+                  className="w-24 border border-gray-200 rounded-xl px-3 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p className="text-xs text-gray-400 mt-1">Vous voyez d'abord des candidats anonymes classés par score. Seule la liste finale (les meilleurs au-dessus du seuil) est dévoilée avec nom, email et CV, quand vous le décidez.</p>
               </div>
               <button onClick={goToTest} disabled={!offerForm.title.trim() || totalWeight !== 100}
                 className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition disabled:opacity-50">

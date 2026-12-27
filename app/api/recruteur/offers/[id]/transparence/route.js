@@ -12,7 +12,7 @@ export async function GET(req, { params }) {
   if (r.error) return NextResponse.json({ error: r.error }, { status: r.status })
   const company = await getOrCreateCompany(r.db, r.user)
 
-  const { data: offer } = await r.db.from('job_offers').select('id, title, threshold, weights, created_at')
+  const { data: offer } = await r.db.from('job_offers').select('id, title, threshold, weights, created_at, shortlist_size')
     .eq('id', id).eq('company_id', company.id).maybeSingle()
   if (!offer) return NextResponse.json({ error: 'Offre introuvable' }, { status: 404 })
 
@@ -25,11 +25,12 @@ export async function GET(req, { params }) {
   }
 
   const { data: inv } = await r.db.from('invitations')
-    .select('status, test_sessions(status, tab_switches, scores(score_global, admitted))').eq('offer_id', id)
-  let invited = 0, completed = 0, admitted = 0, flagged = 0
+    .select('status, revealed_at, test_sessions(status, tab_switches, scores(score_global, admitted))').eq('offer_id', id)
+  let invited = 0, completed = 0, admitted = 0, flagged = 0, revealed = 0
   const bins = { '0-39': 0, '40-59': 0, '60-79': 0, '80-100': 0 }
   for (const i of inv || []) {
     invited++
+    if (i.revealed_at) revealed++
     const s = one(i.test_sessions); const sc = s && one(s.scores)
     if (!sc) continue
     completed++
@@ -39,10 +40,10 @@ export async function GET(req, { params }) {
     bins[g >= 80 ? '80-100' : g >= 60 ? '60-79' : g >= 40 ? '40-59' : '0-39']++
   }
   return NextResponse.json({
-    offer: { title: offer.title, threshold: offer.threshold, createdAt: offer.created_at, weights: normalizeWeights(offer.weights) },
+    offer: { title: offer.title, threshold: offer.threshold, shortlistSize: offer.shortlist_size, createdAt: offer.created_at, weights: normalizeWeights(offer.weights) },
     tests: (tests || []).map(t => ({ title: t.title, duration: t.duration_minutes })),
     questionsByCategory: qCount,
-    stats: { invited, completed, admitted, flagged, distribution: bins },
+    stats: { invited, completed, admitted, flagged, revealed, distribution: bins },
     generatedAt: new Date().toISOString(),
   })
 }

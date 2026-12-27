@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireRecruiter } from '@/lib/require-recruiter'
 import { getOrCreateCompany } from '@/lib/company'
 import { loadProfile } from '@/lib/profile'
+import { alias } from '@/lib/alias'
 
 export const dynamic = 'force-dynamic'
 const one = (x) => (Array.isArray(x) ? x[0] : x)
@@ -13,22 +14,23 @@ export async function GET(req, { params }) {
   if (r.error) return NextResponse.json({ error: r.error }, { status: r.status })
   const company = await getOrCreateCompany(r.db, r.user)
 
-  const { data: offer } = await r.db.from('job_offers').select('id, title, threshold')
+  const { data: offer } = await r.db.from('job_offers').select('id, title, threshold, shortlist_size')
     .eq('id', id).eq('company_id', company.id).maybeSingle()
   if (!offer) return NextResponse.json({ error: 'Offre introuvable' }, { status: 404 })
 
   const { data, error } = await r.db.from('invitations')
-    .select('id, status, created_at, users(full_name, email), test_sessions(id, completed_at, tab_switches, status, scores(score_global, score_tech, score_soft, score_lang, score_metier, admitted))')
+    .select('id, status, created_at, revealed_at, users(full_name, email), test_sessions(id, completed_at, tab_switches, status, scores(score_global, score_tech, score_soft, score_lang, score_metier, admitted))')
     .eq('offer_id', id).order('created_at', { ascending: false })
   if (error) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
 
   const candidates = await Promise.all((data || []).map(async i => {
     const s = one(i.test_sessions); const sc = s && one(s.scores)
     return {
-      id: i.id, sessionId: s?.id || null, profile: s?.id ? await loadProfile(r.db, s.id) : null, name: one(i.users)?.full_name, email: one(i.users)?.email, invitation: i.status,
+      id: i.id, sessionId: s?.id || null, profile: s?.id ? await loadProfile(r.db, s.id) : null, revealed: !!i.revealed_at,
+      name: i.revealed_at ? one(i.users)?.full_name : alias(i.id), email: i.revealed_at ? one(i.users)?.email : null, invitation: i.status,
       session: s ? { status: s.status, tabSwitches: s.tab_switches, completedAt: s.completed_at } : null,
       scores: sc ? { global: sc.score_global, tech: sc.score_tech, soft: sc.score_soft, lang: sc.score_lang, metier: sc.score_metier, admitted: sc.admitted } : null,
     }
   }))
-  return NextResponse.json({ offer, candidates })
+  return NextResponse.json({ offer: { id: offer.id, title: offer.title, threshold: offer.threshold, shortlistSize: offer.shortlist_size }, candidates })
 }

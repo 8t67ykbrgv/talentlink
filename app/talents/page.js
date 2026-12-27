@@ -4,7 +4,7 @@ export const metadata = { title: 'Talents invisibles — TalentLink' }
 
 const BLOCKS = [
   { t: 'Un CV ne dit pas tout', p: "Un parcours atypique, une reconversion, l'absence de diplôme ou un trou dans le CV écartent souvent des candidats avant même qu'on regarde ce qu'ils savent faire." },
-  { t: 'Un test pour tous, les mêmes règles', p: "Chaque candidat d'une offre passe les mêmes questions, dans les mêmes conditions. Le score ne dépend ni du nom, ni de l'âge, ni de l'école." },
+  { t: 'Un test pour tous, les mêmes règles', p: "Chaque candidat d'une offre passe les mêmes questions, dans les mêmes conditions. Le score ne dépend ni du nom, ni de l'âge, ni de l'école, et votre identité n'est dévoilée au recruteur que si vous êtes dans la liste finale." },
   { t: 'Un passeport qui vous appartient', p: "Après le test, vous recevez un rapport détaillé, un certificat vérifiable et un passeport de compétences que vous choisissez de partager." },
   { t: 'Un plan pour progresser', p: "Vos points forts, vos axes de travail et des pistes concrètes : un résultat n'est pas un verdict, c'est un point de départ." },
 ]

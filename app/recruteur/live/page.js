@@ -20,7 +20,7 @@ export default function LiveDashboard() {
   }, [])
 
   async function fetchData() {
-    const { data: s } = await supabase.from('test_sessions').select('*, invitations(*, users(full_name), job_offers(title, threshold))').order('started_at', { ascending: false }).limit(20)
+    const { data: s } = await supabase.from('test_sessions').select('*, invitations(*, job_offers(title, threshold))').order('started_at', { ascending: false }).limit(20)
     const { data: sc } = await supabase.from('scores').select('*').order('computed_at', { ascending: false }).limit(20)
     setSessions(s || [])
     setScores(sc || [])
@@ -77,7 +77,7 @@ export default function LiveDashboard() {
                 const user = session.invitations?.users
                 const offer = session.invitations?.job_offers
                 const score = scores.find(s => s.session_id === session.id)
-                const initials = user?.full_name?.split(' ').map(n => n[0]).join('') || '?'
+                const initials = '?'
                 const duration = session.completed_at ? Math.round((new Date(session.completed_at) - new Date(session.started_at)) / 60000) : Math.round((new Date() - new Date(session.started_at)) / 60000)
                 const statusMap = { completed: { bg: 'bg-green-50', text: 'text-green-700', label: 'Terminé' }, in_progress: { bg: 'bg-blue-50', text: 'text-blue-700', label: 'En cours' }, flagged: { bg: 'bg-red-50', text: 'text-red-700', label: 'Signalé' } }
                 const status = statusMap[session.status] || { bg: 'bg-gray-50', text: 'text-gray-500', label: session.status }
@@ -87,7 +87,7 @@ export default function LiveDashboard() {
                       <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-700 font-medium text-sm flex-shrink-0">{initials}</div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-0.5">
-                          <span className="font-medium text-gray-900 text-sm">{user?.full_name || 'Candidat'}</span>
+                          <span className="font-medium text-gray-900 text-sm">{`Candidat ${String(s.invitation_id || s.id || '').replace(/-/g, '').slice(0, 4).toUpperCase()}`}</span>
                           <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${status.bg} ${status.text}`}>{status.label}</span>
                           {session.tab_switches > 0 && <span className="text-xs bg-orange-50 text-orange-600 px-2 py-0.5 rounded-full">{session.tab_switches} changement{session.tab_switches > 1 ? 's' : ''} onglet</span>}
                         </div>

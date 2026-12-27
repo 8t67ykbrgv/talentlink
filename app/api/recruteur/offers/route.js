@@ -11,14 +11,14 @@ export async function GET(req) {
   const company = await getOrCreateCompany(r.db, r.user)
 
   const { data: offers, error } = await r.db.from('job_offers')
-    .select('id, title, description, weights, threshold, status, created_at, tests(id, title, status), invitations(id, status)')
+    .select('id, title, description, weights, threshold, status, created_at, shortlist_size, tests(id, title, status), invitations(id, status)')
     .eq('company_id', company.id).order('created_at', { ascending: false })
   if (error) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
 
   return NextResponse.json({
     company,
     offers: (offers || []).map(o => ({
-      id: o.id, title: o.title, description: o.description, threshold: o.threshold, status: o.status,
+      id: o.id, title: o.title, description: o.description, threshold: o.threshold, status: o.status, shortlistSize: o.shortlist_size,
       weights: normalizeWeights(o.weights),
       tests: o.tests || [],
       invited: (o.invitations || []).length,
@@ -36,13 +36,14 @@ export async function POST(req) {
   const description = String(body.description || '').trim().slice(0, 4000)
   const threshold = Math.max(0, Math.min(100, parseInt(body.threshold) || 70))
   const weights = normalizeWeights(body.weights)
+  const shortlistSize = Math.max(1, Math.min(200, parseInt(body.shortlistSize) || 10))
   const total = CATEGORIES.reduce((a, c) => a + weights[c], 0)
   if (!title) return NextResponse.json({ error: "L'intitulé est obligatoire" }, { status: 400 })
   if (total !== 100) return NextResponse.json({ error: 'Le total des critères doit faire 100 %' }, { status: 400 })
 
   const company = await getOrCreateCompany(r.db, r.user)
   const { data, error } = await r.db.from('job_offers')
-    .insert({ company_id: company.id, title, description, threshold, weights, status: 'active' })
+    .insert({ company_id: company.id, title, description, threshold, weights, shortlist_size: shortlistSize, status: 'active' })
     .select('id').single()
   if (error) return NextResponse.json({ error: "Impossible de créer l'offre" }, { status: 500 })
   return NextResponse.json({ id: data.id })

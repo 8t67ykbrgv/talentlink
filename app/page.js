@@ -64,7 +64,7 @@ function Hero() {
           </motion.p>
           <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: .1 }}
             style={{ fontSize: 'clamp(38px, 8vw, 108px)', fontWeight: 800, lineHeight: 0.98, letterSpacing: '-0.045em', color: 'white', margin: 0 }}>
-            Le talent<br />n'a pas de <GoldText>CV.</GoldText>
+            Le talent<br />avant le <GoldText>CV.</GoldText>
           </motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: .5 }}
             style={{ color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(15px,1.6vw,19px)', maxWidth: 640, margin: '34px auto 40px', lineHeight: 1.5 }}>
@@ -94,7 +94,7 @@ function Word({ word, range, progress }) {
 function Manifesto() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.6'] })
-  const text = "Un CV raconte ce que vous dites. Un test prouve ce que vous savez. Ici, on ne juge ni un nom, ni une école, ni une photo. Seulement ce que vous savez faire."
+  const text = "Un CV raconte ce que vous dites. Un test prouve ce que vous savez. Ici, ni un nom, ni une école, ni une photo n'entrent dans le score : le CV n'arrive qu'après, pour la liste finale. Seulement ce que vous savez faire."
   const words = text.split(' ')
   return (
     <section ref={ref} style={{ background: '#0F172A', padding: '18vh 0' }}>
@@ -245,7 +245,7 @@ function Podium() {
 
 /* ---------- 5. Défilement horizontal : l'engagement RSE ---------- */
 const CARDS = [
-  { icon: '🙈', title: 'Zéro CV', text: "Ni nom, ni âge, ni école, ni photo ne comptent dans le score. Seules les réponses parlent." },
+  { icon: '🙈', title: 'Le CV vient après', text: "Le recruteur voit d'abord des candidats anonymes, classés par score. Les identités ne sont dévoilées que pour la liste finale." },
   { icon: '⚖️', title: 'Mêmes questions pour tous', text: "Chaque candidat d'une offre passe exactement le même test, avec le même temps." },
   { icon: '🔍', title: 'Un score transparent', text: "Le recruteur fixe ses critères et leurs poids. Le candidat voit son résultat détaillé." },
   { icon: '🛡️', title: 'Anti-triche intégré', text: "Changements d'onglet et copier-coller détectés et signalés. L'effort reste honnête." },
