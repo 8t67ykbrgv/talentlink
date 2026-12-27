@@ -370,6 +370,7 @@ function Final() {
         <span>© TalentLink</span>
         <span style={{ display: 'flex', gap: 20 }}>
           <Link href="/offres" style={{ color: '#94A3B8', textDecoration: 'none' }}>Offres</Link>
+          <Link href="/talents" style={{ color: '#94A3B8', textDecoration: 'none' }}>Talents invisibles</Link>
           <Link href="/verifier" style={{ color: '#94A3B8', textDecoration: 'none' }}>Vérifier un certificat</Link>
           <Link href="/login" style={{ color: '#94A3B8', textDecoration: 'none' }}>Connexion</Link>
         </span>

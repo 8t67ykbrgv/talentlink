@@ -3,6 +3,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Suspense, useEffect, useState } from 'react'
 import ProfilePanel from '@/app/components/ProfilePanel'
+import ProgressPlan from '@/app/components/ProgressPlan'
 
 function Ring({ value }) {
   const r = 70, c = 2 * Math.PI * r
@@ -91,6 +92,12 @@ function Resultats() {
         <h2 className="text-lg font-extrabold text-white mb-5">Votre profil de compétences</h2>
         <ProfilePanel profile={r.profile} dark />
       </div>
+    )}
+    <ProgressPlan r={r} />
+    {r.code && (
+      <Link href={`/passeport/${r.code}`} className="tl-rise w-full max-w-md text-center py-3 rounded-xl text-sm font-bold" style={{ border: '1px solid rgba(251,191,36,0.5)', color: '#FBBF24' }}>
+        Mon passeport de compétences (à partager)
+      </Link>
     )}
     </>
   )

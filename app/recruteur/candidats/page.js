@@ -49,6 +49,7 @@ function Candidats() {
         ) : (<>
           <h1 className="text-2xl font-bold text-gray-900">{data.offer.title}</h1>
           <p className="text-gray-500 mt-1 mb-6">{done.length} test{done.length > 1 ? 's' : ''} passé{done.length > 1 ? 's' : ''} · seuil d'admission {data.offer.threshold}%</p>
+          <p className="-mt-4 mb-6"><Link href={`/recruteur/transparence?offer=${offerId}`} className="text-sm text-yellow-600 font-medium hover:underline">Dossier de transparence (PDF) →</Link></p>
 
           {done.length === 0 && (
             <div className="text-center py-12 bg-white rounded-2xl border border-gray-200 text-gray-400">Aucun test passé pour le moment</div>
