@@ -251,26 +251,69 @@ const CARDS = [
   { icon: '🛡️', title: 'Anti-triche intégré', text: "Changements d'onglet et copier-coller détectés et signalés. L'effort reste honnête." },
   { icon: '✅', title: 'Certificat vérifiable', text: "Chaque certificat porte un code et un QR code : impossible de le falsifier sans se faire voir." },
 ]
+/* Cartes organiques : tailles, hauteurs et formes différentes, qui flottent
+   doucement et « s'allument » en entrant, comme un neurone qui s'active. */
+const SHAPES = [
+  { w: 400, dy: -34, rot: -1.0, r: '44px 96px 52px 104px / 70px 52px 90px 48px', dur: 7 },
+  { w: 360, dy: 38, rot: 0.9, r: '90px 48px 100px 44px / 48px 84px 52px 92px', dur: 8.5 },
+  { w: 420, dy: -18, rot: -0.8, r: '52px 88px 46px 96px / 84px 46px 76px 54px', dur: 6.5 },
+  { w: 370, dy: 30, rot: 1.1, r: '96px 50px 92px 56px / 50px 90px 48px 80px', dur: 9 },
+  { w: 400, dy: -26, rot: -0.8, r: '48px 100px 56px 90px / 76px 54px 88px 50px', dur: 7.5 },
+]
+function Orb({ c, i }) {
+  const sh = SHAPES[i % SHAPES.length]
+  const gold = !!c.gold
+  const edge = gold ? 'rgba(251,191,36,0.75)' : 'rgba(255,122,24,0.55)'
+  const glow = gold ? 'rgba(251,191,36,0.38)' : 'rgba(255,106,0,0.30)'
+  return (
+    <motion.div
+      initial={{ opacity: 0.25, scale: 0.9 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ amount: 0.45 }}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      style={{ marginTop: sh.dy, flexShrink: 0, position: 'relative' }}
+    >
+      <motion.div
+        animate={{ y: [0, -14, 0, 9, 0], rotate: [sh.rot, sh.rot + 0.8, sh.rot, sh.rot - 0.6, sh.rot] }}
+        transition={{ duration: sh.dur, repeat: Infinity, ease: 'easeInOut', delay: i * 0.6 }}
+        data-dim
+        style={{
+          width: `min(78vw, ${sh.w}px)`, padding: '44px 38px 40px', borderRadius: sh.r, position: 'relative',
+          background: gold
+            ? 'radial-gradient(120% 120% at 20% 10%, rgba(254,243,199,0.92), rgba(217,170,70,0.78))'
+            : 'radial-gradient(120% 120% at 15% 5%, rgba(255,140,50,0.16), rgba(20,32,64,0.55) 55%, rgba(12,20,44,0.62))',
+          backdropFilter: 'blur(14px) saturate(140%)', WebkitBackdropFilter: 'blur(14px) saturate(140%)',
+          border: `1px solid ${edge}`,
+          boxShadow: `0 0 70px ${glow}, 0 0 14px ${glow}, inset 0 1px 0 rgba(255,255,255,0.22)`,
+        }}
+      >
+        {/* neurone d'ancrage */}
+        <motion.span
+          animate={{ scale: [1, 1.7, 1], opacity: [0.9, 0.4, 0.9] }}
+          transition={{ duration: 3 + (i % 3), repeat: Infinity, ease: 'easeInOut' }}
+          style={{ position: 'absolute', top: 26, right: 34, width: 10, height: 10, borderRadius: '50%', background: '#FF6A00', boxShadow: '0 0 18px 6px rgba(255,106,0,0.75)' }}
+        />
+        {c.tag && <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: gold ? '#B45309' : '#FBBF24', marginBottom: 14 }}>{c.tag}</div>}
+        <div style={{ fontSize: 38, marginBottom: 18 }}>{c.icon}</div>
+        <h3 style={{ color: gold ? '#0F172A' : 'white', fontSize: 25, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 12px' }}>{c.title}</h3>
+        <p style={{ color: gold ? '#78350F' : 'rgba(255,255,255,0.68)', fontSize: 16.5, lineHeight: 1.55, margin: 0 }}>{c.text}</p>
+      </motion.div>
+    </motion.div>
+  )
+}
 function Rail({ eyebrow, title, cards, height = '420vh', background }) {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const x = useTransform(scrollYProgress, [0.05, 0.95], ['0%', '-62%'])
+  const x = useTransform(scrollYProgress, [0.05, 0.95], ['0%', '-66%'])
   return (
     <section ref={ref} style={{ position: 'relative', height, background: background || '#0F172A' }}>
       <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <div style={{ ...wrap, width: '100%', marginBottom: 40 }}>
+        <div style={{ ...wrap, width: '100%', marginBottom: 20 }}>
           <p style={{ color: '#FBBF24', fontSize: 14, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 14px' }}>{eyebrow}</p>
           <h2 style={{ color: 'white', fontSize: 'clamp(27px,4.2vw,56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, margin: 0 }}>{title}</h2>
         </div>
-        <motion.div style={{ x, display: 'flex', gap: 22, paddingLeft: 'max(28px, calc((100vw - 1020px) / 2 + 28px))', width: 'max-content' }}>
-          {cards.map((c) => (
-            <div key={c.title} className={c.gold ? 'tl-glass tl-glass-gold' : 'tl-glass'} style={{ width: 'min(78vw, 400px)', minHeight: 300, borderRadius: 28, padding: 32 }}>
-              {c.tag && <div style={{ display: 'inline-block', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: c.gold ? '#B45309' : '#FBBF24', marginBottom: 14 }}>{c.tag}</div>}
-              <div style={{ fontSize: 40, marginBottom: 22 }}>{c.icon}</div>
-              <h3 style={{ color: c.gold ? '#0F172A' : 'white', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 12px' }}>{c.title}</h3>
-              <p style={{ color: c.gold ? '#78350F' : 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: 0 }}>{c.text}</p>
-            </div>
-          ))}
+        <motion.div style={{ x, display: 'flex', alignItems: 'center', gap: 56, padding: '8px 0 8px max(28px, calc((100vw - 1020px) / 2 + 28px))', width: 'max-content' }}>
+          {cards.map((c, i) => <Orb key={c.title} c={c} i={i} />)}
         </motion.div>
       </div>
     </section>
