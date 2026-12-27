@@ -22,6 +22,9 @@ export async function GET(_req, { params }) {
 
   return NextResponse.json({
     test: { id: test.id, title: test.title, duration_minutes: test.duration_minutes, poste: test.job_offers?.title || test.title },
-    questions: questions || [],
+    questions: (questions || []).map(q => {
+      if (q.options && typeof q.options === 'object') { const { skill, level, ...rest } = q.options; return { ...q, options: Object.keys(rest).length ? rest : null } }
+      return q
+    }),
   })
 }

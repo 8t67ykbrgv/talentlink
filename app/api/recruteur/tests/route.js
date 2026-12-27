@@ -26,14 +26,23 @@ export async function POST(req) {
       return NextResponse.json({ error: `Question ${i + 1} invalide` }, { status: 400 })
     }
     let options = null, correct = null
+    const skill = String(q.skill || '').trim().slice(0, 60)
+    const level = [1, 2, 3].includes(parseInt(q.level)) ? parseInt(q.level) : null
+    const tag = skill ? { skill, ...(level ? { level } : {}) } : null
     if (q.type === 'qcm') {
       const texts = (Array.isArray(q.options) ? q.options : []).map(o => String(o || '').trim())
       const idx = parseInt(q.correct_answer)
       const kept = texts.map((t, k) => ({ t, k })).filter(x => x.t)
       const newIdx = kept.findIndex(x => x.k === idx)
       if (kept.length < 2 || newIdx < 0) return NextResponse.json({ error: `Question ${i + 1} : au moins 2 choix et une bonne réponse renseignés` }, { status: 400 })
-      options = { choices: kept.map((x, k) => ({ label: String.fromCharCode(65 + k), text: x.t })) }
+      options = { choices: kept.map((x, k) => ({ label: String.fromCharCode(65 + k), text: x.t })), ...(tag || {}) }
       correct = { index: newIdx }
+      if (Array.isArray(q.weights)) {
+        // mise en situation : chaque réponse a un poids de 0 à 100
+        correct.weights = kept.map(x => Math.max(0, Math.min(100, Math.round(Number(q.weights[x.k]) || 0))))
+      }
+    } else if (tag) {
+      options = tag
     }
     rows.push({ type: q.type, category: q.category, content, options, correct_answer: correct, points: Math.max(1, Math.min(100, parseInt(q.points) || 10)), position: i })
   }

@@ -3,12 +3,14 @@ import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { apiFetch } from '@/lib/api-client'
+import ProfilePanel from '@/app/components/ProfilePanel'
 
 function Candidats() {
   const offerId = useSearchParams().get('offer')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [needLogin, setNeedLogin] = useState(false)
+  const [open, setOpen] = useState('')
 
   useEffect(() => {
     if (!offerId) { setError('Offre non précisée'); return }
@@ -73,6 +75,14 @@ function Candidats() {
                     </div>
                   ))}
                 </div>
+                {c.profile?.skills?.length > 0 && (
+                  <div className="mt-4">
+                    <button onClick={() => setOpen(open === c.id ? '' : c.id)} className="text-sm font-medium text-yellow-700 hover:underline">
+                      {open === c.id ? 'Masquer le profil détaillé ▴' : 'Voir le profil détaillé ▾'}
+                    </button>
+                    {open === c.id && <div className="mt-4 pt-4 border-t border-gray-100"><ProfilePanel profile={c.profile} forRecruiter /></div>}
+                  </div>
+                )}
               </div>
             ))}
           </div>

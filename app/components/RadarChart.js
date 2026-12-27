@@ -1,8 +1,8 @@
 'use client'
 
-export default function RadarChart({ scores, size = 200, labels }) {
+export default function RadarChart({ scores, size = 200, labels, dark = false, maxLabel = 8, radiusFactor = 0.38, labelFactor = 1.28 }) {
   const center = size / 2
-  const radius = size * 0.38
+  const radius = size * radiusFactor
   const keys = labels || Object.keys(scores)
   const n = keys.length
   const angleStep = (2 * Math.PI) / n
@@ -38,22 +38,22 @@ export default function RadarChart({ scores, size = 200, labels }) {
 
   // Labels
   const labelPositions = keys.map((key, i) => {
-    const p = polarToCartesian(i * angleStep, radius * 1.28)
+    const p = polarToCartesian(i * angleStep, radius * labelFactor)
     return { x: p.x, y: p.y, label: key }
   })
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ overflow: 'visible' }}>
       {/* Grilles */}
       {grids.map((points, i) => (
         <polygon key={i} points={points}
-          fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="1" />
+          fill="none" stroke={dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.06)'} strokeWidth="1" />
       ))}
 
       {/* Axes */}
       {axes.map((ax, i) => (
         <line key={i} x1={ax.x1} y1={ax.y1} x2={ax.x2} y2={ax.y2}
-          stroke="rgba(0,0,0,0.08)" strokeWidth="1" />
+          stroke={dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)'} strokeWidth="1" />
       ))}
 
       {/* Zone de valeurs */}
@@ -69,17 +69,17 @@ export default function RadarChart({ scores, size = 200, labels }) {
         const p = polarToCartesian(i * angleStep, radius * val)
         return (
           <circle key={i} cx={p.x} cy={p.y} r="3.5"
-            fill="#F59E0B" stroke="white" strokeWidth="1.5" />
+            fill="#F59E0B" stroke={dark ? '#0F172A' : 'white'} strokeWidth="1.5" />
         )
       })}
 
       {/* Labels */}
       {labelPositions.map((lp, i) => (
         <text key={i} x={lp.x} y={lp.y}
-          textAnchor="middle" dominantBaseline="middle"
+          textAnchor={lp.x < center - 6 ? 'end' : lp.x > center + 6 ? 'start' : 'middle'} dominantBaseline="middle"
           fontSize="9" fontFamily="sans-serif"
-          fill="#374151" fontWeight="500">
-          {lp.label.length > 8 ? lp.label.substring(0, 7) + '…' : lp.label}
+          fill={dark ? 'rgba(255,255,255,0.75)' : '#374151'} fontWeight="500">
+          {lp.label.length > maxLabel ? lp.label.substring(0, maxLabel - 1) + '…' : lp.label}
         </text>
       ))}
 

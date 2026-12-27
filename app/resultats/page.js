@@ -2,6 +2,7 @@
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Suspense, useEffect, useState } from 'react'
+import ProfilePanel from '@/app/components/ProfilePanel'
 
 function Ring({ value }) {
   const r = 70, c = 2 * Math.PI * r
@@ -35,7 +36,7 @@ function Resultats() {
   }, [sessionId])
 
   const shell = (children) => (
-    <main className="min-h-screen flex items-center justify-center p-6" style={{ background: 'radial-gradient(ellipse at top, #1E293B 0%, #0F172A 60%)' }}>{children}</main>
+    <main className="min-h-screen flex flex-col items-center justify-center gap-6 p-6 py-10" style={{ background: 'radial-gradient(ellipse at top, #1E293B 0%, #0F172A 60%)' }}>{children}</main>
   )
   if (error) return shell(<p className="text-white/50">Résultat introuvable</p>)
   if (!r) return shell(<p className="text-white/50">Calcul de votre résultat...</p>)
@@ -45,7 +46,7 @@ function Resultats() {
     : r.flagged ? 'Une activité suspecte (changements d\'onglet ou copier-coller) a été signalée au recruteur.'
     : "Vous n'avez pas atteint le seuil d'admission cette fois."
 
-  return shell(
+  return shell(<>
     <div className="tl-rise w-full max-w-md rounded-3xl p-8" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(245,158,11,0.25)', boxShadow: '0 30px 80px rgba(0,0,0,0.45)' }}>
       <div className="text-center mb-6">
         <div className="inline-block rounded-lg px-3 py-1 mb-4" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)' }}>
@@ -85,6 +86,13 @@ function Resultats() {
         )}
       </div>
     </div>
+    {r.profile?.skills?.length > 0 && (
+      <div className="tl-rise w-full max-w-md rounded-3xl p-8" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 30px 80px rgba(0,0,0,0.35)' }}>
+        <h2 className="text-lg font-extrabold text-white mb-5">Votre profil de compétences</h2>
+        <ProfilePanel profile={r.profile} dark />
+      </div>
+    )}
+    </>
   )
 }
 

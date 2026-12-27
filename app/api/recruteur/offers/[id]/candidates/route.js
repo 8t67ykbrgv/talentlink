@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireRecruiter } from '@/lib/require-recruiter'
 import { getOrCreateCompany } from '@/lib/company'
+import { loadProfile } from '@/lib/profile'
 
 export const dynamic = 'force-dynamic'
 const one = (x) => (Array.isArray(x) ? x[0] : x)
@@ -17,17 +18,17 @@ export async function GET(req, { params }) {
   if (!offer) return NextResponse.json({ error: 'Offre introuvable' }, { status: 404 })
 
   const { data, error } = await r.db.from('invitations')
-    .select('id, status, created_at, users(full_name, email), test_sessions(completed_at, tab_switches, status, scores(score_global, score_tech, score_soft, score_lang, score_metier, admitted))')
+    .select('id, status, created_at, users(full_name, email), test_sessions(id, completed_at, tab_switches, status, scores(score_global, score_tech, score_soft, score_lang, score_metier, admitted))')
     .eq('offer_id', id).order('created_at', { ascending: false })
   if (error) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
 
-  const candidates = (data || []).map(i => {
+  const candidates = await Promise.all((data || []).map(async i => {
     const s = one(i.test_sessions); const sc = s && one(s.scores)
     return {
-      id: i.id, name: one(i.users)?.full_name, email: one(i.users)?.email, invitation: i.status,
+      id: i.id, sessionId: s?.id || null, profile: s?.id ? await loadProfile(r.db, s.id) : null, name: one(i.users)?.full_name, email: one(i.users)?.email, invitation: i.status,
       session: s ? { status: s.status, tabSwitches: s.tab_switches, completedAt: s.completed_at } : null,
       scores: sc ? { global: sc.score_global, tech: sc.score_tech, soft: sc.score_soft, lang: sc.score_lang, metier: sc.score_metier, admitted: sc.admitted } : null,
     }
-  })
+  }))
   return NextResponse.json({ offer, candidates })
 }

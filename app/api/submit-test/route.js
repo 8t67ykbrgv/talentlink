@@ -56,7 +56,11 @@ export async function POST(req) {
       const a = answers[q.id]
       let points = 0
       if (q.type === 'qcm') {
-        if (a !== undefined && a !== null && q.correct_answer?.index === a) points = q.points
+        if (a !== undefined && a !== null) {
+          const w = q.correct_answer?.weights
+          if (Array.isArray(w) && w[a] !== undefined) points = Math.round(q.points * Math.max(0, Math.min(100, Number(w[a]) || 0)) / 100) // mise en situation : crédit partiel
+          else if (q.correct_answer?.index === a) points = q.points
+        }
       } else if (typeof a === 'string' && a.trim().length > 0) {
         points = Math.round(q.points * 0.7) // provisoire : correction IA des réponses ouvertes plus tard
       }

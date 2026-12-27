@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { apiFetch } from '@/lib/api-client'
 import Link from 'next/link'
 import { TEST_TEMPLATES, TEMPLATE_FAMILIES } from '@/lib/test-templates'
+import { SOFT_MODULE } from '@/lib/soft-module'
 
 export default function CreerTest() {
   const [step, setStep] = useState(1)
@@ -35,6 +36,17 @@ export default function CreerTest() {
     setQuestions(t.questions.map((q, i) => ({ ...q, options: [...q.options], id: Date.now() + i })))
     setTemplateUsed(t.id)
   }
+  const hasSoftModule = questions.some(q => q.skill && SOFT_MODULE.competencies.includes(q.skill))
+  function toggleSoftModule() {
+    if (hasSoftModule) {
+      setQuestions(questions.filter(q => !(q.skill && SOFT_MODULE.competencies.includes(q.skill))))
+      setTest(t => ({ ...t, duration_minutes: Math.max(10, parseInt(t.duration_minutes) - SOFT_MODULE.duration_minutes) }))
+    } else {
+      const add = SOFT_MODULE.questions.map((q, i) => ({ ...q, options: [...q.options], weights: [...q.weights], id: Date.now() + 1000 + i }))
+      setQuestions([...questions, ...add])
+      setTest(t => ({ ...t, duration_minutes: Math.min(240, parseInt(t.duration_minutes) + SOFT_MODULE.duration_minutes) }))
+    }
+  }
   function clearTemplate() {
     setTest({ title: '', duration_minutes: 30 }); setQuestions([]); setTemplateUsed('')
   }
@@ -55,7 +67,7 @@ export default function CreerTest() {
       method: 'POST',
       body: JSON.stringify({
         offerId, title: test.title, duration_minutes: parseInt(test.duration_minutes),
-        questions: questions.map(q => ({ type: q.type, category: q.category, content: q.content, points: q.points, options: q.options, correct_answer: q.correct_answer })),
+        questions: questions.map(q => ({ type: q.type, category: q.category, content: q.content, points: q.points, options: q.options, correct_answer: q.correct_answer, skill: q.skill, level: q.level, weights: q.weights })),
       }),
     })
     if (ok) setSaved(true)
@@ -134,7 +146,7 @@ export default function CreerTest() {
                 .map(t => (
                 <button key={t.id} type="button" onClick={() => applyTemplate(t)}
                   className={`text-left rounded-xl border p-4 transition ${templateUsed === t.id ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500' : 'border-gray-200 hover:border-blue-500'}`}>
-                  <div className="flex items-center gap-2 mb-1"><span className="text-xl">{t.icon}</span><span className="font-semibold text-gray-900 text-sm">{t.title}</span></div>
+                  <div className="flex items-center gap-2 mb-1"><span className="text-xl">{t.icon}</span><span className="font-semibold text-gray-900 text-sm">{t.title}</span>{t.deep && <span className="text-[10px] font-bold uppercase tracking-wide bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full">Approfondi</span>}</div>
                   <p className="text-xs text-gray-500 mb-2">{t.description}</p>
                   <p className="text-xs text-gray-400">{t.questions.length} questions · {t.duration_minutes} min</p>
                 </button>
@@ -181,6 +193,19 @@ export default function CreerTest() {
         {/* Étape 2 */}
         {step === 2 && (
           <div className="space-y-6">
+            <div className="bg-white rounded-2xl border border-yellow-300 p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900 mb-1">Profil comportemental approfondi</h2>
+                  <p className="text-sm text-gray-500">32 mises en situation couvrant 8 compétences (communication, collaboration, leadership, résilience, adaptabilité, organisation, orientation client, intégrité). Chaque réponse est notée de 0 à 100, et le candidat obtient un profil détaillé. Compter environ +{SOFT_MODULE.duration_minutes} minutes.</p>
+                </div>
+                <button type="button" onClick={toggleSoftModule}
+                  className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-medium transition ${hasSoftModule ? 'bg-gray-100 text-gray-700 hover:bg-gray-200' : 'bg-yellow-500 text-white hover:bg-yellow-600'}`}>
+                  {hasSoftModule ? 'Retirer le module' : 'Ajouter le module'}
+                </button>
+              </div>
+              {hasSoftModule && <p className="text-xs text-green-700 mt-3">✓ Module ajouté ({SOFT_MODULE.questions.length} questions, durée du test portée à {test.duration_minutes} min).</p>}
+            </div>
             <div className="bg-white rounded-2xl border border-gray-200 p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Ajouter une question</h2>
               <div className="space-y-4">
@@ -249,13 +274,15 @@ export default function CreerTest() {
                         <div className="flex gap-2 mb-1">
                           <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">{q.type}</span>
                           <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{q.category}</span>
+                          {q.skill && <span className="text-xs bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-full">{q.skill}{q.level ? ` · niveau ${q.level}` : ''}</span>}
+                          {q.weights && <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">mise en situation notée</span>}
                         </div>
                         <p className="text-sm text-gray-700">{q.content}</p>
                         {q.type === 'qcm' && (
                           <ul className="mt-1.5 space-y-0.5">
                             {q.options.map((o, k) => o && (
                               <li key={k} className={`text-xs ${k === q.correct_answer ? 'text-green-700 font-medium' : 'text-gray-400'}`}>
-                                {k === q.correct_answer ? '✓' : '·'} {o}
+                                {k === q.correct_answer ? '✓' : '·'} {o}{q.weights ? ` (${q.weights[k]} %)` : ''}
                               </li>
                             ))}
                           </ul>
