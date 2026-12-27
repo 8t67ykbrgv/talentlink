@@ -23,6 +23,9 @@ export default function NeuralField() {
     let scroll = window.scrollY, lastScroll = scroll, vel = 0
     const mouse = { x: -9999, y: -9999 }
     let zones = [], tick = 0
+    let anchors = [] // neurones ancrés aux textes ([data-anchor])
+    const act = new WeakMap()
+    const touch = window.matchMedia('(hover: none)').matches
     const DIM = 0.22 // luminosité restante derrière un texte ou une carte
 
     // zones à estomper : textes et cartes visibles (mises à jour 1 image sur 3)
@@ -35,6 +38,14 @@ export default function NeuralField() {
         out.push([r.left - 10, r.top - 8, r.right + 10, r.bottom + 8])
       })
       zones = out
+      anchors = []
+      document.querySelectorAll('[data-anchor]').forEach(el => {
+        const d = el.querySelector('.tl-node-dot')
+        if (!d) return
+        const r = d.getBoundingClientRect()
+        if (r.right < -40 || r.left > W + 40 || r.bottom < -40 || r.top > H + 40) return
+        anchors.push({ el, x: r.left + r.width / 2, y: r.top + r.height / 2 })
+      })
     }
     function dimAt(x, y) {
       for (let k = 0; k < zones.length; k++) {
@@ -82,6 +93,13 @@ export default function NeuralField() {
         const sy = (((n.y - scroll * 0.35 * n.depth) % H) + H) % H
         return { n, x: n.x, y: sy }
       })
+      // neurones ancrés : fixés au texte, ils font partie du réseau
+      for (const a of anchors) {
+        let v = act.get(a.el) || 0
+        const target = touch ? 0.7 : (a.el.matches(':hover') || a.el === document.activeElement ? 1 : 0)
+        v += (target - v) * 0.15; act.set(a.el, v)
+        pts.push({ n: { r: 4.2, ph: a.x * 0.01 }, x: a.x, y: a.y, anchor: true, v })
+      }
 
       const LINK = W < 640 ? 120 : 165
       const links = []
@@ -90,15 +108,17 @@ export default function NeuralField() {
         for (let j = i + 1; j < pts.length; j++) {
           const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y
           const d2 = dx * dx + dy * dy
-          if (d2 < LINK * LINK) {
-            const d = Math.sqrt(d2), k = 1 - d / LINK
+          const L = (pts[i].anchor || pts[j].anchor) ? LINK * 1.7 : LINK
+          if (d2 < L * L) {
+            const d = Math.sqrt(d2), k = 1 - d / L
             // lien plus vif s'il est proche de la souris
             const mx = (pts[i].x + pts[j].x) / 2 - mouse.x, my = (pts[i].y + pts[j].y) / 2 - mouse.y
             const near = Math.max(0, 1 - Math.sqrt(mx * mx + my * my) / 220)
-            const dm = dimAt((pts[i].x + pts[j].x) / 2, (pts[i].y + pts[j].y) / 2)
+            const av = Math.max(pts[i].v || 0, pts[j].v || 0)
+            const dm = (pts[i].anchor || pts[j].anchor) ? 1 : dimAt((pts[i].x + pts[j].x) / 2, (pts[i].y + pts[j].y) / 2)
             const f = dm + (1 - dm) * near // la souris rend l'éclat, même sous un texte
-            ctx.strokeStyle = `rgba(${ORANGE},${Math.min((0.2 + 0.5 * k + 0.4 * near + 0.25 * boost * k) * f, 1)})`
-            ctx.lineWidth = 0.7 + 1.1 * k + near
+            ctx.strokeStyle = `rgba(${ORANGE},${Math.min((0.2 + 0.5 * k + 0.4 * near + 0.25 * boost * k + 0.5 * av) * f, 1)})`
+            ctx.lineWidth = 0.7 + 1.1 * k + near + 1.4 * av
             ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke()
             links.push([i, j])
           }
@@ -119,7 +139,8 @@ export default function NeuralField() {
         p.t += p.s * (1 + boost)
         if (p.t >= 1 || !pts[p.a] || !pts[p.b]) return false
         const dx = pts[p.a].x - pts[p.b].x, dy = pts[p.a].y - pts[p.b].y
-        if (dx * dx + dy * dy > LINK * LINK) return false
+        const LL = (pts[p.a].anchor || pts[p.b].anchor) ? LINK * 1.7 : LINK
+        if (dx * dx + dy * dy > LL * LL) return false
         const x = pts[p.a].x + (pts[p.b].x - pts[p.a].x) * p.t
         const y = pts[p.a].y + (pts[p.b].y - pts[p.a].y) * p.t
         const pm = Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / 220)
@@ -131,7 +152,18 @@ export default function NeuralField() {
       })
 
       // neurones : points orange lumineux qui « respirent »
-      for (const { n, x, y } of pts) {
+      for (const { n, x, y, anchor, v } of pts) {
+        if (anchor) {
+          const pl = 0.8 + 0.2 * Math.sin(t / 500 + n.ph)
+          const r = n.r * (pl + v * 1.1)
+          ctx.shadowBlur = 16 + 34 * v
+          ctx.fillStyle = `rgba(${ORANGE},${0.85 + 0.15 * v})`
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
+          ctx.shadowBlur = 0
+          ctx.fillStyle = 'rgba(255,236,200,0.95)'
+          ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, Math.PI * 2); ctx.fill()
+          continue
+        }
         const pulse = 0.75 + 0.25 * Math.sin(t / 600 + n.ph)
         const mdx = x - mouse.x, mdy = y - mouse.y
         const near = Math.max(0, 1 - Math.sqrt(mdx * mdx + mdy * mdy) / 160)

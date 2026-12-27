@@ -88,20 +88,17 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 
 /* Neurones-textes (sections horizontales) */
 .tl-node { position: relative; padding-left: 28px; outline: none; cursor: default; }
-.tl-node-dot { position: absolute; left: 0; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: #FF6A00; opacity: .6; transition: all .35s; }
+.tl-node-dot { position: absolute; left: 0; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: transparent; }
 .tl-node-halo { position: absolute; left: -34px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, rgba(255,106,0,.38), transparent 70%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .tl-node-tag { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FBBF24; opacity: .8; }
 .tl-node-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: rgba(255,255,255,.6); transition: all .35s; text-shadow: 0 1px 12px rgba(15,23,42,.9); }
 .tl-node-body { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: rgba(255,255,255,.85); max-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s, opacity .4s; text-shadow: 0 1px 12px rgba(15,23,42,.95); }
-.tl-node:hover .tl-node-dot, .tl-node:focus-visible .tl-node-dot { opacity: 1; transform: scale(1.8); box-shadow: 0 0 24px 9px rgba(255,106,0,.8); }
 .tl-node:hover .tl-node-halo, .tl-node:focus-visible .tl-node-halo { opacity: 1; }
 .tl-node:hover .tl-node-title, .tl-node:focus-visible .tl-node-title { color: #fff; text-shadow: 0 0 20px rgba(255,150,60,.9); }
 .tl-node:hover .tl-node-body, .tl-node:focus-visible .tl-node-body { max-height: 220px; opacity: 1; }
-.tl-node-gold .tl-node-dot { background: #FBBF24; }
 .tl-node-gold .tl-node-title { color: #FBBF24; }
 .tl-node-gold:hover .tl-node-title { color: #FDE68A; text-shadow: 0 0 20px rgba(251,191,36,.9); }
 @media (hover: none) {
   .tl-node-body { max-height: 220px; opacity: 1; }
   .tl-node-title { color: #fff; }
-  .tl-node-dot { opacity: 1; box-shadow: 0 0 18px 6px rgba(255,106,0,.7); }
 }

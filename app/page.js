@@ -266,19 +266,12 @@ function Orb({ c, i }) {
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       style={{ marginTop: sh.dy, flexShrink: 0, position: 'relative' }}
     >
-      <motion.div
-        animate={{ y: [0, -10, 0, 7, 0] }}
-        transition={{ duration: sh.dur, repeat: Infinity, ease: 'easeInOut', delay: i * 0.6 }}
-        className={'tl-node' + (c.gold ? ' tl-node-gold' : '')}
-        tabIndex={0}
-        style={{ width: 'min(72vw, 310px)' }}
-      >
-        <span className="tl-node-halo" />
+      <div data-anchor className={'tl-node' + (c.gold ? ' tl-node-gold' : '')} tabIndex={0} style={{ width: 'min(72vw, 310px)' }}>
         <span className="tl-node-dot" />
         {c.tag && <p className="tl-node-tag">{c.tag}</p>}
         <h3 className="tl-node-title">{c.title}</h3>
         <p className="tl-node-body">{c.text}</p>
-      </motion.div>
+      </div>
     </motion.div>
   )
 }
