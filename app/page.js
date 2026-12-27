@@ -251,31 +251,46 @@ const CARDS = [
   { icon: '🛡️', title: 'Anti-triche intégré', text: "Changements d'onglet et copier-coller détectés et signalés. L'effort reste honnête." },
   { icon: '✅', title: 'Certificat vérifiable', text: "Chaque certificat porte un code et un QR code : impossible de le falsifier sans se faire voir." },
 ]
-function Horizontal() {
+function Rail({ eyebrow, title, cards, height = '420vh', background }) {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const x = useTransform(scrollYProgress, [0.05, 0.95], ['0%', '-62%'])
   return (
-    <section ref={ref} style={{ position: 'relative', height: '420vh', background: '#0F172A' }}>
+    <section ref={ref} style={{ position: 'relative', height, background: background || '#0F172A' }}>
       <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
         <div style={{ ...wrap, width: '100%', marginBottom: 40 }}>
-          <p style={{ color: '#FBBF24', fontSize: 14, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 14px' }}>Engagement RSE</p>
-          <h2 style={{ color: 'white', fontSize: 'clamp(27px,4.2vw,56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, margin: 0 }}>
-            Recruter sans <GoldText>biais.</GoldText>
-          </h2>
+          <p style={{ color: '#FBBF24', fontSize: 14, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 14px' }}>{eyebrow}</p>
+          <h2 style={{ color: 'white', fontSize: 'clamp(27px,4.2vw,56px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, margin: 0 }}>{title}</h2>
         </div>
         <motion.div style={{ x, display: 'flex', gap: 22, paddingLeft: 'max(28px, calc((100vw - 1020px) / 2 + 28px))', width: 'max-content' }}>
-          {CARDS.map((c) => (
-            <div key={c.title} className="tl-glass" style={{ width: 'min(78vw, 400px)', minHeight: 300, borderRadius: 28, padding: 32 }}>
-              <div style={{ fontSize: 40, marginBottom: 26 }}>{c.icon}</div>
-              <h3 style={{ color: 'white', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 12px' }}>{c.title}</h3>
-              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: 0 }}>{c.text}</p>
+          {cards.map((c) => (
+            <div key={c.title} className={c.gold ? 'tl-glass tl-glass-gold' : 'tl-glass'} style={{ width: 'min(78vw, 400px)', minHeight: 300, borderRadius: 28, padding: 32 }}>
+              {c.tag && <div style={{ display: 'inline-block', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: c.gold ? '#B45309' : '#FBBF24', marginBottom: 14 }}>{c.tag}</div>}
+              <div style={{ fontSize: 40, marginBottom: 22 }}>{c.icon}</div>
+              <h3 style={{ color: c.gold ? '#0F172A' : 'white', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 12px' }}>{c.title}</h3>
+              <p style={{ color: c.gold ? '#78350F' : 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: 0 }}>{c.text}</p>
             </div>
           ))}
         </motion.div>
       </div>
     </section>
   )
+}
+function Horizontal() {
+  return <Rail eyebrow="Engagement RSE" title={<>Recruter sans <GoldText>biais.</GoldText></>} cards={CARDS} />
+}
+
+/* ---------- 5 bis. Défilement horizontal : tests génériques et sur mesure ---------- */
+const TEST_CARDS = [
+  { icon: '📚', tag: 'Génériques', title: 'Des tests prêts à l\'emploi', text: "38 modèles conçus par TalentLink pour les métiers du tertiaire : vente, finance, RH, marketing, administration, logistique, banque, hôtellerie, numérique... Choisissez, adaptez en quelques clics, publiez." },
+  { icon: '🎯', tag: 'Approfondis', title: 'Aller plus loin sur les compétences', text: "Quatre compétences par métier, trois niveaux de difficulté (Fondamentaux, Confirmé, Expert) et un profil détaillé pour chaque candidat. Disponible pour le développement web, la comptabilité et la vente." },
+  { icon: '🧠', tag: 'Soft skills', title: 'Un profil comportemental', text: "32 mises en situation couvrant 8 compétences : communication, collaboration, leadership, résilience, adaptabilité, organisation, orientation client, intégrité. À ajouter à n'importe quel test." },
+  { icon: '✍️', tag: 'Personnalisés', title: 'Vos tests, vos critères', text: "Vos propres questions, vos pondérations, votre seuil d'admission. Pour un poste rare ou un besoin très précis, vous créez exactement le test qui correspond à votre entreprise." },
+  { icon: '💎', tag: 'Tarifs', title: 'Un tarif selon le test', text: "Les tests génériques et les tests personnalisés n'ont pas le même coût : vous choisissez le niveau de personnalisation qui vous convient. Les tarifs détaillés seront communiqués bientôt.", gold: true },
+]
+function TestsRail() {
+  return <Rail eyebrow="Vos tests" title={<>Génériques ou <GoldText>sur mesure.</GoldText></>} cards={TEST_CARDS} height="400vh"
+    background="radial-gradient(ellipse 70% 50% at 50% 0%, rgba(245,158,11,0.10), transparent 70%), #0F172A" />
 }
 
 /* ---------- 6. Deux portes d'entrée, en parallaxe ---------- */
@@ -356,6 +371,7 @@ export default function Home() {
       <Scrolly />
       <Podium />
       <Horizontal />
+      <TestsRail />
       <TwoDoors />
       <Final />
     </main>
