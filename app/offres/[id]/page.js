@@ -1,6 +1,5 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 
@@ -8,11 +7,16 @@ export default function OffreDetail() {
   const { id } = useParams()
   const [offre, setOffre] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [testId, setTestId] = useState(null)
 
   useEffect(() => { fetchOffre() }, [id])
 
   async function fetchOffre() {
-    const { data } = await supabase.from('job_offers').select('*, companies(name)').eq('id', id).single()
+    let data = null
+    try {
+      const res = await fetch(`/api/offres/${id}`)
+      if (res.ok) { const j = await res.json(); data = j.offre; setTestId(j.testId) }
+    } catch {}
     setOffre(data)
     setLoading(false)
   }
@@ -58,7 +62,7 @@ export default function OffreDetail() {
           <div className="bg-blue-50 rounded-xl p-4 mb-6">
             <h3 className="text-sm font-semibold text-blue-900 mb-2">Comment ça marche ?</h3>
             <div className="space-y-2">
-              {['Créez votre profil candidat','Passez le test de compétences','Obtenez votre score et certificat','Le recruteur reçoit vos résultats'].map((step, i) => (
+              {['Indiquez votre nom et votre email','Passez le test de compétences','Obtenez votre score et certificat','Le recruteur reçoit vos résultats'].map((step, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs flex-shrink-0">{i+1}</div>
                   <span className="text-sm text-blue-800">{step}</span>
@@ -66,9 +70,13 @@ export default function OffreDetail() {
               ))}
             </div>
           </div>
-          <Link href="/candidat" className="block w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition text-center">
-            Postuler et passer le test →
-          </Link>
+          {testId ? (
+            <Link href={`/test/${testId}`} className="block w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition text-center">
+              Passer le test →
+            </Link>
+          ) : (
+            <p className="text-center text-sm text-gray-500 bg-gray-50 rounded-xl py-3">Le test de cette offre n'est pas encore disponible.</p>
+          )}
         </div>
       </div>
     </main>
