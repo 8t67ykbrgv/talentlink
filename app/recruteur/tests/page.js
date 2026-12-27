@@ -130,6 +130,7 @@ export default function CreerTest() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-2">Partir d'un modèle</h2>
             <p className="text-sm text-gray-500 mb-4">Gagnez du temps : choisissez un modèle TalentLink, puis modifiez-le librement (questions, durée, titre).</p>
+            <p className="text-sm text-gray-500 mb-4">Besoin d'un test conçu pour votre entreprise ? <Link href="/recruteur/sur-mesure" className="text-yellow-600 font-medium hover:underline">Demander un test sur mesure →</Link></p>
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un métier (ex : comptable, commercial, RH...)"
               className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <div className="flex flex-wrap gap-2 mb-4">
