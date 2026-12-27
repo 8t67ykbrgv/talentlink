@@ -5,8 +5,22 @@ import Link from 'next/link'
 import { TEST_TEMPLATES, TEMPLATE_FAMILIES } from '@/lib/test-templates'
 import { SOFT_MODULE } from '@/lib/soft-module'
 
+const CRITERIA = [
+  { key: 'tech', label: 'Technique' },
+  { key: 'soft', label: 'Soft skills' },
+  { key: 'lang', label: 'Langue' },
+  { key: 'metier', label: 'Métier' },
+]
+const DEFAULT_WEIGHTS = { tech: 50, soft: 25, lang: 15, metier: 10 }
+const STEP_LABELS = ['Le poste', 'Le test', 'Questions', 'Publication']
+
 export default function CreerTest() {
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(0)
+  const [existingOffer, setExistingOffer] = useState(false)
+  const [offerForm, setOfferForm] = useState({ title: '', description: '', threshold: 70 })
+  const [weights, setWeights] = useState(DEFAULT_WEIGHTS)
+  const [createdOfferId, setCreatedOfferId] = useState('')
+  const [testId, setTestId] = useState('')
   const [test, setTest] = useState({ title: '', duration_minutes: 30 })
   const [questions, setQuestions] = useState([])
   const [currentQ, setCurrentQ] = useState({ type: 'qcm', category: 'tech', content: '', points: 10, options: ['', '', '', ''], correct_answer: 0 })
@@ -26,8 +40,8 @@ export default function CreerTest() {
       if (!ok) { setError(data.error || 'Erreur de chargement'); return }
       setOffers(data.offers)
       const wanted = new URLSearchParams(window.location.search).get('offer')
-      const first = data.offers.find(o => o.id === wanted) || data.offers.find(o => o.tests.length === 0) || data.offers[0]
-      if (first) setOfferId(first.id)
+      const found = data.offers.find(o => o.id === wanted)
+      if (found) { setOfferId(found.id); setExistingOffer(true); setOfferForm(f => ({ ...f, title: found.title })); setStep(1) }
     })
   }, [])
 
@@ -47,6 +61,11 @@ export default function CreerTest() {
       setTest(t => ({ ...t, duration_minutes: Math.min(240, parseInt(t.duration_minutes) + SOFT_MODULE.duration_minutes) }))
     }
   }
+  const totalWeight = CRITERIA.reduce((a, c) => a + (weights[c.key] || 0), 0)
+  function goToTest() {
+    setTest(t => t.title ? t : { ...t, title: `Test ${offerForm.title}` })
+    setStep(1)
+  }
   function clearTemplate() {
     setTest({ title: '', duration_minutes: 30 }); setQuestions([]); setTemplateUsed('')
   }
@@ -63,15 +82,21 @@ export default function CreerTest() {
 
   async function saveTest() {
     setSaving(true); setError('')
+    let oid = offerId || createdOfferId
+    if (!oid) {
+      const r1 = await apiFetch('/api/recruteur/offers', { method: 'POST', body: JSON.stringify({ ...offerForm, weights }) })
+      if (!r1.ok) { setError(r1.data.error || "Impossible de créer l'offre"); setSaving(false); return }
+      oid = r1.data.id; setCreatedOfferId(oid)
+    }
     const { ok, data } = await apiFetch('/api/recruteur/tests', {
       method: 'POST',
       body: JSON.stringify({
-        offerId, title: test.title, duration_minutes: parseInt(test.duration_minutes),
+        offerId: oid, title: test.title, duration_minutes: parseInt(test.duration_minutes),
         questions: questions.map(q => ({ type: q.type, category: q.category, content: q.content, points: q.points, options: q.options, correct_answer: q.correct_answer, skill: q.skill, level: q.level, weights: q.weights })),
       }),
     })
-    if (ok) setSaved(true)
-    else setError(data.error || 'Impossible de publier le test')
+    if (ok) { setTestId(data.id); setSaved(true) }
+    else setError((data.error || 'Impossible de publier le test') + (!offerId ? ' Votre offre est bien créée : vous pouvez réessayer, elle ne sera pas dupliquée.' : ''))
     setSaving(false)
   }
 
@@ -81,15 +106,20 @@ export default function CreerTest() {
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <span className="text-green-600 text-2xl">✓</span>
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Test créé !</h1>
-        <p className="text-gray-500 mb-6">{questions.length} question{questions.length > 1 ? 's' : ''} ajoutée{questions.length > 1 ? 's' : ''}</p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">{existingOffer ? 'Test créé !' : 'Offre publiée !'}</h1>
+        <p className="text-gray-500 mb-4">{offerForm.title} · {questions.length} question{questions.length > 1 ? 's' : ''}</p>
+        {testId && (
+          <div className="bg-gray-50 rounded-xl px-3 py-2 text-xs text-gray-600 break-all mb-6 text-left">
+            Lien à envoyer aux candidats : <span className="font-mono">{typeof window !== 'undefined' ? window.location.origin : ''}/test/{testId}</span>
+          </div>
+        )}
         <div className="flex gap-3 justify-center">
           <Link href="/recruteur" className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-700 transition">
             Dashboard
           </Link>
-          <button onClick={() => { setSaved(false); setStep(1); setTest({ title: '', duration_minutes: 30 }); setQuestions([]) }}
+          <button onClick={() => { window.location.href = '/recruteur/tests' }}
             className="bg-gray-100 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-200 transition">
-            Créer un autre
+            Créer une autre offre
           </button>
         </div>
       </div>
@@ -105,7 +135,7 @@ export default function CreerTest() {
           </div>
           <span className="font-semibold text-gray-900">TalentLink</span>
           <span className="text-gray-400">·</span>
-          <span className="text-gray-500 text-sm">Créer un test</span>
+          <span className="text-gray-500 text-sm">Nouvelle offre</span>
         </div>
         <Link href="/recruteur" className="text-sm text-gray-500 hover:text-gray-700">← Dashboard</Link>
       </nav>
@@ -113,17 +143,67 @@ export default function CreerTest() {
       <div className="max-w-3xl mx-auto p-8">
 
         {/* Étapes */}
-        <div className="flex items-center gap-4 mb-8">
-          {[1,2,3].map(s => (
-            <div key={s} className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step >= s ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500'}`}>{s}</div>
-              <span className={`text-sm ${step >= s ? 'text-gray-900 font-medium' : 'text-gray-400'}`}>
-                {s === 1 ? 'Infos' : s === 2 ? 'Questions' : 'Révision'}
-              </span>
-              {s < 3 && <div className={`w-12 h-0.5 ${step > s ? 'bg-blue-600' : 'bg-gray-200'}`}></div>}
+        <div className="flex items-center gap-3 mb-8 flex-wrap">
+          {[0,1,2,3].filter(n => !(existingOffer && n === 0)).map((n, idx, arr) => (
+            <div key={n} className="flex items-center gap-2">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step >= n ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500'}`}>{idx + 1}</div>
+              <span className={`text-sm ${step >= n ? 'text-gray-900 font-medium' : 'text-gray-400'}`}>{STEP_LABELS[n]}</span>
+              {idx < arr.length - 1 && <div className={`w-8 h-0.5 ${step > n ? 'bg-blue-600' : 'bg-gray-200'}`}></div>}
             </div>
           ))}
         </div>
+
+        {needLogin && <p className="text-sm text-red-600 mb-4">Connexion requise. <Link href="/login" className="underline">Se connecter</Link></p>}
+
+        {/* Étape 0 : le poste */}
+        {step === 0 && (
+          <div className="bg-white rounded-2xl border border-gray-200 p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-1">Le poste</h2>
+            <p className="text-sm text-gray-500 mb-5">Une offre et son test se créent ensemble : décrivez d'abord le poste, vous choisirez le test juste après.</p>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Intitulé du poste</label>
+                <input value={offerForm.title} onChange={e => setOfferForm({ ...offerForm, title: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="ex: Chargé de communication senior" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea value={offerForm.description} onChange={e => setOfferForm({ ...offerForm, description: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 resize-none" placeholder="Décrivez le poste..." />
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-medium text-gray-700">Poids de chaque critère dans le score global</label>
+                  <span className={`text-xs font-medium px-2 py-1 rounded-full ${totalWeight === 100 ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
+                    Total : {totalWeight}% {totalWeight === 100 ? '✓' : '(doit être 100%)'}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {CRITERIA.map(c => (
+                    <div key={c.key} className="flex items-center gap-3">
+                      <span className="flex-1 text-sm text-gray-700">{c.label}</span>
+                      <div className="flex items-center gap-2 w-32">
+                        <input type="number" min="0" max="100" value={weights[c.key]}
+                          onChange={e => setWeights({ ...weights, [c.key]: parseInt(e.target.value) || 0 })}
+                          className="w-16 border border-gray-200 rounded-xl px-3 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <span className="text-sm text-gray-500">%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-400 mt-2">Chaque question du test appartient à l'un de ces critères. Un critère sans question n'est pas pris en compte.</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Seuil minimum d'admission : {offerForm.threshold}%</label>
+                <input type="range" min="0" max="100" value={offerForm.threshold} onChange={e => setOfferForm({ ...offerForm, threshold: e.target.value })} className="w-full" />
+              </div>
+              <button onClick={goToTest} disabled={!offerForm.title.trim() || totalWeight !== 100}
+                className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition disabled:opacity-50">
+                Continuer → Choisir le test
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Étape 1 */}
         {step === 1 && (
@@ -162,15 +242,6 @@ export default function CreerTest() {
             )}
             <h2 className="text-lg font-semibold text-gray-900 mb-6">Informations du test</h2>
             <div className="space-y-4">
-              {needLogin && <p className="text-sm text-red-600">Connexion requise. <Link href="/login" className="underline">Se connecter</Link></p>}
-              {!needLogin && offers.length === 0 && <p className="text-sm text-orange-600">Créez d'abord une offre dans le <Link href="/recruteur" className="underline">dashboard</Link>.</p>}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Offre concernée</label>
-                <select value={offerId} onChange={e => setOfferId(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  {offers.map(o => <option key={o.id} value={o.id}>{o.title}{o.tests.length ? ' (a déjà un test)' : ''}</option>)}
-                </select>
-              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Titre du test</label>
                 <input value={test.title} onChange={e => setTest({...test, title: e.target.value})}
@@ -182,11 +253,13 @@ export default function CreerTest() {
                 <input type="range" min="10" max="120" step="5" value={test.duration_minutes}
                   onChange={e => setTest({...test, duration_minutes: e.target.value})} className="w-full" />
               </div>
-              <button onClick={() => test.title && offerId && setStep(2)}
-                disabled={!test.title || !offerId}
-                className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition disabled:opacity-50">
-                Continuer →
-              </button>
+              <div className="flex gap-3">
+                {!existingOffer && <button onClick={() => setStep(0)} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition">← Le poste</button>}
+                <button onClick={() => test.title && setStep(2)} disabled={!test.title}
+                  className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition disabled:opacity-50">
+                  Continuer →
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -307,6 +380,16 @@ export default function CreerTest() {
             <h2 className="text-lg font-semibold text-gray-900 mb-6">Révision avant publication</h2>
             <div className="space-y-4 mb-6">
               <div className="flex justify-between text-sm">
+                <span className="text-gray-500">Poste</span>
+                <span className="font-medium text-gray-900">{offerForm.title}</span>
+              </div>
+              {!existingOffer && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Seuil d'admission</span>
+                  <span className="font-medium text-gray-900">{offerForm.threshold}%</span>
+                </div>
+              )}
+              <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Titre</span>
                 <span className="font-medium text-gray-900">{test.title}</span>
               </div>
@@ -330,7 +413,7 @@ export default function CreerTest() {
               </button>
               <button onClick={saveTest} disabled={saving || questions.length === 0}
                 className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition disabled:opacity-50">
-                {saving ? 'Publication...' : 'Publier le test'}
+                {saving ? 'Publication...' : existingOffer ? 'Publier le test' : "Publier l'offre et son test"}
               </button>
             </div>
           </div>
