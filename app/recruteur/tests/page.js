@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { apiFetch } from '@/lib/api-client'
 import Link from 'next/link'
+import { TEST_TEMPLATES } from '@/lib/test-templates'
 
 export default function CreerTest() {
   const [step, setStep] = useState(1)
@@ -14,6 +15,7 @@ export default function CreerTest() {
   const [offerId, setOfferId] = useState('')
   const [error, setError] = useState('')
   const [needLogin, setNeedLogin] = useState(false)
+  const [templateUsed, setTemplateUsed] = useState('')
 
   useEffect(() => {
     apiFetch('/api/recruteur/offers').then(({ ok, status, data }) => {
@@ -25,6 +27,15 @@ export default function CreerTest() {
       if (first) setOfferId(first.id)
     })
   }, [])
+
+  function applyTemplate(t) {
+    setTest({ title: t.title, duration_minutes: t.duration_minutes })
+    setQuestions(t.questions.map((q, i) => ({ ...q, options: [...q.options], id: Date.now() + i })))
+    setTemplateUsed(t.id)
+  }
+  function clearTemplate() {
+    setTest({ title: '', duration_minutes: 30 }); setQuestions([]); setTemplateUsed('')
+  }
 
   function addQuestion() {
     if (!currentQ.content) return
@@ -103,6 +114,21 @@ export default function CreerTest() {
         {/* Étape 1 */}
         {step === 1 && (
           <div className="bg-white rounded-2xl border border-gray-200 p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">Partir d'un modèle</h2>
+            <p className="text-sm text-gray-500 mb-4">Gagnez du temps : choisissez un modèle TalentLink, puis modifiez-le librement (questions, durée, titre).</p>
+            <div className="grid sm:grid-cols-2 gap-3 mb-8">
+              {TEST_TEMPLATES.map(t => (
+                <button key={t.id} type="button" onClick={() => applyTemplate(t)}
+                  className={`text-left rounded-xl border p-4 transition ${templateUsed === t.id ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500' : 'border-gray-200 hover:border-blue-500'}`}>
+                  <div className="flex items-center gap-2 mb-1"><span className="text-xl">{t.icon}</span><span className="font-semibold text-gray-900 text-sm">{t.title}</span></div>
+                  <p className="text-xs text-gray-500 mb-2">{t.description}</p>
+                  <p className="text-xs text-gray-400">{t.questions.length} questions · {t.duration_minutes} min</p>
+                </button>
+              ))}
+            </div>
+            {templateUsed && (
+              <p className="text-sm text-gray-600 mb-6 -mt-4">Modèle chargé. À l'étape suivante, vous pourrez supprimer ou ajouter des questions. <button type="button" onClick={clearTemplate} className="underline text-gray-500">Repartir de zéro</button></p>
+            )}
             <h2 className="text-lg font-semibold text-gray-900 mb-6">Informations du test</h2>
             <div className="space-y-4">
               {needLogin && <p className="text-sm text-red-600">Connexion requise. <Link href="/login" className="underline">Se connecter</Link></p>}
@@ -207,6 +233,15 @@ export default function CreerTest() {
                           <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{q.category}</span>
                         </div>
                         <p className="text-sm text-gray-700">{q.content}</p>
+                        {q.type === 'qcm' && (
+                          <ul className="mt-1.5 space-y-0.5">
+                            {q.options.map((o, k) => o && (
+                              <li key={k} className={`text-xs ${k === q.correct_answer ? 'text-green-700 font-medium' : 'text-gray-400'}`}>
+                                {k === q.correct_answer ? '✓' : '·'} {o}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                       <button onClick={() => removeQuestion(q.id)} className="text-gray-300 hover:text-red-500 text-lg">×</button>
                     </div>
