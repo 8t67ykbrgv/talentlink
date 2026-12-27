@@ -285,7 +285,7 @@ const TEST_CARDS = [
   { icon: '📚', tag: 'Génériques', title: 'Des tests prêts à l\'emploi', text: "38 modèles conçus par TalentLink pour les métiers du tertiaire : vente, finance, RH, marketing, administration, logistique, banque, hôtellerie, numérique... Choisissez, adaptez en quelques clics, publiez." },
   { icon: '🎯', tag: 'Approfondis', title: 'Aller plus loin sur les compétences', text: "Quatre compétences par métier, trois niveaux de difficulté (Fondamentaux, Confirmé, Expert) et un profil détaillé pour chaque candidat. Disponible pour le développement web, la comptabilité et la vente." },
   { icon: '🧠', tag: 'Soft skills', title: 'Un profil comportemental', text: "32 mises en situation couvrant 8 compétences : communication, collaboration, leadership, résilience, adaptabilité, organisation, orientation client, intégrité. À ajouter à n'importe quel test." },
-  { icon: '✍️', tag: 'Personnalisés', title: 'Vos tests, vos critères', text: "Vos propres questions, vos pondérations, votre seuil d'admission. Pour un poste rare ou un besoin très précis, vous créez exactement le test qui correspond à votre entreprise." },
+  { icon: '✍️', tag: 'Personnalisés', title: 'Vos tests, vos critères', text: "Vos propres questions, vos pondérations, votre seuil d'admission. Pour un poste rare ou un besoin très précis, vous créez le test vous-même, ou vous nous confiez sa conception sur mesure." },
   { icon: '💎', tag: 'Tarifs', title: 'Un tarif selon le test', text: "Les tests génériques et les tests personnalisés n'ont pas le même coût : vous choisissez le niveau de personnalisation qui vous convient. Les tarifs détaillés seront communiqués bientôt.", gold: true },
 ]
 function TestsRail() {
