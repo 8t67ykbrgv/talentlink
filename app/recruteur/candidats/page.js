@@ -2,6 +2,7 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import RecruiterNav from '@/app/components/RecruiterNav'
 import { apiFetch } from '@/lib/api-client'
 import ProfilePanel from '@/app/components/ProfilePanel'
 
@@ -41,15 +42,7 @@ function Candidats() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-yellow-500 rounded-lg flex items-center justify-center"><span className="text-white text-sm font-bold">TL</span></div>
-          <span className="font-semibold text-gray-900">TalentLink</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-gray-500 text-sm">Candidats</span>
-        </div>
-        <Link href="/recruteur" className="text-sm text-gray-500 hover:text-gray-700">← Dashboard</Link>
-      </nav>
+      <RecruiterNav active="/recruteur" subtitle="Candidats" />
       <div className="max-w-4xl mx-auto p-8">
         {needLogin ? (
           <div className="text-center py-12 bg-white rounded-2xl border border-gray-200">

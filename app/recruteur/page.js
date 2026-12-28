@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { apiFetch } from '@/lib/api-client'
+import RecruiterNav from '@/app/components/RecruiterNav'
 
 const CRITERIA = [
   { key: 'tech', label: 'Technique' },
@@ -9,7 +10,6 @@ const CRITERIA = [
   { key: 'lang', label: 'Langue' },
   { key: 'metier', label: 'Métier' },
 ]
-const DEFAULT_WEIGHTS = { tech: 50, soft: 25, lang: 15, metier: 10 }
 
 export default function RecruteurDashboard() {
   const [offers, setOffers] = useState([])
@@ -17,10 +17,6 @@ export default function RecruteurDashboard() {
   const [loading, setLoading] = useState(true)
   const [needLogin, setNeedLogin] = useState(false)
   const [error, setError] = useState('')
-  const [showForm, setShowForm] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [form, setForm] = useState({ title: '', description: '', threshold: 70 })
-  const [weights, setWeights] = useState(DEFAULT_WEIGHTS)
 
   useEffect(() => { fetchOffers() }, [])
 
@@ -30,21 +26,6 @@ export default function RecruteurDashboard() {
     else if (!ok) setError(data.error || 'Erreur de chargement')
     else { setOffers(data.offers); setCompany(data.company) }
     setLoading(false)
-  }
-
-  const totalWeight = CRITERIA.reduce((a, c) => a + (weights[c.key] || 0), 0)
-
-  async function createOffer(e) {
-    e.preventDefault()
-    if (totalWeight !== 100) return
-    setSaving(true); setError('')
-    const { ok, data } = await apiFetch('/api/recruteur/offers', { method: 'POST', body: JSON.stringify({ ...form, weights }) })
-    setSaving(false)
-    if (!ok) { setError(data.error || "Impossible de créer l'offre"); return }
-    setShowForm(false)
-    setForm({ title: '', description: '', threshold: 70 })
-    setWeights(DEFAULT_WEIGHTS)
-    fetchOffers()
   }
 
   async function setStatus(id, status) {
@@ -57,24 +38,7 @@ export default function RecruteurDashboard() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-yellow-500 rounded-lg flex items-center justify-center">
-            <span className="text-white text-sm font-bold">TL</span>
-          </div>
-          <span className="font-semibold text-gray-900">TalentLink</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-gray-500 text-sm">{company?.name || 'Dashboard recruteur'}</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link href="/talent-pool" className="text-sm text-gray-500 hover:text-gray-700">Talent Pool</Link>
-          <Link href="/recruteur/live" className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse inline-block"></span>
-            Live
-          </Link>
-          <Link href="/" className="text-sm text-gray-500 hover:text-gray-700">Accueil</Link>
-        </div>
-      </nav>
+      <RecruiterNav active="/recruteur" subtitle={company?.name || 'Espace recruteur'} />
 
       <div className="max-w-4xl mx-auto p-8">
         {needLogin ? (
@@ -83,12 +47,22 @@ export default function RecruteurDashboard() {
             <Link href="/login" className="inline-block bg-yellow-500 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-yellow-600 transition">Se connecter</Link>
           </div>
         ) : (<>
+        {!loading && offers.length > 0 && (
+          <div className="grid grid-cols-3 gap-3 mb-8">
+            {[['Offres', offers.length], ['Tests passés', offers.reduce((a, o) => a + (o.completed || 0), 0)], ['Candidats', offers.reduce((a, o) => a + (o.invited || 0), 0)]].map(([l, v]) => (
+              <div key={l} className="rounded-2xl p-4" style={{ background: 'linear-gradient(150deg,#0F172A,#1E293B)', border: '1px solid rgba(251,191,36,.2)' }}>
+                <div className="text-3xl font-extrabold" style={{ color: '#FBBF24' }}>{v}</div>
+                <div className="text-xs mt-1 uppercase tracking-wider" style={{ color: '#94A3B8' }}>{l}</div>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Mes offres</h1>
             <p className="text-gray-500 mt-1">{offers.length} offre{offers.length > 1 ? 's' : ''}</p>
           </div>
-          <Link href="/recruteur/tests" className="bg-yellow-500 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-yellow-600 transition">+ Nouvelle offre</Link>
+          <Link href="/recruteur/tests" className="px-5 py-2.5 rounded-xl font-semibold transition hover:brightness-110" style={{ background: "linear-gradient(135deg,#FBBF24,#F59E0B)", color: "#0F172A" }}>+ Nouvelle offre</Link>
         </div>
 
         {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3 mb-4">{error}</div>}
@@ -105,7 +79,7 @@ export default function RecruteurDashboard() {
             {offers.map(offer => {
               const test = offer.tests[0]
               return (
-              <div key={offer.id} className="bg-white rounded-2xl border border-gray-200 p-6">
+              <div key={offer.id} className="bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-lg hover:border-yellow-300 transition">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h3 className="font-semibold text-gray-900">{offer.title}</h3>
@@ -122,7 +96,7 @@ export default function RecruteurDashboard() {
                     <span className={`text-xs px-3 py-1 rounded-full font-medium ${offer.status === 'active' ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
                       {offer.status === 'active' ? 'Active' : offer.status === 'closed' ? 'Fermée' : 'Brouillon'}
                     </span>
-                    <span className="text-xs bg-blue-50 text-blue-700 px-3 py-1 rounded-full font-medium">Seuil : {offer.threshold}%</span>
+                    <span className="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-medium">Seuil : {offer.threshold}%</span>
                   </div>
                 </div>
                 <div className="text-xs text-gray-400 mt-3">
@@ -134,7 +108,7 @@ export default function RecruteurDashboard() {
                   </div>
                 )}
                 <div className="flex gap-4 mt-4 pt-4 border-t border-gray-100 flex-wrap">
-                  <Link href={`/recruteur/candidats?offer=${offer.id}`} className="text-sm text-blue-600 font-medium hover:underline">Voir les candidats →</Link>
+                  <Link href={`/recruteur/candidats?offer=${offer.id}`} className="text-sm text-yellow-700 font-semibold hover:underline">Voir les candidats →</Link>
                   {!test && <Link href={`/recruteur/tests?offer=${offer.id}`} className="text-sm text-yellow-600 font-medium hover:underline">Terminer : ajouter le test →</Link>}
                   <button onClick={() => setStatus(offer.id, offer.status === 'active' ? 'closed' : 'active')} className="text-sm text-gray-500 font-medium hover:underline">
                     {offer.status === 'active' ? "Fermer l'offre" : "Réouvrir l'offre"}

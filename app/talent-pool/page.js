@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
+import RecruiterNav from '@/app/components/RecruiterNav'
 import RadarChart from '@/app/components/RadarChart'
 import { apiFetch } from '@/lib/api-client'
 
@@ -68,17 +69,7 @@ export default function TalentPool() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-            <span className="text-white text-sm font-bold">TL</span>
-          </div>
-          <span className="font-semibold text-gray-900">TalentLink</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-gray-500 text-sm">Talent Pool</span>
-        </div>
-        <Link href="/recruteur" className="text-sm text-gray-500 hover:text-gray-700">← Dashboard</Link>
-      </nav>
+      <RecruiterNav active="/talent-pool" subtitle="Talent Pool" />
 
       <div className="max-w-4xl mx-auto p-8">
         <div className="mb-8">
@@ -134,7 +125,7 @@ export default function TalentPool() {
               const offer = c.test_sessions?.invitations?.job_offers
               const initials = user?.full_name?.split(' ').pop()?.slice(0, 2) || '?'
               return (
-                <div key={c.id} className="bg-white rounded-2xl border border-gray-200 p-6 hover:border-blue-200 transition">
+                <div key={c.id} className="bg-white rounded-2xl border border-gray-200 p-6 hover:border-yellow-300 hover:shadow-lg transition">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-medium flex-shrink-0">
                       {initials}
