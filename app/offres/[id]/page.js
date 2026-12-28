@@ -22,12 +22,12 @@ export default function OffreDetail() {
     setLoading(false)
   }
 
-  if (loading) return <SiteShell active="/offres"><p className="text-center py-20" style={{ color: 'rgba(255,255,255,.5)' }}>Chargement…</p></SiteShell>
+  if (loading) return <SiteShell active="/offres"><p className="text-center py-20" style={{ color: 'var(--ink-3)' }}>Chargement…</p></SiteShell>
   if (!offre) return (
     <SiteShell active="/offres">
       <div className="text-center py-20">
-        <p className="text-white font-semibold mb-2">Cette offre n’est plus disponible</p>
-        <Link href="/offres" className="underline" style={{ color: '#FBBF24' }}>Voir toutes les offres</Link>
+        <p className="font-semibold mb-2" style={{ color: "var(--ink)" }}>Cette offre n’est plus disponible</p>
+        <Link href="/offres" className="underline" style={{ color: 'var(--gold-deep)' }}>Voir toutes les offres</Link>
       </div>
     </SiteShell>
   )
@@ -35,14 +35,14 @@ export default function OffreDetail() {
   const steps = ['Indiquez votre nom et votre email', 'Passez le test de compétences, une seule fois', 'Obtenez votre score, votre profil et, si vous êtes admis, votre certificat', 'Le recruteur voit votre profil sans votre nom, puis votre identité uniquement si vous êtes dans sa liste finale']
   return (
     <SiteShell active="/offres">
-      <Link href="/offres" className="text-sm hover:text-white" style={{ color: 'rgba(255,255,255,.6)' }}>← Toutes les offres</Link>
-      <article className="mt-5 rounded-2xl p-8" style={{ background: 'white', boxShadow: '0 24px 70px rgba(2,6,23,.4)', borderTop: '3px solid #FBBF24' }}>
+      <Link href="/offres" className="text-sm hover:underline" style={{ color: 'var(--ink-2)' }}>← Toutes les offres</Link>
+      <article className="tl-card mt-5 p-8">
         <div className="flex items-start gap-4 mb-6">
-          <div className="w-14 h-14 rounded-xl flex items-center justify-center font-extrabold text-lg flex-shrink-0" style={{ background: '#0F172A', color: '#FBBF24' }}>
+          <div className="w-14 h-14 rounded-xl flex items-center justify-center font-extrabold text-lg flex-shrink-0" style={{ background: 'var(--ink)', color: 'var(--gold)' }}>
             {offre.companies?.name?.charAt(0) || 'E'}
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900" style={display}>{offre.title}</h1>
+            <h1 className="text-2xl font-bold text-slate-900" style={display}>{offre.title}</h1>
             <p className="text-slate-500 mt-1">{offre.companies?.name || 'Entreprise'}</p>
           </div>
         </div>
@@ -60,14 +60,14 @@ export default function OffreDetail() {
           <ol className="space-y-2.5">
             {steps.map((step, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="w-5 h-5 mt-0.5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0" style={{ background: '#0F172A', color: '#FBBF24' }}>{i + 1}</span>
+                <span className="w-5 h-5 mt-0.5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0" style={{ background: 'var(--ink)', color: '#fff' }}>{i + 1}</span>
                 <span className="text-sm text-slate-700">{step}</span>
               </li>
             ))}
           </ol>
         </section>
         {testId ? (
-          <Link href={`/test/${testId}`} className="block w-full py-3.5 rounded-xl font-bold text-center transition hover:brightness-105" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A', boxShadow: '0 8px 28px rgba(245,158,11,.35)' }}>
+          <Link href={`/test/${testId}`} className="tl-btn tl-btn-gold w-full" style={{ padding: "16px 22px", fontSize: 16 }}>
             Passer le test
           </Link>
         ) : (
