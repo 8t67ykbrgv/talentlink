@@ -28,7 +28,8 @@ export async function POST(req) {
     let options = null, correct = null
     const skill = String(q.skill || '').trim().slice(0, 60)
     const level = [1, 2, 3].includes(parseInt(q.level)) ? parseInt(q.level) : null
-    const tag = skill ? { skill, ...(level ? { level } : {}) } : null
+    const group = String(q.group || '').trim().slice(0, 40)
+    const tag = (skill || group) ? { ...(skill ? { skill } : {}), ...(skill && level ? { level } : {}), ...(group ? { group } : {}) } : null
     if (q.type === 'qcm') {
       const texts = (Array.isArray(q.options) ? q.options : []).map(o => String(o || '').trim())
       const idx = parseInt(q.correct_answer)

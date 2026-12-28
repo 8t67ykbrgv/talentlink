@@ -6,6 +6,7 @@ export default function PasserTest() {
   const { id } = useParams()
   const router = useRouter()
   const [questions, setQuestions] = useState([])
+  const [ticket, setTicket] = useState(null)
   const [current, setCurrent] = useState(0)
   const [answers, setAnswers] = useState({})
   const [loading, setLoading] = useState(true)
@@ -82,6 +83,7 @@ export default function PasserTest() {
       if (res.ok) {
         const data = await res.json()
         setQuestions(data.questions)
+        setTicket(data.ticket || null)
         setDuration(data.test.duration_minutes)
         setPoste(data.test.poste)
       }
@@ -112,7 +114,7 @@ export default function PasserTest() {
       const res = await fetch('/api/submit-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ testId: id, name, email, answers, tabSwitches, pasteCount }),
+        body: JSON.stringify({ testId: id, ticket, name, email, answers, tabSwitches, pasteCount }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erreur')

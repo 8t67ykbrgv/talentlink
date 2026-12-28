@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase-admin'
 import { normalizeWeights } from '@/lib/company'
+import { hasGroups, drawQuestions, readTicket } from '@/lib/draw'
 
 const CATS = ['tech', 'soft', 'lang', 'metier']
 
@@ -24,8 +25,14 @@ export async function POST(req) {
     if (!test || !test.job_offers) return NextResponse.json({ error: 'Test introuvable' }, { status: 404 })
     const offer = test.job_offers
 
-    const { data: questions } = await db.from('questions').select('*').eq('test_id', testId)
-    if (!questions || questions.length === 0) return NextResponse.json({ error: 'Test vide' }, { status: 400 })
+    const { data: allQuestions } = await db.from('questions').select('*').eq('test_id', testId).order('position')
+    if (!allQuestions || allQuestions.length === 0) return NextResponse.json({ error: 'Test vide' }, { status: 400 })
+    let questions = allQuestions
+    if (hasGroups(allQuestions)) {
+      const seed = readTicket(body.ticket)
+      if (!seed) return NextResponse.json({ error: 'Session de test expirée : rechargez la page et recommencez.' }, { status: 400 })
+      questions = drawQuestions(allQuestions, seed)
+    }
 
     // 2. Candidat (trouvé ou créé par email)
     let { data: user } = await db.from('users').select('id').eq('email', email).maybeSingle()

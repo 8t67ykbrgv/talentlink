@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase-admin'
+import { newTicket, readTicket, hasGroups, drawQuestions } from '@/lib/draw'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,10 +21,18 @@ export async function GET(_req, { params }) {
     .eq('test_id', id)
     .order('position')
 
+  let list = questions || []
+  let ticket = null
+  if (hasGroups(list)) {
+    ticket = newTicket()
+    list = drawQuestions(list, readTicket(ticket))
+  }
+
   return NextResponse.json({
+    ticket,
     test: { id: test.id, title: test.title, duration_minutes: test.duration_minutes, poste: test.job_offers?.title || test.title },
-    questions: (questions || []).map(q => {
-      if (q.options && typeof q.options === 'object') { const { skill, level, ...rest } = q.options; return { ...q, options: Object.keys(rest).length ? rest : null } }
+    questions: list.map(q => {
+      if (q.options && typeof q.options === 'object') { const { skill, level, group, ...rest } = q.options; return { ...q, options: Object.keys(rest).length ? rest : null } }
       return q
     }),
   })

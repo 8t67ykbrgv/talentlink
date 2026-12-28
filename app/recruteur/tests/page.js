@@ -92,7 +92,7 @@ export default function CreerTest() {
       method: 'POST',
       body: JSON.stringify({
         offerId: oid, title: test.title, duration_minutes: parseInt(test.duration_minutes),
-        questions: questions.map(q => ({ type: q.type, category: q.category, content: q.content, points: q.points, options: q.options, correct_answer: q.correct_answer, skill: q.skill, level: q.level, weights: q.weights })),
+        questions: questions.map(q => ({ type: q.type, category: q.category, content: q.content, points: q.points, options: q.options, correct_answer: q.correct_answer, skill: q.skill, level: q.level, group: q.group, weights: q.weights })),
       }),
     })
     if (ok) { setTestId(data.id); setSaved(true) }
@@ -336,6 +336,13 @@ export default function CreerTest() {
                     <p className="text-xs text-gray-400 mt-1">Sélectionnez la bonne réponse avec le bouton radio</p>
                   </div>
                 )}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Groupe de variantes (facultatif)</label>
+                  <input value={currentQ.group || ''} maxLength={40} onChange={e => setCurrentQ({...currentQ, group: e.target.value})}
+                    placeholder="ex. calcul-1"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <p className="text-xs text-gray-400 mt-1">Les questions du même groupe sont des variantes : chaque candidat n'en reçoit qu'une, tirée au hasard. Cela limite les fuites de réponses. Donnez-leur le même nombre de points.</p>
+                </div>
                 <button onClick={addQuestion} disabled={!currentQ.content}
                   className="w-full bg-gray-900 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-gray-800 transition disabled:opacity-50">
                   + Ajouter cette question
@@ -355,6 +362,7 @@ export default function CreerTest() {
                           <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">{q.type}</span>
                           <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{q.category}</span>
                           {q.skill && <span className="text-xs bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-full">{q.skill}{q.level ? ` · niveau ${q.level}` : ''}</span>}
+                          {q.group && <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full">variante : {q.group}</span>}
                           {q.weights && <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">mise en situation notée</span>}
                         </div>
                         <p className="text-sm text-gray-700">{q.content}</p>
