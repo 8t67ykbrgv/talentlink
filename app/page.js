@@ -2,6 +2,7 @@ import Link from 'next/link'
 import SiteShell from '@/app/components/SiteShell'
 import RadarChart from '@/app/components/RadarChart'
 import NeuralBand from '@/app/components/NeuralBand'
+import Parallax from '@/app/components/Parallax'
 
 export const metadata = { title: { absolute: 'TalentLink — Le talent avant le CV' } }
 
@@ -22,6 +23,9 @@ function Hero() {
   return (
     <section style={{ position: 'relative', overflow: 'hidden' }}>
       <div className="tl-grid-bg" aria-hidden style={{ position: 'absolute', inset: 0 }} />
+      <Parallax speed={-0.12} style={{ position: 'absolute', inset: '-10% 0', pointerEvents: 'none', WebkitMaskImage: 'radial-gradient(ellipse 75% 75% at 72% 40%, #000 0%, transparent 78%)', maskImage: 'radial-gradient(ellipse 75% 75% at 72% 40%, #000 0%, transparent 78%)' }}>
+        <div aria-hidden style={{ position: 'absolute', inset: 0 }}><NeuralBand light /></div>
+      </Parallax>
       <div className="tl-wrap" style={{ position: 'relative', padding: 'clamp(48px,8vw,104px) 24px clamp(56px,8vw,96px)' }}>
         <div className="grid gap-14 lg:grid-cols-[1.05fr_1fr] items-center">
           <div className="tl-in">
@@ -37,7 +41,7 @@ function Hero() {
           </div>
 
           {/* Aperçu produit */}
-          <div className="tl-in" style={{ position: 'relative', animationDelay: '.15s' }} role="img" aria-label="Exemple d’écran : classement de candidats anonymes pour une offre d’assistant commercial">
+          <Parallax speed={0.05}><div className="tl-in" style={{ position: 'relative', animationDelay: '.15s' }} role="img" aria-label="Exemple d’écran : classement de candidats anonymes pour une offre d’assistant commercial">
             <div className="tl-card" style={{ boxShadow: '0 30px 80px -20px rgba(11,21,48,.25), 0 2px 6px rgba(11,21,48,.06)', overflow: 'hidden' }}>
               <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface)' }}>
                 <div>
@@ -67,7 +71,7 @@ function Hero() {
                 ))}
               </ul>
             </div>
-            <div className="tl-card hidden sm:block" style={{ position: 'absolute', left: -28, bottom: -36, padding: '16px 20px', boxShadow: '0 20px 50px -12px rgba(11,21,48,.3)' }}>
+            <Parallax speed={-0.07} className="hidden sm:block" style={{ position: 'absolute', left: -28, bottom: -36 }}><div className="tl-card" style={{ padding: '16px 20px', boxShadow: '0 20px 50px -12px rgba(11,21,48,.3)' }}>
               <div style={{ fontSize: 12.5, color: 'var(--ink-3)' }}>Votre classement</div>
               <div className="flex items-baseline gap-2">
                 <span className="tl-num" style={{ fontSize: 44, color: 'var(--ink)', lineHeight: 1 }}>1 204e</span>
@@ -77,8 +81,8 @@ function Hero() {
                 <span className="tl-chip tl-chip-gold" style={{ padding: '3px 9px' }}>Meilleurs 15 %</span>
                 <Example>Exemple</Example>
               </div>
-            </div>
-          </div>
+            </div></Parallax>
+          </div></Parallax>
         </div>
       </div>
     </section>
@@ -140,7 +144,7 @@ function ForRecruiters() {
           <div style={{ marginTop: 34 }}><Link href="/login" className="tl-btn tl-btn-ink">Créer mon espace recruteur</Link></div>
         </div>
 
-        <div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : répartition de la pondération d’un test">
+        <Parallax speed={0.05}><div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : répartition de la pondération d’un test">
           <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
             <div style={{ fontWeight: 700, color: 'var(--ink)' }}>Pondération du test</div>
             <Example />
@@ -157,7 +161,7 @@ function ForRecruiters() {
             <span style={{ fontSize: 14.5, color: 'var(--ink-2)' }}>Seuil d’admission</span>
             <span className="tl-chip tl-chip-gold" style={{ fontSize: 14, fontWeight: 650 }}>60 %</span>
           </div>
-        </div>
+        </div></Parallax>
       </div>
     </section>
   )
@@ -167,7 +171,7 @@ function ForCandidates() {
   return (
     <section id="candidats" style={{ padding: 'clamp(64px,9vw,120px) 0', background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
       <div className="tl-wrap grid gap-14 lg:grid-cols-2 items-center">
-        <div className="tl-card order-2 lg:order-1" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : résultat d’un candidat avec profil de compétences et classement">
+        <Parallax speed={0.05} className="order-2 lg:order-1"><div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : résultat d’un candidat avec profil de compétences et classement">
           <div className="flex items-center justify-between" style={{ marginBottom: 6 }}>
             <div style={{ fontWeight: 700, color: 'var(--ink)' }}>Votre résultat</div>
             <Example />
@@ -182,7 +186,7 @@ function ForCandidates() {
               <div style={{ marginTop: 16, fontSize: 14.5, color: 'var(--ink-2)', whiteSpace: 'nowrap' }}>Classement : <strong style={{ color: 'var(--ink)' }}>1 204e sur 8 000</strong></div>
             </div>
           </div>
-        </div>
+        </div></Parallax>
 
         <div className="order-1 lg:order-2">
           <p style={{ color: 'var(--gold-deep)', fontWeight: 650, fontSize: 15, marginBottom: 12 }}>Pour les candidats</p>
@@ -243,12 +247,12 @@ function Pool() {
           Chaque offre a son classement. Les recruteurs repèrent les meilleurs par métier et par compétence ; les candidats voient leur rang, leur percentile et ce qu’ils peuvent améliorer. Le classement s’affiche une fois un nombre minimum de candidats atteint, pour rester significatif.
         </p>
         <div className="grid gap-4 md:grid-cols-3">
-          {cards.map(([t, big, sub]) => (
-            <div key={t} style={{ borderRadius: 18, padding: 24, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+          {cards.map(([t, big, sub], i) => (
+            <Parallax key={t} speed={[0.04, 0.0, -0.04][i]}><div style={{ borderRadius: 18, padding: 24, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
               <div style={{ color: 'rgba(255,255,255,.7)', fontSize: 14.5 }}>{t}</div>
               <div className="tl-num" style={{ color: '#FBBF24', fontSize: 38, lineHeight: 1.1, margin: '8px 0' }}>{big}</div>
               <div style={{ color: 'rgba(255,255,255,.6)', fontSize: 13.5 }}>{sub}</div>
-            </div>
+            </div></Parallax>
           ))}
         </div>
         <p style={{ marginTop: 16, fontSize: 12.5, color: 'rgba(255,255,255,.55)' }}>Données d’exemple, pour illustrer l’affichage.</p>
@@ -291,6 +295,7 @@ function Final() {
     <section style={{ padding: '0 0 clamp(64px,9vw,110px)' }}>
       <div className="tl-wrap">
         <div style={{ background: 'var(--ink)', borderRadius: 28, padding: 'clamp(40px,7vw,80px) clamp(24px,5vw,72px)', position: 'relative', overflow: 'hidden' }}>
+          <div aria-hidden style={{ position: 'absolute', inset: 0, opacity: .8 }}><NeuralBand /></div>
           <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 50% 90% at 100% 100%, rgba(245,165,36,.28), transparent 70%)' }} />
           <div style={{ position: 'relative', maxWidth: 620 }}>
             <h2 className="tl-h2" style={{ color: '#fff' }}>Prouvez ce que vous savez. Trouvez ceux qui savent.</h2>
