@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import GlassLight from '@/app/components/GlassLight'
 
 // Cadre commun des pages publiques : barre de navigation claire, contenu, pied de page.
 const NAV = [
@@ -22,17 +23,18 @@ export default function SiteShell({ children, active, narrow = false, bare = fal
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL
   return (
     <div className="min-h-screen flex flex-col" style={{ background: bare ? 'var(--paper)' : 'var(--surface)' }}>
-      <header className="sticky top-0 z-40" style={{ background: 'rgba(251,251,253,.82)', backdropFilter: 'saturate(180%) blur(16px)', WebkitBackdropFilter: 'saturate(180%) blur(16px)', borderBottom: '1px solid var(--line)' }}>
-        <div className="tl-wrap flex items-center justify-between gap-4 h-16">
+      <GlassLight />
+      <header className="sticky top-3 z-40 px-3 sm:px-5" style={{ marginBottom: -8 }}>
+        <div className="lg lg-nav lg-pill mx-auto flex items-center justify-between gap-3" style={{ maxWidth: 1180, height: 58, padding: '0 10px 0 18px' }}>
           <Logo />
           <nav className="flex items-center gap-1 text-sm" aria-label="Navigation principale">
             {NAV.map(n => (
-              <Link key={n.href} href={n.href} className="tl-link hidden md:inline rounded-lg px-3 py-2 transition-colors hover:bg-slate-100"
-                style={{ color: active === n.href ? 'var(--ink)' : 'var(--ink-2)', fontWeight: active === n.href ? 600 : 500 }}
+              <Link key={n.href} href={n.href} className="tl-link hidden md:inline rounded-full px-3.5 py-2 transition-colors hover:bg-white/70"
+                style={{ color: active === n.href ? 'var(--ink)' : 'var(--ink-2)', fontWeight: active === n.href ? 650 : 500 }}
                 aria-current={active === n.href ? 'page' : undefined}>{n.label}</Link>
             ))}
-            <Link href="/offres" className="tl-link md:hidden rounded-lg px-3 py-2 font-medium" style={{ color: 'var(--ink-2)' }}>Offres</Link>
-            <Link href="/login" className="tl-btn tl-btn-ink ml-1 sm:ml-2 whitespace-nowrap" style={{ padding: "10px 14px", fontSize: 14, borderRadius: 10 }}>Espace recruteur</Link>
+            <Link href="/offres" className="tl-link md:hidden rounded-full px-3 py-2 font-medium" style={{ color: 'var(--ink-2)' }}>Offres</Link>
+            <Link href="/login" className="tl-btn tl-btn-ink ml-1 sm:ml-2 whitespace-nowrap" style={{ padding: '10px 16px', fontSize: 14, borderRadius: 999 }}>Espace recruteur</Link>
           </nav>
         </div>
       </header>

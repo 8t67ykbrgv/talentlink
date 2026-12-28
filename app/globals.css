@@ -158,3 +158,42 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 .tl-eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--gold-deep); font-weight: 650; font-size: 15px; }
 .tl-eyebrow::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #FF8A1F; box-shadow: 0 0 0 4px rgba(255,138,31,.16), 0 0 12px rgba(255,138,31,.7); }
 @media (hover: none) { .tl-hover-hint { display: none; } }
+
+/* ============ Liquid glass (à la Apple) ============
+   Flou + saturation du fond, bord lumineux dégradé, reflet spéculaire qui suit le curseur. */
+.lg {
+  position: relative; isolation: isolate;
+  background: linear-gradient(140deg, rgba(255,255,255,.74), rgba(255,255,255,.36));
+  -webkit-backdrop-filter: blur(22px) saturate(185%); backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255,255,255,.65);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.4), inset 0 0 22px rgba(255,255,255,.35), 0 22px 54px -22px rgba(11,21,48,.34), 0 2px 6px rgba(11,21,48,.05);
+}
+.lg::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: .85; transition: opacity .3s;
+  background: radial-gradient(380px circle at var(--mx, 18%) var(--my, 0%), rgba(255,255,255,.95), rgba(255,196,110,.16) 38%, transparent 62%); }
+.lg::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: linear-gradient(145deg, rgba(255,255,255,1), rgba(255,255,255,0) 32%, rgba(255,255,255,0) 66%, rgba(255,255,255,.8));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.lg-dark { background: linear-gradient(140deg, rgba(255,255,255,.17), rgba(255,255,255,.05)); border-color: rgba(255,255,255,.24);
+  -webkit-backdrop-filter: blur(24px) saturate(165%); backdrop-filter: blur(24px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 30px rgba(255,255,255,.05), 0 26px 60px -20px rgba(0,0,0,.55); }
+.lg-dark::before { background: radial-gradient(380px circle at var(--mx, 18%) var(--my, 0%), rgba(255,255,255,.28), rgba(255,150,50,.12) 40%, transparent 62%); }
+.lg-dark::after { background: linear-gradient(145deg, rgba(255,255,255,.7), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 68%, rgba(255,190,110,.5)); }
+.lg-gold { background: linear-gradient(140deg, rgba(255,243,208,.85), rgba(253,220,140,.5)); border-color: rgba(255,255,255,.8); }
+.lg-pill { border-radius: 999px; }
+/* bord lumineux seul, pour les blocs pleins (sombres) */
+.lg-rim { position: relative; }
+.lg-rim::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(145deg, rgba(255,255,255,.55), rgba(255,255,255,0) 35%, rgba(255,255,255,0) 65%, rgba(255,170,70,.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.lg-btn { background: linear-gradient(140deg, rgba(255,255,255,.85), rgba(255,255,255,.45)); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.8); color: var(--ink); box-shadow: inset 0 1px 0 #fff, 0 8px 22px -10px rgba(11,21,48,.35); }
+.lg-btn:hover { background: linear-gradient(140deg, #fff, rgba(255,255,255,.65)); border-color: #fff; }
+.tl-btn-ink { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.25); }
+.tl-btn-gold { box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(160,90,0,.25); }
+.tl-orb { position: absolute; border-radius: 50%; pointer-events: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg { background: rgba(255,255,255,.92); } .lg-dark { background: rgba(23,34,66,.92); }
+}
+
+/* Barre de navigation : verre plus dense pour rester lisible au-dessus des bandes sombres */
+.lg-nav { background: linear-gradient(140deg, rgba(255,255,255,.9), rgba(255,255,255,.72)); }

@@ -32,6 +32,19 @@ function NeuralLayer({ side = 'right', speed = -0.2, opacity = 1 }) {
   )
 }
 
+/* Taches de couleur douces : c'est ce que le verre déforme et floute */
+function Orbs({ items }) {
+  return (
+    <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+      {items.map((o, i) => (
+        <Parallax key={i} speed={o.speed ?? -0.1} style={{ position: 'absolute', left: o.x, top: o.y, width: o.size, height: o.size, marginLeft: -o.size / 2, marginTop: -o.size / 2 }}>
+          <div className="tl-orb" style={{ inset: 0, background: `radial-gradient(circle, ${o.color}, transparent 66%)` }} />
+        </Parallax>
+      ))}
+    </div>
+  )
+}
+
 /* ---------- 1. Hero ---------- */
 function Hero() {
   return (
@@ -40,6 +53,7 @@ function Hero() {
       <Parallax speed={-0.25} style={{ position: 'absolute', inset: '-15% 0', pointerEvents: 'none', WebkitMaskImage: 'radial-gradient(ellipse 75% 75% at 72% 40%, #000 0%, transparent 78%)', maskImage: 'radial-gradient(ellipse 75% 75% at 72% 40%, #000 0%, transparent 78%)' }}>
         <div aria-hidden style={{ position: 'absolute', inset: 0 }}><NeuralBand light /></div>
       </Parallax>
+      <Orbs items={[{ x: '76%', y: '30%', size: 520, color: 'rgba(255,160,40,.55)', speed: -0.12 }, { x: '90%', y: '75%', size: 460, color: 'rgba(70,110,255,.30)', speed: -0.2 }, { x: '52%', y: '85%', size: 380, color: 'rgba(255,120,60,.28)', speed: -0.08 }]} />
       <div className="tl-wrap" style={{ position: 'relative', padding: 'clamp(48px,8vw,104px) 24px clamp(56px,8vw,96px)' }}>
         <div className="grid gap-14 lg:grid-cols-[1.05fr_1fr] items-center">
           <div className="tl-in">
@@ -49,15 +63,15 @@ function Hero() {
             </p>
             <div className="flex flex-wrap gap-3" style={{ marginTop: 32 }}>
               <Link href="/login" className="tl-btn tl-btn-ink">Je recrute</Link>
-              <Link href="/offres" className="tl-btn tl-btn-line">Je cherche un poste</Link>
+              <Link href="/offres" className="tl-btn lg-btn">Je cherche un poste</Link>
             </div>
             <p style={{ marginTop: 18, color: 'var(--ink-3)', fontSize: 14 }}>Gratuit pour les candidats. Aucun CV demandé pour passer un test.</p>
           </div>
 
           {/* Aperçu produit */}
           <Parallax speed={0.1}><div className="tl-in" style={{ position: 'relative', animationDelay: '.15s' }} role="img" aria-label="Exemple d’écran : classement de candidats anonymes pour une offre d’assistant commercial">
-            <div className="tl-card" style={{ boxShadow: '0 30px 80px -20px rgba(11,21,48,.25), 0 2px 6px rgba(11,21,48,.06)', overflow: 'hidden' }}>
-              <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface)' }}>
+            <div className="lg" style={{ borderRadius: 22, overflow: 'hidden' }}>
+              <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: '1px solid rgba(11,21,48,.07)', background: 'rgba(255,255,255,.35)' }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--ink)' }}>Talent Pool</div>
                   <div style={{ fontSize: 12.5, color: 'var(--ink-3)' }}>Assistant(e) commercial(e)</div>
@@ -85,7 +99,7 @@ function Hero() {
                 ))}
               </ul>
             </div>
-            <Parallax speed={-0.16} className="hidden sm:block" style={{ position: 'absolute', left: -28, bottom: -36 }}><div className="tl-card" style={{ padding: '16px 20px', boxShadow: '0 20px 50px -12px rgba(11,21,48,.3)' }}>
+            <Parallax speed={-0.16} className="hidden sm:block" style={{ position: 'absolute', left: -28, bottom: -78 }}><div className="lg" style={{ padding: '16px 20px', borderRadius: 20 }}>
               <div style={{ fontSize: 12.5, color: 'var(--ink-3)' }}>Votre classement</div>
               <div className="flex items-baseline gap-2">
                 <span className="tl-num" style={{ fontSize: 44, color: 'var(--ink)', lineHeight: 1 }}>1 204e</span>
@@ -166,7 +180,7 @@ const WEIGHTS = [['Compétences techniques', 40], ['Soft skills', 30], ['Langue'
 
 function Panel({ n, title, text, children }) {
   return (
-    <article className="tl-card" style={{ padding: 'clamp(22px,3vw,34px)' }}>
+    <article className="lg" style={{ padding: 'clamp(22px,3vw,34px)', borderRadius: 22 }}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.02em', fontSize: 'clamp(20px,2.2vw,26px)', color: 'var(--ink)', margin: 0 }}>{title}</h3>
@@ -174,7 +188,7 @@ function Panel({ n, title, text, children }) {
         </div>
         <span className="tl-num" style={{ fontSize: 34, color: 'var(--gold-deep)', lineHeight: 1 }} aria-hidden>{n}</span>
       </div>
-      <div role="img" style={{ marginTop: 22, borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--line)', padding: 20 }}>{children}</div>
+      <div role="img" style={{ marginTop: 22, borderRadius: 14, background: 'rgba(255,255,255,.55)', border: '1px solid rgba(11,21,48,.07)', padding: 20 }}>{children}</div>
       <div style={{ marginTop: 10 }}><Example /></div>
     </article>
   )
@@ -184,6 +198,7 @@ function ForRecruiters() {
   return (
     <section id="recruteurs" style={{ padding: 'clamp(56px,8vw,110px) 0', position: 'relative', overflow: 'hidden' }}>
       <NeuralLayer side="right" />
+      <Orbs items={[{ x: '80%', y: '22%', size: 480, color: 'rgba(255,165,50,.40)' }, { x: '62%', y: '70%', size: 520, color: 'rgba(80,120,255,.22)', speed: -0.16 }]} />
       <div className="tl-wrap grid gap-12 lg:grid-cols-[0.9fr_1.1fr]" style={{ position: 'relative', alignItems: 'start' }}>
         <div className="lg:sticky" style={{ top: 120 }}>
           <p className="tl-eyebrow" style={{ marginBottom: 14 }}>Pour les recruteurs</p>
@@ -252,7 +267,7 @@ function ForRecruiters() {
 
 /* ---------- Candidats : blocs de tailles différentes ---------- */
 function Tile({ children, style, dark = false, className = '' }) {
-  return <div className={className} style={{ borderRadius: 22, padding: 'clamp(20px,2.6vw,30px)', border: dark ? '1px solid rgba(255,255,255,.14)' : '1px solid var(--line)', background: dark ? 'var(--ink)' : 'var(--surface)', position: 'relative', overflow: 'hidden', ...style }}>{children}</div>
+  return <div className={`${dark ? 'lg-rim' : 'lg'} ${className}`} style={{ borderRadius: 22, padding: 'clamp(20px,2.6vw,30px)', ...(dark ? { border: '1px solid rgba(255,255,255,.14)', background: 'var(--ink)' } : {}), position: 'relative', overflow: 'hidden', ...style }}>{children}</div>
 }
 function TileTitle({ children, dark }) {
   return <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.02em', fontSize: 'clamp(19px,2vw,23px)', margin: 0, color: dark ? '#fff' : 'var(--ink)' }}>{children}</h3>
@@ -263,6 +278,7 @@ function ForCandidates() {
   return (
     <section id="candidats" style={{ padding: 'clamp(56px,8vw,110px) 0', background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', position: 'relative', overflow: 'hidden' }}>
       <NeuralLayer side="left" speed={-0.22} />
+      <Orbs items={[{ x: '18%', y: '55%', size: 520, color: 'rgba(255,165,50,.38)' }, { x: '78%', y: '40%', size: 540, color: 'rgba(80,120,255,.22)', speed: -0.16 }]} />
       <div className="tl-wrap" style={{ position: 'relative' }}>
         <p className="tl-eyebrow" style={{ marginBottom: 14 }}>Pour les candidats</p>
         <h2 className="tl-h2" style={{ maxWidth: 760 }}>Prouvez ce que vous savez faire, pas seulement ce que votre CV raconte.</h2>
@@ -295,7 +311,7 @@ function ForCandidates() {
             </div>
           </Tile></Parallax>
 
-          <Parallax minWidth={1024} speed={0.08} className="lg:col-span-3"><Tile style={{ height: '100%', background: 'var(--gold-soft)', borderColor: '#F6DDA6' }}>
+          <Parallax minWidth={1024} speed={0.08} className="lg:col-span-3"><Tile className="lg-gold" style={{ height: '100%' }}>
             <TileTitle>Un classement par offre</TileTitle>
             <div className="tl-num" style={{ fontSize: 'clamp(44px,5vw,58px)', lineHeight: 1.05, color: 'var(--ink)', marginTop: 12 }}>1 204e</div>
             <div style={{ color: 'var(--ink-2)', fontSize: 14.5 }}>sur 8 000, quand le nombre de participants le permet</div>
@@ -374,7 +390,7 @@ function Pool() {
         <NeuralNodes nodes={NODES} links={LINKS} />
         <div className="grid gap-4 md:grid-cols-3" style={{ marginTop: 56 }}>
           {cards.map(([t, big, sub], i) => (
-            <Parallax key={t} minWidth={1024} speed={[0.1, 0.0, -0.1][i]}><div style={{ borderRadius: 18, padding: 24, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+            <Parallax key={t} minWidth={1024} speed={[0.1, 0.0, -0.1][i]}><div className="lg lg-dark" style={{ borderRadius: 20, padding: 24 }}>
               <div style={{ color: 'rgba(255,255,255,.7)', fontSize: 14.5 }}>{t}</div>
               <div className="tl-num" style={{ color: '#FBBF24', fontSize: 38, lineHeight: 1.1, margin: '8px 0' }}>{big}</div>
               <div style={{ color: 'rgba(255,255,255,.6)', fontSize: 13.5 }}>{sub}</div>
@@ -401,13 +417,14 @@ function Trust() {
   return (
     <section style={{ padding: 'clamp(64px,9vw,120px) 0', position: 'relative', overflow: 'hidden' }}>
       <NeuralLayer side="left" speed={-0.2} />
+      <Orbs items={[{ x: '85%', y: '60%', size: 520, color: 'rgba(255,165,50,.36)' }, { x: '20%', y: '30%', size: 460, color: 'rgba(80,120,255,.2)', speed: -0.14 }]} />
       <div className="tl-wrap" style={{ position: 'relative' }}>
         <h2 className="tl-h2" style={{ maxWidth: 640 }}>Ce que vous pouvez vérifier vous-même.</h2>
         <p className="tl-lead" style={{ marginTop: 16 }}>Un test ne vaut que si l’on peut lui faire confiance. TalentLink aide à décider ; il ne remplace ni l’entretien ni le jugement du recruteur.</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12" style={{ marginTop: 44 }}>
           {PROOFS.map(([t, d], i) => (
             <Parallax key={t} minWidth={1024} speed={[0.04, -0.03, 0.05, -0.04, 0.04, -0.04][i]} className={spans[i]}>
-              <div style={{ height: '100%', borderRadius: 22, padding: i === 0 ? 'clamp(26px,3.5vw,44px)' : 'clamp(20px,2.4vw,28px)', background: i === 0 ? 'var(--ink)' : '#fff', border: i === 0 ? '1px solid var(--ink)' : '1px solid var(--line)', display: 'flex', flexDirection: 'column', justifyContent: i === 0 ? 'flex-end' : 'flex-start', minHeight: i === 0 ? 280 : 0 }}>
+              <div className={i === 0 ? 'lg-rim' : 'lg'} style={{ height: '100%', borderRadius: 22, padding: i === 0 ? 'clamp(26px,3.5vw,44px)' : 'clamp(20px,2.4vw,28px)', ...(i === 0 ? { background: 'var(--ink)', border: '1px solid var(--ink)' } : {}), display: 'flex', flexDirection: 'column', justifyContent: i === 0 ? 'flex-end' : 'flex-start', minHeight: i === 0 ? 280 : 0 }}>
                 <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontSize: i === 0 ? 'clamp(26px,3vw,36px)' : 19, fontWeight: 700, color: i === 0 ? '#fff' : 'var(--ink)', margin: 0, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{t}</h3>
                 <p style={{ color: i === 0 ? 'rgba(255,255,255,.75)' : 'var(--ink-2)', fontSize: i === 0 ? 17 : 15.5, lineHeight: 1.6, margin: '10px 0 0', maxWidth: i === 0 ? 460 : 'none' }}>{d}</p>
               </div>
@@ -431,7 +448,7 @@ function Final() {
             <h2 className="tl-h2" style={{ color: '#fff' }}>Prouvez ce que vous savez. Trouvez ceux qui savent.</h2>
             <div className="flex flex-wrap gap-3" style={{ marginTop: 30 }}>
               <Link href="/login" className="tl-btn tl-btn-gold">Je recrute</Link>
-              <Link href="/offres" className="tl-btn" style={{ background: 'rgba(255,255,255,.1)', color: '#fff', borderColor: 'rgba(255,255,255,.25)' }}>Je cherche un poste</Link>
+              <Link href="/offres" className="tl-btn lg lg-dark" style={{ color: '#fff' }}>Je cherche un poste</Link>
             </div>
           </div>
         </div>
