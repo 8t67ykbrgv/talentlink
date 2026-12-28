@@ -1,6 +1,10 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import CandidateShell from '@/app/components/CandidateShell'
+import { Logo } from '@/app/components/SiteShell'
+
+const CAT_LABELS = { tech: 'Technique', soft: 'Soft skills', lang: 'Langue', metier: 'Métier' }
 
 export default function PasserTest() {
   const { id } = useParams()
@@ -130,26 +134,32 @@ export default function PasserTest() {
     }
   }
 
-  if (loading) return <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-400">Chargement du test...</div>
-  if (questions.length === 0) return <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-400">Aucune question disponible</div>
+  if (loading) return <CandidateShell><p className="text-center" style={{ color: 'var(--ink-3)' }}>Chargement du test…</p></CandidateShell>
+  if (questions.length === 0) return <CandidateShell><p className="text-center" style={{ color: 'var(--ink-3)' }}>Aucune question disponible</p></CandidateShell>
 
+  const field = "w-full rounded-xl px-4 py-3 text-sm mb-4 focus:outline-none"
+  const fieldStyle = { border: '1px solid var(--line)', background: '#fff', color: 'var(--ink)' }
   if (!started) return (
-    <main className="min-h-screen flex items-center justify-center p-6" style={{ background: 'radial-gradient(ellipse at top, #1E293B 0%, #0F172A 60%)' }}>
-      <form onSubmit={startTest} className="tl-rise bg-white rounded-3xl p-8 max-w-md w-full" style={{ boxShadow: '0 30px 80px rgba(0,0,0,0.45)', border: '1px solid rgba(245,158,11,0.35)' }}>
-        <div className="inline-block rounded-lg px-3 py-1 mb-4" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)' }}><span className="text-xs font-extrabold" style={{ color: '#0F172A' }}>TalentLink</span></div>
-        <h1 className="text-xl font-bold text-gray-900 mb-1">{poste || 'Test de compétences'}</h1>
-        <p className="text-sm text-gray-500 mb-6">{questions.length} questions · {duration} minutes. {equipe ? 'Vos résultats individuels ne sont visibles que par vous.' : 'Votre score sera certifié et ajouté au Talent Pool si vous réussissez.'}</p>
+    <CandidateShell>
+      <form onSubmit={startTest} className="tl-rise tl-card p-7 sm:p-8" style={{ boxShadow: '0 24px 60px rgba(11,21,48,.08)' }}>
+        <span className="tl-eyebrow mb-3">Test de compétences</span>
+        <h1 className="text-3xl font-bold mb-2" style={{ fontFamily: 'var(--font-display), system-ui', letterSpacing: '-0.03em', color: 'var(--ink)' }}>{poste || 'Test de compétences'}</h1>
+        <div className="flex flex-wrap gap-2 mb-4">
+          <span className="tl-chip">{questions.length} questions</span>
+          <span className="tl-chip">{duration} minutes</span>
+        </div>
+        <p className="text-sm mb-6" style={{ color: 'var(--ink-2)' }}>{equipe ? 'Vos résultats individuels ne sont visibles que par vous.' : 'Votre score sera certifié et ajouté au Talent Pool si vous réussissez.'}</p>
         {!equipe && (<>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet</label>
-        <input value={name} onChange={e => setName(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Sophie Martin" />
-        <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-        <input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="sophie@email.com" />
-        <p className="text-xs text-gray-400 mb-4">Le test est surveillé : changements d'onglet et copier-coller sont signalés au recruteur. Une seule tentative par email.</p>
+        <label htmlFor="nom" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Nom complet</label>
+        <input id="nom" value={name} onChange={e => setName(e.target.value)} className={field} style={fieldStyle} placeholder="Sophie Martin" />
+        <label htmlFor="email" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Email</label>
+        <input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} className={field} style={fieldStyle} placeholder="sophie@email.com" />
+        <p className="text-xs mb-5" style={{ color: 'var(--ink-3)' }}>Le test est surveillé : changements d'onglet et copier-coller sont signalés au recruteur. Une seule tentative par email.</p>
         </>)}
-        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
-        <button type="submit" className="w-full py-3 rounded-xl font-bold transition hover:brightness-105" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A', boxShadow: '0 6px 24px rgba(245,158,11,0.35)' }}>Commencer le test →</button>
+        {error && <p className="text-sm mb-4" style={{ color: '#B42318' }}>{error}</p>}
+        <button type="submit" className="tl-btn tl-btn-gold w-full" style={{ padding: '15px 22px' }}>Commencer le test</button>
       </form>
-    </main>
+    </CandidateShell>
   )
 
   const q = questions[current]
@@ -159,90 +169,89 @@ export default function PasserTest() {
   const questionProgress = (questionTime / 90) * 100
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      <nav className="px-6 py-4 flex items-center justify-between" style={{ background: '#0F172A' }}>
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)' }}><span className="text-sm font-extrabold" style={{ color: '#0F172A' }}>TL</span></div>
-          <span className="font-semibold text-white">{poste || 'Test en cours'}</span>
+    <main className="min-h-screen" style={{ background: 'var(--surface)' }}>
+      <header className="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3" style={{ background: '#fff', borderBottom: '1px solid var(--line)' }}>
+        <div className="flex items-center gap-4 min-w-0">
+          <Logo />
+          <span className="hidden sm:block truncate text-sm" style={{ color: 'var(--ink-3)' }}>{poste || 'Test en cours'}</span>
         </div>
-        <div className="flex items-center gap-4">
-          {tabSwitches > 0 && <span className="text-xs bg-orange-50 text-orange-600 px-2 py-1 rounded-full">⚠️ {tabSwitches} changement{tabSwitches > 1 ? 's' : ''} d'onglet</span>}
-          <div className={`flex items-center gap-2 text-sm font-medium ${timeLeft < 300 ? 'text-red-400' : 'text-white/80'}`}>
-            ⏱ {minutes}:{seconds < 10 ? '0' : ''}{seconds}
+        <div className="flex items-center gap-3">
+          {tabSwitches > 0 && <span className="tl-chip tl-chip-gold">{tabSwitches} changement{tabSwitches > 1 ? 's' : ''} d'onglet</span>}
+          <div className="text-sm font-semibold tabular-nums" style={{ color: timeLeft < 300 ? '#B42318' : 'var(--ink)' }} aria-label="Temps restant">
+            {minutes}:{seconds < 10 ? '0' : ''}{seconds}
           </div>
         </div>
-      </nav>
+      </header>
 
-      <div className="h-1" style={{ background: '#1E293B' }}>
-        <div className="h-1 transition-all" style={{ background: 'linear-gradient(90deg,#B45309,#FBBF24)', width: `${progress}%` }}></div>
+      <div className="h-1" style={{ background: 'var(--line)' }}>
+        <div className="h-1 transition-all" style={{ background: 'linear-gradient(90deg,#F5A524,#FBBF24)', width: `${progress}%` }}></div>
       </div>
 
       {warning && (
-        <div className="bg-orange-50 border-b border-orange-200 px-6 py-3 text-sm text-orange-700 text-center">
+        <div className="px-6 py-3 text-sm text-center" style={{ background: 'var(--gold-soft)', borderBottom: '1px solid #F6DDA6', color: 'var(--gold-deep)' }}>
           {warning}
         </div>
       )}
 
-      <div className="max-w-2xl mx-auto p-8">
+      <div className="max-w-2xl mx-auto px-5 py-8 sm:py-10">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-sm text-gray-500">Question {current + 1} / {questions.length}</span>
+          <span className="text-sm font-medium" style={{ color: 'var(--ink-2)' }}>Question {current + 1} sur {questions.length}</span>
           <div className="flex items-center gap-3">
-            <span className={`text-sm font-medium ${questionTime < 20 ? 'text-red-500' : 'text-gray-500'}`}>
-              {questionTime}s
-            </span>
-            <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-              q.category === 'tech' ? 'bg-blue-50 text-blue-700' :
-              q.category === 'soft' ? 'bg-purple-50 text-purple-700' :
-              q.category === 'lang' ? 'bg-green-50 text-green-700' :
-              'bg-orange-50 text-orange-700'
-            }`}>{q.category}</span>
+            <span className="text-sm tabular-nums" style={{ color: questionTime < 20 ? '#B42318' : 'var(--ink-3)' }}>{questionTime} s</span>
+            <span className="tl-chip">{CAT_LABELS[q.category] || q.category}</span>
           </div>
         </div>
 
-        <div className="h-1 bg-gray-200 rounded-full mb-6">
-          <div className={`h-1 rounded-full transition-all ${questionTime < 20 ? 'bg-red-500' : 'bg-green-500'}`} style={{ width: `${questionProgress}%` }}></div>
+        <div className="h-1 rounded-full mb-6" style={{ background: 'var(--line)' }}>
+          <div className="h-1 rounded-full transition-all" style={{ width: `${questionProgress}%`, background: questionTime < 20 ? '#D92D20' : 'var(--gold)' }}></div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
-          <p className="text-lg font-medium text-gray-900 mb-6 leading-relaxed">{q.content}</p>
+        <div className="tl-card p-6 sm:p-7 mb-6" style={{ boxShadow: '0 18px 48px rgba(11,21,48,.06)' }}>
+          <p className="text-lg font-semibold mb-6 leading-relaxed" style={{ color: 'var(--ink)' }}>{q.content}</p>
 
           {q.type === 'qcm' && q.options?.choices && (
             <div className="space-y-3">
-              {q.options.choices.map((choice, i) => (
-                <button key={i} onClick={() => selectAnswer(q.id, i)}
-                  className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition ${answers[q.id] === i ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-gray-300 text-gray-700'}`}>
-                  <span className="font-medium mr-2">{choice.label}.</span>{choice.text}
-                </button>
-              ))}
+              {q.options.choices.map((choice, i) => {
+                const on = answers[q.id] === i
+                return (
+                  <button key={i} onClick={() => selectAnswer(q.id, i)} aria-pressed={on}
+                    className="w-full text-left px-4 py-3.5 rounded-xl text-sm transition"
+                    style={{ border: on ? '1.5px solid var(--ink)' : '1px solid var(--line)', background: on ? 'var(--ink)' : '#fff', color: on ? '#fff' : 'var(--ink)' }}>
+                    <span className="font-semibold mr-2" style={{ color: on ? 'var(--gold)' : 'var(--gold-deep)' }}>{choice.label}.</span>{choice.text}
+                  </button>
+                )
+              })}
             </div>
           )}
 
           {(q.type === 'open' || q.type === 'situation') && (
             <textarea value={answers[q.id] || ''} onChange={e => selectAnswer(q.id, e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 h-32 resize-none"
-              placeholder="Rédigez votre réponse..." />
+              className="w-full rounded-xl px-4 py-3 text-sm focus:outline-none h-36 resize-none"
+              style={{ border: '1px solid var(--line)', color: 'var(--ink)' }}
+              placeholder="Rédigez votre réponse…" />
           )}
 
           {q.type === 'code' && (
             <textarea value={answers[q.id] || ''} onChange={e => selectAnswer(q.id, e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 h-40 resize-none font-mono bg-gray-900 text-green-400"
-              placeholder="// Écrivez votre code ici..." />
+              className="w-full rounded-xl px-4 py-3 text-sm focus:outline-none h-44 resize-none font-mono"
+              style={{ border: '1px solid var(--ink)', background: 'var(--ink)', color: '#FDE9B8' }}
+              placeholder="// Écrivez votre code ici…" />
           )}
         </div>
 
         <div className="flex gap-3">
           {current > 0 && (
-            <button onClick={() => setCurrent(c => c - 1)} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition">
-              ← Précédent
+            <button onClick={() => setCurrent(c => c - 1)} className="tl-btn tl-btn-line flex-1">
+              Précédent
             </button>
           )}
           {current < questions.length - 1 ? (
-            <button onClick={() => setCurrent(c => c + 1)} className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition">
-              Suivant →
+            <button onClick={() => setCurrent(c => c + 1)} className="tl-btn tl-btn-ink flex-1">
+              Suivant
             </button>
           ) : (
-            <button onClick={submitTest} disabled={submitting} className="flex-1 bg-green-600 text-white py-3 rounded-xl font-medium hover:bg-green-700 transition disabled:opacity-50">
-              {submitting ? 'Calcul du score...' : 'Terminer le test ✓'}
+            <button onClick={submitTest} disabled={submitting} className="tl-btn tl-btn-gold flex-1 disabled:opacity-50">
+              {submitting ? 'Calcul du score…' : 'Terminer le test'}
             </button>
           )}
         </div>
