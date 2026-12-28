@@ -10,14 +10,32 @@ export async function GET(req) {
   if (r.error) return NextResponse.json({ error: r.error }, { status: r.status })
 
   const { data, error } = await r.db.from('scores')
-    .select('id, session_id, score_tech, score_soft, score_lang, score_metier, score_global, test_sessions(invitations(users(full_name), job_offers(title)))')
+    .select('id, session_id, score_tech, score_soft, score_lang, score_metier, score_global, test_sessions(invitations(users(full_name), job_offers(title, metier, specialite)))')
     .eq('admitted', true)
     .order('score_global', { ascending: false })
   if (error) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
+  // Compétences de chaque candidat (regroupées à partir de ses réponses), sans identité.
+  const sessionIds = (data || []).map(c => c.session_id).filter(Boolean)
+  const skillsBySession = {}
+  if (sessionIds.length > 0) {
+    const { data: ans } = await r.db.from('answers').select('session_id, question_id, score').in('session_id', sessionIds)
+    const qIds = [...new Set((ans || []).map(a => a.question_id))]
+    const { data: qs } = qIds.length ? await r.db.from('questions').select('id, category, points, options').in('id', qIds) : { data: [] }
+    const qById = Object.fromEntries((qs || []).map(q => [q.id, q]))
+    for (const a of ans || []) {
+      const q = qById[a.question_id]
+      const skill = q && q.options && typeof q.options === 'object' ? q.options.skill : null
+      if (!skill) continue
+      const m = (skillsBySession[a.session_id] ||= {})
+      m[skill] ||= { name: skill, group: q.category === 'soft' ? 'soft' : q.category === 'lang' ? 'lang' : 'hard', got: 0, max: 0 }
+      m[skill].got += a.score; m[skill].max += q.points
+    }
+  }
   // Les identités restent masquées dans le Talent Pool : pseudonyme uniquement.
   const candidates = (data || []).map(c => {
     const inv = Array.isArray(c.test_sessions?.invitations) ? c.test_sessions.invitations[0] : c.test_sessions?.invitations
-    return { ...c, test_sessions: { invitations: { job_offers: inv?.job_offers, users: { full_name: alias(c.session_id || c.id) } } } }
+    const skills = Object.values(skillsBySession[c.session_id] || {}).filter(x => x.max > 0).map(x => ({ name: x.name, group: x.group, pct: Math.round(x.got / x.max * 100) }))
+    return { ...c, skills, test_sessions: { invitations: { job_offers: inv?.job_offers, users: { full_name: alias(c.session_id || c.id) } } } }
   })
   return NextResponse.json({ candidates })
 }

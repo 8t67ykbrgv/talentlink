@@ -14,7 +14,7 @@ async function authHeaders() {
 export default function TalentPool() {
   const [candidates, setCandidates] = useState([])
   const [loading, setLoading] = useState(true)
-  const [filters, setFilters] = useState({ category: 'all', minScore: 0 })
+  const [filters, setFilters] = useState({ minScore: 0, metier: '', specialite: '', hardSkill: '', hardMin: 60, softSkill: '', softMin: 60 })
   const [sending, setSending] = useState(null)
   const [sent, setSent] = useState({})
   const [offers, setOffers] = useState([])
@@ -59,11 +59,19 @@ export default function TalentPool() {
     setSending(null)
   }
 
+  const off = c => c.test_sessions?.invitations?.job_offers
+  const metiers = [...new Set(candidates.map(c => off(c)?.metier).filter(Boolean))].sort()
+  const specialites = [...new Set(candidates.filter(c => !filters.metier || off(c)?.metier === filters.metier).map(c => off(c)?.specialite).filter(Boolean))].sort()
+  const skillNames = (group) => [...new Set(candidates.flatMap(c => (c.skills || []).filter(s => (group === 'soft' ? s.group === 'soft' : s.group !== 'soft')).map(s => s.name)))].sort()
+  const hardNames = skillNames('hard'), softNames = skillNames('soft')
+  const hasSkill = (c, name, min) => (c.skills || []).some(s => s.name === name && s.pct >= min)
+
   const filtered = candidates.filter(c => {
     if (filters.minScore > 0 && c.score_global < filters.minScore) return false
-    if (filters.category === 'tech' && c.score_tech < 70) return false
-    if (filters.category === 'soft' && c.score_soft < 70) return false
-    if (filters.category === 'lang' && c.score_lang < 70) return false
+    if (filters.metier && off(c)?.metier !== filters.metier) return false
+    if (filters.specialite && off(c)?.specialite !== filters.specialite) return false
+    if (filters.hardSkill && !hasSkill(c, filters.hardSkill, filters.hardMin)) return false
+    if (filters.softSkill && !hasSkill(c, filters.softSkill, filters.softMin)) return false
     return true
   })
 
@@ -77,20 +85,53 @@ export default function TalentPool() {
           <p className="text-gray-500 mt-1">{filtered.length} candidat{filtered.length > 1 ? 's' : ''} certifié{filtered.length > 1 ? 's' : ''}</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-6 flex gap-4 flex-wrap items-center justify-between">
-          <div className="flex gap-2 flex-wrap">
-            {[['all','Tous'],['tech','Technique'],['soft','Soft skills'],['lang','Langue']].map(([val, label]) => (
-              <button key={val} onClick={() => setFilters({...filters, category: val})}
-                className={`text-sm px-4 py-2 rounded-xl font-medium transition ${filters.category === val ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
-                {label}
-              </button>
-            ))}
+        <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-6 space-y-4">
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wider">Famille de métier</label>
+              <select value={filters.metier} onChange={e => setFilters({ ...filters, metier: e.target.value, specialite: '' })} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm">
+                <option value="">Tous les métiers</option>
+                {metiers.map(m => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wider">Spécialité</label>
+              <select value={filters.specialite} onChange={e => setFilters({ ...filters, specialite: e.target.value })} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm">
+                <option value="">Toutes les spécialités</option>
+                {specialites.map(m => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-500">Score min : {filters.minScore}%</span>
-            <input type="range" min="0" max="100" step="10" value={filters.minScore}
-              onChange={e => setFilters({...filters, minScore: parseInt(e.target.value)})}
-              className="w-32" />
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wider">Compétence technique ou métier</label>
+              <div className="flex gap-2">
+                <select value={filters.hardSkill} onChange={e => setFilters({ ...filters, hardSkill: e.target.value })} className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm">
+                  <option value="">Aucune</option>
+                  {hardNames.map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+                <select value={filters.hardMin} onChange={e => setFilters({ ...filters, hardMin: parseInt(e.target.value) })} className="border border-gray-200 rounded-xl px-2 py-2 text-sm">
+                  {[40, 60, 80].map(v => <option key={v} value={v}>≥ {v}%</option>)}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wider">Soft skill</label>
+              <div className="flex gap-2">
+                <select value={filters.softSkill} onChange={e => setFilters({ ...filters, softSkill: e.target.value })} className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm">
+                  <option value="">Aucun</option>
+                  {softNames.map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+                <select value={filters.softMin} onChange={e => setFilters({ ...filters, softMin: parseInt(e.target.value) })} className="border border-gray-200 rounded-xl px-2 py-2 text-sm">
+                  {[40, 60, 80].map(v => <option key={v} value={v}>≥ {v}%</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-sm text-gray-500">Score global min : {filters.minScore}%</span>
+            <input type="range" min="0" max="100" step="10" value={filters.minScore} onChange={e => setFilters({ ...filters, minScore: parseInt(e.target.value) })} className="w-40" />
+            <button onClick={() => setFilters({ minScore: 0, metier: '', specialite: '', hardSkill: '', hardMin: 60, softSkill: '', softMin: 60 })} className="ml-auto text-sm text-yellow-700 font-semibold">Réinitialiser</button>
           </div>
         </div>
 
@@ -135,7 +176,14 @@ export default function TalentPool() {
                         <span className="font-semibold text-gray-900">{user?.full_name || 'Candidat'}</span>
                         <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Certifié</span>
                       </div>
-                      <div className="text-sm text-gray-500 mt-0.5">Évalué pour : {offer?.title || 'Poste non spécifié'}</div>
+                      <div className="text-sm text-gray-500 mt-0.5">Évalué pour : {offer?.title || 'Poste non spécifié'}{offer?.metier ? ` · ${offer.metier}` : ''}{offer?.specialite ? ` › ${offer.specialite}` : ''}</div>
+                      {(c.skills || []).length > 0 && (
+                        <div className="flex gap-1.5 flex-wrap mt-2">
+                          {[...c.skills].sort((x, y) => y.pct - x.pct).slice(0, 4).map(sk => (
+                            <span key={sk.name} className="text-xs px-2 py-0.5 rounded-full" style={{ background: sk.group === 'soft' ? '#F1F5F9' : '#FEF3C7', color: sk.group === 'soft' ? '#334155' : '#92400E' }}>{sk.name} {sk.pct}%</span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div className="text-2xl font-bold text-gray-900">{c.score_global}%</div><RadarChart scores={{
   'Technique': c.score_tech,

@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { apiFetch } from '@/lib/api-client'
+import { METIERS } from '@/lib/metiers'
 import Link from 'next/link'
 import { TEST_TEMPLATES, TEMPLATE_FAMILIES } from '@/lib/test-templates'
 import { SOFT_MODULE } from '@/lib/soft-module'
@@ -17,7 +18,7 @@ const STEP_LABELS = ['Le poste', 'Le test', 'Questions', 'Publication']
 export default function CreerTest() {
   const [step, setStep] = useState(0)
   const [existingOffer, setExistingOffer] = useState(false)
-  const [offerForm, setOfferForm] = useState({ title: '', description: '', threshold: 70, shortlistSize: 10 })
+  const [offerForm, setOfferForm] = useState({ title: '', description: '', threshold: 70, shortlistSize: 10, metier: '', specialite: '' })
   const [weights, setWeights] = useState(DEFAULT_WEIGHTS)
   const [createdOfferId, setCreatedOfferId] = useState('')
   const [testId, setTestId] = useState('')
@@ -192,6 +193,21 @@ export default function CreerTest() {
                   ))}
                 </div>
                 <p className="text-xs text-gray-400 mt-2">Chaque question du test appartient à l'un de ces critères. Un critère sans question n'est pas pris en compte.</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Famille de métier</label>
+                  <select value={offerForm.metier} onChange={e => setOfferForm({ ...offerForm, metier: e.target.value })}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                    <option value="">Non précisée</option>
+                    {METIERS.map(m => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Spécialité (facultatif)</label>
+                  <input value={offerForm.specialite} maxLength={80} onChange={e => setOfferForm({ ...offerForm, specialite: e.target.value })}
+                    placeholder="ex. Assistanat commercial" className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm" />
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Seuil minimum d'admission : {offerForm.threshold}%</label>
