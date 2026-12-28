@@ -76,7 +76,7 @@ export default function TalentPool() {
   })
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="rec-scope min-h-screen bg-gray-50">
       <RecruiterNav active="/talent-pool" subtitle="Talent Pool" />
 
       <div className="max-w-4xl mx-auto p-8">
@@ -167,12 +167,12 @@ export default function TalentPool() {
               const initials = user?.full_name?.split(' ').pop()?.slice(0, 2) || '?'
               return (
                 <div key={c.id} className="bg-white rounded-2xl border border-gray-200 p-6 hover:border-yellow-300 hover:shadow-lg transition">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-medium flex-shrink-0">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
+                    <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center text-blue-700 font-medium flex-shrink-0">
                       {initials}
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3">
+                    <div className="flex-1 min-w-[60%]">
+                      <div className="flex items-center gap-3 flex-wrap">
                         <span className="font-semibold text-gray-900">{user?.full_name || 'Candidat'}</span>
                         <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Certifié</span>
                       </div>
@@ -192,16 +192,16 @@ export default function TalentPool() {
                         </div>
                       )}
                     </div>
-                    <div className="text-2xl font-bold text-gray-900">{c.score_global}%</div><RadarChart scores={{
+                    <div className="flex items-center gap-2 max-w-full overflow-hidden mx-auto sm:mx-0"><div className="text-2xl font-bold text-gray-900">{c.score_global}%</div><RadarChart scores={{
   'Technique': c.score_tech,
   'Soft skills': c.score_soft,
   'Langue': c.score_lang,
   'Métier': c.score_metier
-}} size={160} />
+}} size={160} /></div>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-3 mt-4 pt-4 border-t border-gray-100">
-                    {[['Technique', c.score_tech, '#378ADD'], ['Soft skills', c.score_soft, '#7F77DD'], ['Langue', c.score_lang, '#1D9E75'], ['Métier', c.score_metier, '#EF9F27']].map(([label, val, color]) => (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-gray-100">
+                    {[['Technique', c.score_tech, '#0B1530'], ['Soft skills', c.score_soft, '#F5A524'], ['Langue', c.score_lang, '#8A97B2'], ['Métier', c.score_metier, '#C77D0A']].map(([label, val, color]) => (
                       <div key={label}>
                         <div className="flex justify-between text-xs text-gray-500 mb-1">
                           <span>{label}</span><span>{val}%</span>

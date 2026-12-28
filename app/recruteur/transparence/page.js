@@ -25,15 +25,9 @@ function Dossier() {
   const totalW = d ? Object.values(d.offer.weights).reduce((a, b) => a + b, 0) : 0
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="rec-scope min-h-screen bg-gray-50">
       <style>{`@media print { .no-print { display: none !important } main { background: white !important } }`}</style>
-      <nav className="no-print bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <span className="font-semibold text-gray-900">TalentLink · Dossier de transparence</span>
-        <div className="flex gap-4 items-center">
-          {d && <button onClick={() => window.print()} className="bg-yellow-500 text-white px-4 py-2 rounded-xl text-sm font-medium">Imprimer / PDF</button>}
-          <Link href="/recruteur" className="text-sm text-gray-500">← Dashboard</Link>
-        </div>
-      </nav>
+      <RecruiterNav noPrint active="/recruteur" subtitle="Dossier de transparence" right={d ? <button onClick={() => window.print()} className="tl-btn tl-btn-gold ml-2 whitespace-nowrap" style={{ padding: '8px 14px', fontSize: 13 }}>Imprimer / PDF</button> : null} />
       <div className="max-w-3xl mx-auto p-8">
         {needLogin ? <p className="text-center py-12 text-gray-700">Réservé aux recruteurs connectés. <Link href="/login" className="underline">Se connecter</Link></p>
         : error ? <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3">{error}</div>

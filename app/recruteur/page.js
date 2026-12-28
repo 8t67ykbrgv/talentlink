@@ -37,10 +37,10 @@ export default function RecruteurDashboard() {
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="rec-scope min-h-screen bg-gray-50">
       <RecruiterNav active="/recruteur" subtitle={company?.name || 'Espace recruteur'} />
 
-      <div className="max-w-4xl mx-auto p-8">
+      <div className="max-w-4xl mx-auto px-5 sm:px-8 py-8">
         {needLogin ? (
           <div className="text-center py-12 bg-white rounded-2xl border border-gray-200">
             <p className="text-gray-700 mb-3">Le tableau de bord est réservé aux recruteurs connectés.</p>
@@ -50,9 +50,9 @@ export default function RecruteurDashboard() {
         {!loading && offers.length > 0 && (
           <div className="grid grid-cols-3 gap-3 mb-8">
             {[['Offres', offers.length], ['Tests passés', offers.reduce((a, o) => a + (o.completed || 0), 0)], ['Candidats', offers.reduce((a, o) => a + (o.invited || 0), 0)]].map(([l, v]) => (
-              <div key={l} className="rounded-2xl p-4" style={{ background: 'linear-gradient(150deg,#0F172A,#1E293B)', border: '1px solid rgba(251,191,36,.2)' }}>
-                <div className="text-3xl font-extrabold" style={{ color: '#FBBF24' }}>{v}</div>
-                <div className="text-xs mt-1 uppercase tracking-wider" style={{ color: '#94A3B8' }}>{l}</div>
+              <div key={l} className="tl-card p-5">
+                <div className="text-4xl font-bold" style={{ fontFamily: 'var(--font-display), system-ui', letterSpacing: '-0.03em', color: 'var(--ink)' }}>{v}</div>
+                <div className="text-sm mt-1" style={{ color: 'var(--ink-3)' }}>{l}</div>
               </div>
             ))}
           </div>
@@ -62,7 +62,7 @@ export default function RecruteurDashboard() {
             <h1 className="text-2xl font-bold text-gray-900">Mes offres</h1>
             <p className="text-gray-500 mt-1">{offers.length} offre{offers.length > 1 ? 's' : ''}</p>
           </div>
-          <Link href="/recruteur/tests" className="px-5 py-2.5 rounded-xl font-semibold transition hover:brightness-110" style={{ background: "linear-gradient(135deg,#FBBF24,#F59E0B)", color: "#0F172A" }}>+ Nouvelle offre</Link>
+          <Link href="/recruteur/tests" className="tl-btn tl-btn-gold">Nouvelle offre</Link>
         </div>
 
         {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3 mb-4">{error}</div>}

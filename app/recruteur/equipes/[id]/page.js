@@ -47,7 +47,7 @@ export default function EquipeDetail() {
 
   const a = d?.aggregate
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="rec-scope min-h-screen bg-gray-50">
       <RecruiterNav active="/recruteur/equipes" subtitle={d?.team?.name || 'Équipe'} />
       <div className="max-w-3xl mx-auto p-8 space-y-6">
         <Link href="/recruteur/equipes" className="text-sm text-gray-500 hover:text-gray-800">← Équipes</Link>

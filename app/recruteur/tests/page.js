@@ -5,6 +5,7 @@ import { METIERS } from '@/lib/metiers'
 import Link from 'next/link'
 import { TEST_TEMPLATES, TEMPLATE_FAMILIES } from '@/lib/test-templates'
 import { SOFT_MODULE } from '@/lib/soft-module'
+import RecruiterNav from '@/app/components/RecruiterNav'
 
 const CRITERIA = [
   { key: 'tech', label: 'Technique' },
@@ -102,7 +103,7 @@ export default function CreerTest() {
   }
 
   if (saved) return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
+    <main className="rec-scope min-h-screen bg-gray-50 flex items-center justify-center p-8">
       <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full text-center">
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <span className="text-green-600 text-2xl">✓</span>
@@ -128,18 +129,8 @@ export default function CreerTest() {
   )
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-            <span className="text-white text-sm font-bold">TL</span>
-          </div>
-          <span className="font-semibold text-gray-900">TalentLink</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-gray-500 text-sm">Nouvelle offre</span>
-        </div>
-        <Link href="/recruteur" className="text-sm text-gray-500 hover:text-gray-700">← Dashboard</Link>
-      </nav>
+    <main className="rec-scope min-h-screen bg-gray-50">
+      <RecruiterNav active="/recruteur" subtitle="Nouvelle offre" />
 
       <div className="max-w-3xl mx-auto p-8">
 

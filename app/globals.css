@@ -210,3 +210,32 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
   100% { opacity: 1; transform: none; filter: none; text-shadow: 0 0 0 rgba(251,191,36,0); }
 }
 @media (prefers-reduced-motion: reduce) { .tl-slam { opacity: 1; transform: none; filter: none; animation: none !important; } }
+
+/* ---------- Espace recruteur : re-thème des utilitaires existants vers le design clair ---------- */
+.rec-scope { background: var(--surface) !important; color: var(--ink); }
+.rec-scope h1, .rec-scope h2 { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.025em; }
+.rec-scope h1 { font-weight: 700; }
+.rec-scope .text-gray-900, .rec-scope .text-gray-800 { color: var(--ink); }
+.rec-scope .text-gray-700, .rec-scope .text-gray-600 { color: var(--ink-2); }
+.rec-scope .text-gray-500, .rec-scope .text-gray-400, .rec-scope .text-gray-300 { color: var(--ink-3); }
+.rec-scope .border-gray-200, .rec-scope .border-gray-100 { border-color: var(--line); }
+.rec-scope .bg-gray-100 { background: #EAEEF5; }
+.rec-scope .bg-white.rounded-2xl, .rec-scope .bg-white.rounded-xl { border-color: var(--line); }
+.rec-scope .bg-white.rounded-2xl { border-radius: 18px; box-shadow: 0 10px 30px rgba(11,21,48,.04); }
+.rec-scope input:not([type=checkbox]):not([type=radio]), .rec-scope textarea, .rec-scope select { border-color: var(--line); border-radius: 12px; }
+.rec-scope .focus\:ring-blue-500:focus { --tw-ring-color: var(--gold); }
+.rec-scope .focus\:ring-yellow-400:focus { --tw-ring-color: var(--gold); }
+/* boutons principaux : bleu -> encre, jaune -> or */
+.rec-scope .bg-blue-600, .rec-scope .bg-blue-700 { background: var(--ink); color: #fff; }
+.rec-scope .hover\:bg-blue-700:hover { background: #16254d; }
+.rec-scope .bg-yellow-500, .rec-scope .bg-yellow-600, .rec-scope .bg-yellow-400 { background: var(--gold); color: var(--ink); }
+.rec-scope .hover\:bg-yellow-600:hover { background: #FFB63D; }
+.rec-scope .border-blue-600, .rec-scope .border-blue-500, .rec-scope .border-blue-400 { border-color: var(--ink); }
+.rec-scope .text-blue-700, .rec-scope .text-blue-600, .rec-scope .text-blue-500 { color: var(--ink); }
+.rec-scope .bg-blue-50 { background: var(--surface); }
+.rec-scope .text-yellow-600, .rec-scope .text-yellow-700, .rec-scope .text-yellow-800 { color: var(--gold-deep); }
+.rec-scope .bg-yellow-50, .rec-scope .bg-yellow-100 { background: var(--gold-soft); }
+.rec-scope .border-yellow-100, .rec-scope .border-yellow-200, .rec-scope .border-yellow-300 { border-color: #F6DDA6; }
+.rec-scope .bg-gray-900 { background: var(--ink); }
+.rec-scope button:focus-visible, .rec-scope a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.rec-scope input[type=range] { accent-color: var(--gold); }

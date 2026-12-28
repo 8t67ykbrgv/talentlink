@@ -41,7 +41,7 @@ function Candidats() {
   const pending = rows.filter(c => !c.scores)
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="rec-scope min-h-screen bg-gray-50">
       <RecruiterNav active="/recruteur" subtitle="Candidats" />
       <div className="max-w-4xl mx-auto p-8">
         {needLogin ? (
@@ -83,8 +83,8 @@ function Candidats() {
                   {c.revealed && <span className="text-xs bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-full font-medium">Liste finale</span>}
                   <div className="text-2xl font-bold text-gray-900">{c.scores.global}%</div>
                 </div>
-                <div className="grid grid-cols-4 gap-3 mt-4 pt-4 border-t border-gray-100">
-                  {[['Technique', c.scores.tech, '#378ADD'], ['Soft skills', c.scores.soft, '#7F77DD'], ['Langue', c.scores.lang, '#1D9E75'], ['Métier', c.scores.metier, '#EF9F27']].map(([label, val, color]) => (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-gray-100">
+                  {[['Technique', c.scores.tech, '#0B1530'], ['Soft skills', c.scores.soft, '#F5A524'], ['Langue', c.scores.lang, '#8A97B2'], ['Métier', c.scores.metier, '#C77D0A']].map(([label, val, color]) => (
                     <div key={label}>
                       <div className="flex justify-between text-xs text-gray-500 mb-1"><span>{label}</span><span>{val}%</span></div>
                       <div className="h-1.5 bg-gray-100 rounded-full"><div className="h-1.5 rounded-full" style={{ width: `${val}%`, background: color }}></div></div>

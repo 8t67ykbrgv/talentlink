@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { apiFetch } from '@/lib/api-client'
+import RecruiterNav from '@/app/components/RecruiterNav'
 
 const input = 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-400'
 
@@ -24,16 +25,8 @@ export default function SurMesure() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-yellow-400 rounded-lg flex items-center justify-center"><span className="text-navy text-sm font-bold" style={{ color: '#0F172A' }}>TL</span></div>
-          <span className="font-semibold text-gray-900">TalentLink</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-gray-500 text-sm">Test sur mesure</span>
-        </div>
-        <Link href="/recruteur" className="text-sm text-gray-500 hover:text-gray-700">← Dashboard</Link>
-      </nav>
+    <main className="rec-scope min-h-screen bg-gray-50">
+      <RecruiterNav active="/recruteur/sur-mesure" subtitle="Test sur mesure" />
       <div className="max-w-xl mx-auto p-6 sm:p-8">
         {sent ? (
           <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center">

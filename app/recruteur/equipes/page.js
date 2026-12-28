@@ -36,7 +36,7 @@ export default function Equipes() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="rec-scope min-h-screen bg-gray-50">
       <RecruiterNav active="/recruteur/equipes" subtitle="Équipes" />
       <div className="max-w-3xl mx-auto p-8">
         {needLogin ? (
