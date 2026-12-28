@@ -144,18 +144,17 @@ function Strip() {
 /* ---------- Manifeste : texte qui s'écoule ---------- */
 function Manifesto() {
   return (
-    <section data-flow-track style={{ position: 'relative', background: 'var(--ink)', height: 'clamp(240vh, 300vw, 320vh)', overflowX: 'clip' }}>
-      <div style={{ position: 'sticky', top: 0, height: '100vh', minHeight: 520, overflow: 'hidden', display: 'flex', alignItems: 'center' }}>
-        <div aria-hidden style={{ position: 'absolute', inset: '-6% 0' }}><NeuralBand /></div>
-        <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 80% at 30% 50%, rgba(11,21,48,.9), rgba(11,21,48,.35) 75%, transparent)' }} />
-        <div className="tl-wrap" style={{ position: 'relative' }}>
-          <FlowText
-            minOpacity={0.2}
-            hlColor="#FBBF24"
-            text="Un {CV} raconte un parcours. Un {test} montre ce que la personne sait faire, ici et maintenant. {TalentLink} remet les choses dans le bon ordre : *d’abord les {compétences},* ensuite le {CV}, puis la {rencontre}."
-            style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.12, color: '#fff', fontSize: 'clamp(30px, 4.8vw, 62px)', maxWidth: 980, margin: 0, textWrap: 'balance' }}
-          />
-        </div>
+    <section style={{ position: 'relative', overflow: 'hidden', background: 'var(--ink)', minHeight: '100vh', display: 'flex', alignItems: 'center', padding: 'clamp(96px,14vw,200px) 0' }}>
+      <Parallax speed={-0.18} style={{ position: 'absolute', inset: '-12% 0' }}><NeuralBand /></Parallax>
+      <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 80% at 30% 50%, rgba(11,21,48,.9), rgba(11,21,48,.35) 75%, transparent)' }} />
+      <div className="tl-wrap" style={{ position: 'relative' }}>
+        <FlowText
+          minOpacity={0}
+          rise
+          hlColor="#FBBF24"
+          text="Un {CV} raconte un parcours. Un {test} montre ce que la personne sait faire, ici et maintenant. {TalentLink} remet les choses dans le bon ordre : *d’abord les {compétences},* ensuite le {CV}, puis la {rencontre}."
+          style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.12, color: '#fff', fontSize: 'clamp(30px, 4.8vw, 62px)', maxWidth: 980, margin: 0, textWrap: 'balance' }}
+        />
       </div>
     </section>
   )

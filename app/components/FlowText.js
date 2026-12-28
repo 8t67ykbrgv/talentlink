@@ -1,10 +1,10 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 
 // Texte qui « s'écoule » : les mots passent du gris pâle à l'encre au fil du défilement.
 // Les mots entre *astérisques* prennent la couleur or.
 // Les mots entre {accolades} sont des mots-clés : ils « tombent » en zoom avec un éclat doré quand ils s'allument.
-export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', minOpacity = 0.16 }) {
+export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', minOpacity = 0.16, rise = false }) {
   const ref = useRef(null)
   // les groupes « *deux mots* » : on garde l'état d'emphase jusqu'à la fermeture
   let on = false
@@ -24,7 +24,7 @@ export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', mi
     if (!el) return
     const spans = Array.from(el.querySelectorAll('span[data-w]'))
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      spans.forEach(s => { s.style.opacity = 1; const c = s.querySelector('[data-k]'); if (c) c.className = 'tl-slam tl-slam-still' })
+      spans.forEach(s => { s.style.opacity = 1; s.style.transform = ''; const c = s.querySelector('[data-k]'); if (c) c.className = 'tl-slam tl-slam-still' })
       return
     }
     const track = el.closest('[data-flow-track]')
@@ -38,12 +38,13 @@ export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', mi
         const t = track.getBoundingClientRect()
         p = Math.min(1, Math.max(0, -t.top / Math.max(1, t.height - vh) / 0.85))
       } else {
-        p = Math.min(1, Math.max(0, (vh * 0.82 - r.top) / (r.height + vh * 0.35)))
+        p = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (r.height + vh * 0.3)))
       }
       const n = spans.length
       spans.forEach((s, i) => {
         const k = Math.min(1, Math.max(0, p * (n + 6) - i) / 4)
         s.style.opacity = (minOpacity + (1 - minOpacity) * k).toFixed(2)
+        s.style.transform = rise ? `translateY(${((1 - k) * 0.55).toFixed(2)}em)` : ''
         const c = s.querySelector('[data-k]')
         if (c) {
           const want = k > 0.3
@@ -60,7 +61,10 @@ export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', mi
   return (
     <p ref={ref} style={style} aria-label={items.map(i => i.w).join(' ')}>
       {items.map((it, i) => (
-        <span key={i} data-w aria-hidden="true" style={{ opacity: minOpacity, color: it.hl ? hlColor : 'inherit', transition: 'opacity .25s linear' }}>{it.pre}{it.core ? <span data-k className="tl-slam">{it.core}</span> : null}{it.post}{' '}</span>
+        <Fragment key={i}>
+        <span data-w aria-hidden="true" style={{ opacity: minOpacity, display: 'inline-block', color: it.hl ? hlColor : 'inherit', transition: 'opacity .25s linear, transform .25s linear' }}>{it.pre}{it.core ? <span data-k className="tl-slam">{it.core}</span> : null}{it.post}</span>
+        {' '}
+        </Fragment>
       ))}
     </p>
   )
