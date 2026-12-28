@@ -22,11 +22,11 @@ const POOL = [
 ]
 
 /* Réseau de neurones discret derrière une section, qui défile à contre-courant */
-function NeuralLayer({ side = 'right', speed = -0.2 }) {
+function NeuralLayer({ side = 'right', speed = -0.2, opacity = 1 }) {
   const at = side === 'right' ? '85% 50%' : '15% 50%'
   const mask = `radial-gradient(ellipse 55% 75% at ${at}, #000 0%, transparent 80%)`
   return (
-    <Parallax speed={speed} style={{ position: 'absolute', inset: '-12% 0', pointerEvents: 'none', WebkitMaskImage: mask, maskImage: mask }}>
+    <Parallax speed={speed} style={{ position: 'absolute', inset: '-12% 0', pointerEvents: 'none', opacity, WebkitMaskImage: mask, maskImage: mask }}>
       <div aria-hidden style={{ position: 'absolute', inset: 0 }}><NeuralBand light /></div>
     </Parallax>
   )
@@ -327,7 +327,7 @@ const STEPS = [
 function Steps() {
   return (
     <section style={{ padding: 'clamp(64px,9vw,120px) 0', position: 'relative', overflow: 'hidden' }}>
-      <NeuralLayer side="right" speed={-0.18} />
+      <NeuralLayer side="right" speed={-0.18} opacity={0.4} />
       <div className="tl-wrap" style={{ position: 'relative' }}>
         <h2 className="tl-h2" style={{ maxWidth: 640 }}>De l’offre à l’entretien, en quatre étapes.</h2>
         <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" style={{ listStyle: 'none', padding: 0, margin: '48px 0 0' }}>
