@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 
 // Texte qui « s'écoule » : les mots passent du gris pâle à l'encre au fil du défilement.
 // Les mots entre *astérisques* prennent la couleur or.
-export default function FlowText({ text, style }) {
+export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', minOpacity = 0.16 }) {
   const ref = useRef(null)
   // les groupes « *deux mots* » : on garde l'état d'emphase jusqu'à la fermeture
   let on = false
@@ -27,7 +27,7 @@ export default function FlowText({ text, style }) {
       const n = spans.length
       spans.forEach((s, i) => {
         const k = Math.min(1, Math.max(0, p * (n + 6) - i) / 4)
-        s.style.opacity = (0.16 + 0.84 * k).toFixed(2)
+        s.style.opacity = (minOpacity + (1 - minOpacity) * k).toFixed(2)
       })
     }
     function onScroll() { if (!raf) raf = requestAnimationFrame(update) }
@@ -39,7 +39,7 @@ export default function FlowText({ text, style }) {
   return (
     <p ref={ref} style={style} aria-label={items.map(i => i.w).join(' ')}>
       {items.map((it, i) => (
-        <span key={i} data-w aria-hidden="true" style={{ opacity: 0.16, color: it.hl ? 'var(--gold-deep)' : 'inherit', transition: 'opacity .25s linear' }}>{it.w}{' '}</span>
+        <span key={i} data-w aria-hidden="true" style={{ opacity: minOpacity, color: it.hl ? hlColor : 'inherit', transition: 'opacity .25s linear' }}>{it.w}{' '}</span>
       ))}
     </p>
   )

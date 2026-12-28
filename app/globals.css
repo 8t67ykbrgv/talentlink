@@ -91,7 +91,7 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 .tl-node-dot { position: absolute; left: 0; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: transparent; }
 .tl-node-halo { position: absolute; left: -34px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, rgba(255,106,0,.38), transparent 70%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .tl-node-tag { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FBBF24; opacity: .8; }
-.tl-node-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: rgba(255,255,255,.6); transition: all .35s; text-shadow: 0 1px 12px rgba(15,23,42,.9); }
+.tl-node-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: rgba(255,255,255,.85); transition: all .35s; text-shadow: 0 1px 12px rgba(15,23,42,.9); }
 .tl-node-body { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: rgba(255,255,255,.85); max-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s, opacity .4s; text-shadow: 0 1px 12px rgba(15,23,42,.95); }
 .tl-node:hover .tl-node-halo, .tl-node:focus-visible .tl-node-halo { opacity: 1; }
 .tl-node:hover .tl-node-title, .tl-node:focus-visible .tl-node-title { color: #fff; text-shadow: 0 0 20px rgba(255,150,60,.9); }
@@ -138,3 +138,23 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 @keyframes tl-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .tl-in { animation: tl-fade .7s ease both; }
 @media (prefers-reduced-motion: reduce) { .tl-in, .tl-rise, .tl-ring { animation: none !important; } }
+
+/* ============ Constellation de neurones-textes ============ */
+.tl-nodes { position: relative; height: 540px; margin-top: 48px; }
+.tl-nodes-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tl-node-abs { position: absolute; left: var(--x); top: var(--y); transform: translate(-6px, -13px); width: 250px; z-index: 2; }
+.tl-node-dot-on { background: #FF8A1F; box-shadow: 0 0 0 4px rgba(255,138,31,.18), 0 0 18px rgba(255,138,31,.85); animation: tl-beat 2.8s ease-in-out infinite; }
+.tl-node-gold .tl-node-dot-on { background: #FBBF24; box-shadow: 0 0 0 4px rgba(251,191,36,.2), 0 0 20px rgba(251,191,36,.9); }
+@keyframes tl-beat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+.tl-pulse { stroke-dasharray: .06 .94; animation: tl-run 5s linear infinite; }
+@keyframes tl-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.tl-node-title { font-family: var(--font-display), system-ui, sans-serif; }
+@media (max-width: 800px) {
+  .tl-nodes { height: auto; display: grid; gap: 26px; margin-top: 36px; padding-left: 6px; border-left: 1px dashed rgba(255,138,31,.45); margin-left: 6px; }
+  .tl-nodes-lines { display: none; }
+  .tl-node-abs { position: relative; left: auto; top: auto; width: auto; transform: translateX(-12px); }
+}
+@media (prefers-reduced-motion: reduce) { .tl-pulse, .tl-node-dot-on { animation: none; } }
+.tl-eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--gold-deep); font-weight: 650; font-size: 15px; }
+.tl-eyebrow::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #FF8A1F; box-shadow: 0 0 0 4px rgba(255,138,31,.16), 0 0 12px rgba(255,138,31,.7); }
+@media (hover: none) { .tl-hover-hint { display: none; } }

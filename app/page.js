@@ -5,6 +5,7 @@ import NeuralBand from '@/app/components/NeuralBand'
 import Parallax from '@/app/components/Parallax'
 import FlowText from '@/app/components/FlowText'
 import SkillRibbon from '@/app/components/SkillRibbon'
+import NeuralNodes from '@/app/components/NeuralNodes'
 
 export const metadata = { title: { absolute: 'TalentLink — Le talent avant le CV' } }
 
@@ -129,11 +130,15 @@ function Strip() {
 /* ---------- Manifeste : texte qui s'écoule ---------- */
 function Manifesto() {
   return (
-    <section style={{ padding: 'clamp(72px,11vw,150px) 0 clamp(48px,7vw,90px)' }}>
-      <div className="tl-wrap">
+    <section style={{ position: 'relative', overflow: 'hidden', background: 'var(--ink)', minHeight: 'min(92vh, 860px)', display: 'flex', alignItems: 'center', padding: 'clamp(72px,10vw,140px) 0' }}>
+      <Parallax speed={-0.18} style={{ position: 'absolute', inset: '-12% 0' }}><NeuralBand /></Parallax>
+      <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 80% at 30% 50%, rgba(11,21,48,.9), rgba(11,21,48,.35) 75%, transparent)' }} />
+      <div className="tl-wrap" style={{ position: 'relative' }}>
         <FlowText
+          minOpacity={0.2}
+          hlColor="#FBBF24"
           text="Un CV raconte un parcours. Un test montre ce que la personne sait faire, ici et maintenant. TalentLink remet les choses dans le bon ordre : *d’abord les compétences,* ensuite le CV, puis la rencontre."
-          style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.12, color: 'var(--ink)', fontSize: 'clamp(30px, 4.8vw, 62px)', maxWidth: 980, margin: 0, textWrap: 'balance' }}
+          style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.12, color: '#fff', fontSize: 'clamp(30px, 4.8vw, 62px)', maxWidth: 980, margin: 0, textWrap: 'balance' }}
         />
       </div>
     </section>
@@ -181,7 +186,7 @@ function ForRecruiters() {
       <NeuralLayer side="right" />
       <div className="tl-wrap grid gap-12 lg:grid-cols-[0.9fr_1.1fr]" style={{ position: 'relative', alignItems: 'start' }}>
         <div className="lg:sticky" style={{ top: 120 }}>
-          <p style={{ color: 'var(--gold-deep)', fontWeight: 650, fontSize: 15, marginBottom: 12 }}>Pour les recruteurs</p>
+          <p className="tl-eyebrow" style={{ marginBottom: 14 }}>Pour les recruteurs</p>
           <h2 className="tl-h2">Un test à votre mesure, des candidats enfin comparables.</h2>
           <p className="tl-lead" style={{ marginTop: 18 }}>Vous définissez ce qui compte pour le poste. TalentLink mesure, classe et vous laisse décider.</p>
           <div style={{ marginTop: 30 }}><Link href="/login" className="tl-btn tl-btn-ink">Créer mon espace recruteur</Link></div>
@@ -259,7 +264,7 @@ function ForCandidates() {
     <section id="candidats" style={{ padding: 'clamp(56px,8vw,110px) 0', background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', position: 'relative', overflow: 'hidden' }}>
       <NeuralLayer side="left" speed={-0.22} />
       <div className="tl-wrap" style={{ position: 'relative' }}>
-        <p style={{ color: 'var(--gold-deep)', fontWeight: 650, fontSize: 15, marginBottom: 12 }}>Pour les candidats</p>
+        <p className="tl-eyebrow" style={{ marginBottom: 14 }}>Pour les candidats</p>
         <h2 className="tl-h2" style={{ maxWidth: 760 }}>Prouvez ce que vous savez faire, pas seulement ce que votre CV raconte.</h2>
         <p style={{ marginTop: 10 }}><Example /></p>
 
@@ -339,7 +344,17 @@ function Steps() {
   )
 }
 
-/* ---------- 6. Talent Pool (bande sombre) ---------- */
+/* ---------- 6. Talent Pool : constellation de neurones-textes ---------- */
+const NODES = [
+  { x: 2, y: 8, title: 'Compétences techniques', body: 'Ce que la personne sait faire concrètement : outils, méthodes, calculs.' },
+  { x: 31, y: 36, title: 'Soft skills', body: 'Écoute, organisation, collaboration, mesurés par des mises en situation.' },
+  { x: 56, y: 6, title: 'Langue', body: 'Le niveau de langue utile au poste, sans se fier à un diplôme.' },
+  { x: 76, y: 38, title: 'Connaissance du métier', body: 'Les règles et les usages du secteur, vérifiés par des questions concrètes.' },
+  { x: 6, y: 66, title: 'Anonymat', body: 'Les profils restent sans nom ni photo jusqu’à votre liste finale.' },
+  { x: 46, y: 70, title: 'Classement', gold: true, body: 'Un rang par offre, par compétence et par métier, quand le volume le permet.' },
+]
+const LINKS = [[0, 1], [1, 2], [2, 3], [1, 4], [1, 5], [3, 5], [4, 5], [0, 4]]
+
 function Pool() {
   const cards = [
     ['Classement général', 'Meilleurs 4 %', 'Rang 312 sur 8 000'],
@@ -347,17 +362,19 @@ function Pool() {
     ['Soft skills', '1er du classement', 'Écoute, organisation, collaboration'],
   ]
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', background: 'var(--ink)', padding: 'clamp(64px,9vw,120px) 0' }}>
-      <NeuralBand />
-      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 70% at 15% 40%, rgba(11,21,48,.95), rgba(11,21,48,.35) 70%, transparent)' }} aria-hidden />
+    <section style={{ position: 'relative', overflow: 'hidden', background: 'var(--ink)', padding: 'clamp(72px,10vw,130px) 0' }}>
+      <Parallax speed={-0.15} style={{ position: 'absolute', inset: '-10% 0', opacity: .75 }}><NeuralBand /></Parallax>
+      <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 70% at 15% 30%, rgba(11,21,48,.92), rgba(11,21,48,.3) 70%, transparent)' }} />
       <div className="tl-wrap" style={{ position: 'relative' }}>
         <h2 className="tl-h2" style={{ color: '#fff', maxWidth: 640 }}>Un Talent Pool où chaque profil se mesure.</h2>
-        <p style={{ color: 'rgba(255,255,255,.74)', fontSize: 18, lineHeight: 1.6, maxWidth: 560, margin: '18px 0 44px' }}>
-          Chaque offre a son classement. Les recruteurs repèrent les meilleurs par métier et par compétence ; les candidats voient leur rang, leur percentile et ce qu’ils peuvent améliorer. Le classement s’affiche une fois un nombre minimum de candidats atteint, pour rester significatif.
+        <p style={{ color: 'rgba(255,255,255,.74)', fontSize: 18, lineHeight: 1.6, maxWidth: 560, margin: '18px 0 0' }}>
+          Chaque offre a son classement. Les recruteurs repèrent les meilleurs par métier et par compétence ; les candidats voient leur rang et ce qu’ils peuvent améliorer.
         </p>
-        <div className="grid gap-4 md:grid-cols-3">
+        <p className="tl-hover-hint" style={{ color: 'rgba(255,255,255,.5)', fontSize: 13.5, margin: '10px 0 0' }}>Survolez un neurone pour le déployer.</p>
+        <NeuralNodes nodes={NODES} links={LINKS} />
+        <div className="grid gap-4 md:grid-cols-3" style={{ marginTop: 56 }}>
           {cards.map(([t, big, sub], i) => (
-            <Parallax key={t} speed={[0.12, 0.0, -0.12][i]}><div style={{ borderRadius: 18, padding: 24, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+            <Parallax key={t} minWidth={1024} speed={[0.1, 0.0, -0.1][i]}><div style={{ borderRadius: 18, padding: 24, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
               <div style={{ color: 'rgba(255,255,255,.7)', fontSize: 14.5 }}>{t}</div>
               <div className="tl-num" style={{ color: '#FBBF24', fontSize: 38, lineHeight: 1.1, margin: '8px 0' }}>{big}</div>
               <div style={{ color: 'rgba(255,255,255,.6)', fontSize: 13.5 }}>{sub}</div>
