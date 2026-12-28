@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { apiFetch } from '@/lib/api-client'
 import RecruiterNav from '@/app/components/RecruiterNav'
+import ProfilePanel from '@/app/components/ProfilePanel'
 
 const CATS = [['tech', 'Technique'], ['soft', 'Soft skills'], ['lang', 'Langue'], ['metier', 'Métier']]
 
@@ -79,19 +80,28 @@ export default function EquipeDetail() {
               <p className="text-sm text-gray-600">Les moyennes s’affichent à partir de {d.min} réponses, pour qu’aucun résultat individuel ne puisse être deviné. Réponses reçues : {d.counts.completed}.</p>
             ) : (<>
               <div className="space-y-3 mb-6">{CATS.filter(([k]) => typeof a.categories[k] === 'number').map(([k, l]) => <Bar key={k} label={l} pct={a.categories[k]} />)}</div>
-              {a.skills.length > 0 && (<>
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Par compétence</h3>
-                <div className="space-y-3 mb-6">{a.skills.map(s => <Bar key={s.name} label={s.name} pct={s.pct} />)}</div>
-              </>)}
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="rounded-xl p-4" style={{ background: '#FFFBEB', border: '1px solid #FDE68A' }}>
-                  <div className="text-xs font-bold uppercase tracking-wider text-yellow-800 mb-2">Points forts</div>
-                  {a.strengths.length ? a.strengths.map(s => <div key={s.name} className="text-sm text-gray-800">{s.name} · {s.pct}%</div>) : <div className="text-sm text-gray-500">Aucune compétence au-dessus de 70 %.</div>}
+              {a.skills.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-3">Arbre de compétences de l’équipe</h3>
+                  <ProfilePanel profile={{ skills: a.skills, strengths: [], toDevelop: [] }} />
                 </div>
-                <div className="rounded-xl p-4 bg-slate-50 border border-slate-200">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">À renforcer</div>
-                  {a.gaps.length ? a.gaps.map(s => <div key={s.name} className="text-sm text-gray-800">{s.name} · {s.pct}%</div>) : <div className="text-sm text-gray-500">Aucune compétence sous 60 %.</div>}
-                </div>
+              )}
+              <div className="rounded-xl p-5" style={{ background: 'linear-gradient(150deg,#0F172A,#1E293B)', border: '1px solid rgba(251,191,36,.25)' }}>
+                <div className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: '#FBBF24' }}>Axes d’amélioration de l’équipe</div>
+                {a.gaps.length === 0 ? (
+                  <p className="text-sm" style={{ color: 'rgba(255,255,255,.75)' }}>Aucune compétence mesurée n’est sous 60 % : pas de point faible net sur ce test.</p>
+                ) : (
+                  <ol className="space-y-2 list-decimal pl-5">
+                    {a.gaps.map(g => (
+                      <li key={g.name} className="text-sm" style={{ color: 'rgba(255,255,255,.85)' }}>
+                        <b className="text-white">{g.name}</b> ({g.pct}%) : à renforcer par la formation, le partage de pratiques ou un futur recrutement.
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {a.strengths.length > 0 && (
+                  <p className="text-xs mt-4" style={{ color: 'rgba(255,255,255,.55)' }}>À capitaliser : {a.strengths.map(s => `${s.name} (${s.pct}%)`).join(', ')}.</p>
+                )}
               </div>
               <p className="text-xs text-gray-400 mt-4">Ces moyennes décrivent un test à un moment donné. Elles ne remplacent ni un entretien ni un jugement humain, et ne servent pas à évaluer des personnes.</p>
             </>)}
