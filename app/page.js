@@ -3,6 +3,8 @@ import SiteShell from '@/app/components/SiteShell'
 import RadarChart from '@/app/components/RadarChart'
 import NeuralBand from '@/app/components/NeuralBand'
 import Parallax from '@/app/components/Parallax'
+import FlowText from '@/app/components/FlowText'
+import SkillRibbon from '@/app/components/SkillRibbon'
 
 export const metadata = { title: { absolute: 'TalentLink — Le talent avant le CV' } }
 
@@ -124,94 +126,187 @@ function Strip() {
   )
 }
 
-/* ---------- 3 et 4. Deux publics ---------- */
-function Feature({ title, children }) {
+/* ---------- Manifeste : texte qui s'écoule ---------- */
+function Manifesto() {
   return (
-    <li className="flex gap-3.5">
-      <span aria-hidden style={{ marginTop: 3, width: 20, height: 20, borderRadius: 6, background: 'var(--gold-soft)', border: '1px solid #F6DDA6', color: 'var(--gold-deep)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800, flexShrink: 0 }}>✓</span>
-      <div>
-        <div style={{ fontWeight: 650, color: 'var(--ink)', fontSize: 16.5 }}>{title}</div>
-        <div style={{ color: 'var(--ink-2)', fontSize: 15.5, lineHeight: 1.55, marginTop: 2 }}>{children}</div>
-      </div>
-    </li>
-  )
-}
-
-const WEIGHTS = [['Compétences techniques', 40], ['Soft skills', 30], ['Langue', 15], ['Connaissance du métier', 15]]
-
-function ForRecruiters() {
-  return (
-    <section id="recruteurs" style={{ padding: 'clamp(64px,9vw,120px) 0', position: 'relative', overflow: 'hidden' }}>
-      <NeuralLayer side="right" />
-      <div className="tl-wrap grid gap-14 lg:grid-cols-2 items-center" style={{ position: 'relative' }}>
-        <div>
-          <p style={{ color: 'var(--gold-deep)', fontWeight: 650, fontSize: 15, marginBottom: 12 }}>Pour les recruteurs</p>
-          <h2 className="tl-h2">Un test à votre mesure, des candidats enfin comparables.</h2>
-          <ul style={{ listStyle: 'none', padding: 0, margin: '32px 0 0', display: 'grid', gap: 22 }}>
-            <Feature title="Vos critères, vos pondérations">QCM, code, questions ouvertes ou mises en situation. Vous répartissez 100 % entre technique, soft skills, langue et métier.</Feature>
-            <Feature title="Des candidats anonymes">Vous comparez des profils sans nom ni photo. Les identités ne sont dévoilées que pour votre liste finale.</Feature>
-            <Feature title="Un Talent Pool filtrable">Filtrez par famille de métier, par compétence technique ou par soft skill, et invitez les profils qui vous intéressent.</Feature>
-            <Feature title="La carte des compétences de votre équipe">Vos collaborateurs répondent en anonyme, à partir de 5 personnes : vous voyez ce qui manque avant de recruter.</Feature>
-          </ul>
-          <div style={{ marginTop: 34 }}><Link href="/login" className="tl-btn tl-btn-ink">Créer mon espace recruteur</Link></div>
-        </div>
-
-        <Parallax speed={0.14}><div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : répartition de la pondération d’un test">
-          <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
-            <div style={{ fontWeight: 700, color: 'var(--ink)' }}>Pondération du test</div>
-            <Example />
-          </div>
-          <div style={{ display: 'grid', gap: 18 }}>
-            {WEIGHTS.map(([l, v]) => (
-              <div key={l}>
-                <div className="flex justify-between" style={{ fontSize: 14.5, color: 'var(--ink-2)', marginBottom: 7 }}><span>{l}</span><strong style={{ color: 'var(--ink)' }}>{v} %</strong></div>
-                <div style={{ height: 10, borderRadius: 10, background: '#fff', border: '1px solid var(--line)' }}><div style={{ width: `${v * 2}%`, height: '100%', borderRadius: 10, background: 'var(--ink)' }} /></div>
-              </div>
-            ))}
-          </div>
-          <div className="flex items-center justify-between" style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--line)' }}>
-            <span style={{ fontSize: 14.5, color: 'var(--ink-2)' }}>Seuil d’admission</span>
-            <span className="tl-chip tl-chip-gold" style={{ fontSize: 14, fontWeight: 650 }}>60 %</span>
-          </div>
-        </div></Parallax>
+    <section style={{ padding: 'clamp(72px,11vw,150px) 0 clamp(48px,7vw,90px)' }}>
+      <div className="tl-wrap">
+        <FlowText
+          text="Un CV raconte un parcours. Un test montre ce que la personne sait faire, ici et maintenant. TalentLink remet les choses dans le bon ordre : *d’abord les compétences,* ensuite le CV, puis la rencontre."
+          style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.12, color: 'var(--ink)', fontSize: 'clamp(30px, 4.8vw, 62px)', maxWidth: 980, margin: 0, textWrap: 'balance' }}
+        />
       </div>
     </section>
   )
 }
 
+/* ---------- Ruban de compétences ---------- */
+function Ribbon() {
+  return (
+    <section style={{ padding: 'clamp(24px,4vw,48px) 0 clamp(56px,8vw,100px)' }}>
+      <div className="tl-wrap" style={{ marginBottom: 28 }}>
+        <h2 className="tl-h2" style={{ maxWidth: 560 }}>Des compétences mesurées une par une.</h2>
+        <p style={{ marginTop: 10, color: 'var(--ink-3)', fontSize: 14.5 }}>Exemples de compétences que vous pouvez tester.</p>
+      </div>
+      <SkillRibbon rows={[
+        ['Excel', 'Négociation', 'Relation client', 'Facturation', 'Anglais', 'Organisation', 'Écoute', 'Reporting'],
+        ['Paie', 'Comptabilité', 'Rédaction', 'Gestion de projet', 'Droit du travail', 'SQL', 'Esprit d’équipe', 'Prise d’initiative'],
+      ]} />
+    </section>
+  )
+}
+
+/* ---------- Recruteurs : défilement collant, un mini-écran par bénéfice ---------- */
+const WEIGHTS = [['Compétences techniques', 40], ['Soft skills', 30], ['Langue', 15], ['Connaissance du métier', 15]]
+
+function Panel({ n, title, text, children }) {
+  return (
+    <article className="tl-card" style={{ padding: 'clamp(22px,3vw,34px)' }}>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.02em', fontSize: 'clamp(20px,2.2vw,26px)', color: 'var(--ink)', margin: 0 }}>{title}</h3>
+          <p style={{ color: 'var(--ink-2)', fontSize: 16, lineHeight: 1.55, margin: '8px 0 0', maxWidth: 480 }}>{text}</p>
+        </div>
+        <span className="tl-num" style={{ fontSize: 34, color: 'var(--gold-deep)', lineHeight: 1 }} aria-hidden>{n}</span>
+      </div>
+      <div role="img" style={{ marginTop: 22, borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--line)', padding: 20 }}>{children}</div>
+      <div style={{ marginTop: 10 }}><Example /></div>
+    </article>
+  )
+}
+
+function ForRecruiters() {
+  return (
+    <section id="recruteurs" style={{ padding: 'clamp(56px,8vw,110px) 0', position: 'relative', overflow: 'hidden' }}>
+      <NeuralLayer side="right" />
+      <div className="tl-wrap grid gap-12 lg:grid-cols-[0.9fr_1.1fr]" style={{ position: 'relative', alignItems: 'start' }}>
+        <div className="lg:sticky" style={{ top: 120 }}>
+          <p style={{ color: 'var(--gold-deep)', fontWeight: 650, fontSize: 15, marginBottom: 12 }}>Pour les recruteurs</p>
+          <h2 className="tl-h2">Un test à votre mesure, des candidats enfin comparables.</h2>
+          <p className="tl-lead" style={{ marginTop: 18 }}>Vous définissez ce qui compte pour le poste. TalentLink mesure, classe et vous laisse décider.</p>
+          <div style={{ marginTop: 30 }}><Link href="/login" className="tl-btn tl-btn-ink">Créer mon espace recruteur</Link></div>
+        </div>
+
+        <div style={{ display: 'grid', gap: 24 }}>
+          <Panel n="1" title="Vos critères, vos pondérations" text="QCM, code, questions ouvertes ou mises en situation. Vous répartissez 100 % entre technique, soft skills, langue et métier.">
+            <div style={{ display: 'grid', gap: 14 }}>
+              {WEIGHTS.map(([l, v]) => (
+                <div key={l}>
+                  <div className="flex justify-between" style={{ fontSize: 14, color: 'var(--ink-2)', marginBottom: 6 }}><span>{l}</span><strong style={{ color: 'var(--ink)' }}>{v} %</strong></div>
+                  <div style={{ height: 9, borderRadius: 9, background: '#fff', border: '1px solid var(--line)' }}><div style={{ width: `${v * 2}%`, height: '100%', borderRadius: 9, background: 'var(--ink)' }} /></div>
+                </div>
+              ))}
+              <div className="flex items-center justify-between" style={{ paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 14, color: 'var(--ink-2)' }}>Seuil d’admission <span className="tl-chip tl-chip-gold" style={{ fontWeight: 650 }}>60 %</span></div>
+            </div>
+          </Panel>
+
+          <Panel n="2" title="Anonymes jusqu’à la liste finale" text="Vous comparez des profils sans nom ni photo. Les identités ne sont dévoilées que pour votre liste finale, par une action volontaire.">
+            <div style={{ display: 'grid', gap: 10 }}>
+              <div className="flex items-center justify-between rounded-xl bg-white px-4 py-3" style={{ border: '1px solid var(--line)' }}>
+                <div><div style={{ fontWeight: 650, color: 'var(--ink)', fontSize: 15 }}>Candidat 7F3A</div><div style={{ fontSize: 13, color: 'var(--ink-3)' }}>Score 94 % · profil anonyme</div></div>
+                <span className="tl-chip">Anonyme</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-white px-4 py-3" style={{ border: '1px solid #F6DDA6' }}>
+                <div><div style={{ fontWeight: 650, color: 'var(--ink)', fontSize: 15, filter: 'blur(5px)', userSelect: 'none' }} aria-hidden>Prénom Nom</div><div style={{ fontSize: 13, color: 'var(--ink-3)' }}>Liste finale · identité masquée</div></div>
+                <span className="tl-chip tl-chip-gold">Dévoiler</span>
+              </div>
+            </div>
+          </Panel>
+
+          <Panel n="3" title="Un Talent Pool filtrable" text="Filtrez par famille de métier, par compétence technique ou par soft skill, et invitez les profils qui vous intéressent.">
+            <div className="flex flex-wrap gap-2" style={{ marginBottom: 16 }}>
+              <span className="tl-chip tl-chip-gold">Commercial</span><span className="tl-chip">Assistanat commercial</span><span className="tl-chip">Excel ≥ 80 %</span><span className="tl-chip">Soft skills ≥ 60 %</span>
+            </div>
+            <div className="flex items-baseline gap-3 flex-wrap">
+              <span className="tl-num" style={{ fontSize: 52, lineHeight: 1, color: 'var(--ink-3)', textDecoration: 'line-through', textDecorationColor: 'var(--line)' }}>8 000</span>
+              <span aria-hidden style={{ color: 'var(--ink-3)', fontSize: 22 }}>→</span>
+              <span className="tl-num" style={{ fontSize: 64, lineHeight: 1, color: 'var(--ink)' }}>126</span>
+              <span style={{ color: 'var(--ink-2)', fontSize: 15 }}>profils correspondent</span>
+            </div>
+          </Panel>
+
+          <Panel n="4" title="La carte des compétences de votre équipe" text="Vos collaborateurs répondent en anonyme, à partir de 5 personnes : vous voyez ce qui manque avant de recruter.">
+            <div style={{ display: 'grid', gap: 14 }}>
+              {[['Excel', 82, 85], ['Relation client', 76, 80], ['Négociation', 48, 75]].map(([l, v, target]) => (
+                <div key={l}>
+                  <div className="flex justify-between" style={{ fontSize: 14, color: 'var(--ink-2)', marginBottom: 6 }}><span>{l}</span><span>équipe {v} % · cible {target} %</span></div>
+                  <div style={{ position: 'relative', height: 9, borderRadius: 9, background: '#fff', border: '1px solid var(--line)' }}>
+                    <div style={{ width: `${v}%`, height: '100%', borderRadius: 9, background: v < target - 15 ? 'var(--gold)' : 'var(--ink)' }} />
+                    <span aria-hidden style={{ position: 'absolute', left: `${target}%`, top: -4, width: 2, height: 17, background: 'var(--gold-deep)' }} />
+                  </div>
+                </div>
+              ))}
+              <span className="tl-chip tl-chip-gold" style={{ justifySelf: 'start' }}>Axe d’amélioration : négociation</span>
+            </div>
+          </Panel>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- Candidats : blocs de tailles différentes ---------- */
+function Tile({ children, style, dark = false, className = '' }) {
+  return <div className={className} style={{ borderRadius: 22, padding: 'clamp(20px,2.6vw,30px)', border: dark ? '1px solid rgba(255,255,255,.14)' : '1px solid var(--line)', background: dark ? 'var(--ink)' : 'var(--surface)', position: 'relative', overflow: 'hidden', ...style }}>{children}</div>
+}
+function TileTitle({ children, dark }) {
+  return <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.02em', fontSize: 'clamp(19px,2vw,23px)', margin: 0, color: dark ? '#fff' : 'var(--ink)' }}>{children}</h3>
+}
+const QR = '1110111010101111011001010111001110101101101001110010111011010101'.split('').map(Number)
+
 function ForCandidates() {
   return (
-    <section id="candidats" style={{ padding: 'clamp(64px,9vw,120px) 0', background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', position: 'relative', overflow: 'hidden' }}>
+    <section id="candidats" style={{ padding: 'clamp(56px,8vw,110px) 0', background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', position: 'relative', overflow: 'hidden' }}>
       <NeuralLayer side="left" speed={-0.22} />
-      <div className="tl-wrap grid gap-14 lg:grid-cols-2 items-center" style={{ position: 'relative' }}>
-        <Parallax speed={0.14} className="order-2 lg:order-1"><div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : résultat d’un candidat avec profil de compétences et classement">
-          <div className="flex items-center justify-between" style={{ marginBottom: 6 }}>
-            <div style={{ fontWeight: 700, color: 'var(--ink)' }}>Votre résultat</div>
-            <Example />
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4" style={{ paddingTop: 8 }}>
-            <div style={{ padding: '18px 34px' }}>
-              <RadarChart size={230} maxLabel={14} labelFactor={1.22} scores={{ Excel: 90, Facturation: 82, Écoute: 78, Organisation: 85, Anglais: 70, Négociation: 74 }} />
-            </div>
-            <div>
-              <div className="flex items-baseline gap-2" style={{ whiteSpace: 'nowrap' }}><span className="tl-num" style={{ fontSize: 56, lineHeight: 1, color: 'var(--ink)' }}>82 %</span><span style={{ color: 'var(--ink-3)', fontSize: 14 }}>score global</span></div>
-              <span className="tl-chip tl-chip-gold" style={{ marginTop: 10 }}>Admis · certificat délivré</span>
-              <div style={{ marginTop: 16, fontSize: 14.5, color: 'var(--ink-2)', whiteSpace: 'nowrap' }}>Classement : <strong style={{ color: 'var(--ink)' }}>1 204e sur 8 000</strong></div>
-            </div>
-          </div>
-        </div></Parallax>
+      <div className="tl-wrap" style={{ position: 'relative' }}>
+        <p style={{ color: 'var(--gold-deep)', fontWeight: 650, fontSize: 15, marginBottom: 12 }}>Pour les candidats</p>
+        <h2 className="tl-h2" style={{ maxWidth: 760 }}>Prouvez ce que vous savez faire, pas seulement ce que votre CV raconte.</h2>
+        <p style={{ marginTop: 10 }}><Example /></p>
 
-        <div className="order-1 lg:order-2">
-          <p style={{ color: 'var(--gold-deep)', fontWeight: 650, fontSize: 15, marginBottom: 12 }}>Pour les candidats</p>
-          <h2 className="tl-h2">Prouvez ce que vous savez faire, pas seulement ce que votre CV raconte.</h2>
-          <ul style={{ listStyle: 'none', padding: 0, margin: '32px 0 0', display: 'grid', gap: 22 }}>
-            <Feature title="Le CV n’entre pas dans la note">Votre score vient de vos réponses : ni votre école, ni votre parcours, ni votre photo.</Feature>
-            <Feature title="Un profil de compétences détaillé">Vous voyez vos points forts, vos axes de progression et un plan pour vous améliorer.</Feature>
-            <Feature title="Un certificat vérifiable">Si vous êtes admis, vous obtenez un certificat avec un code et un QR code que tout recruteur peut contrôler.</Feature>
-            <Feature title="Un classement par offre">Situez-vous parmi les autres candidats du même test, quand le nombre de participants le permet.</Feature>
-          </ul>
-          <div style={{ marginTop: 34 }}><Link href="/offres" className="tl-btn tl-btn-gold">Voir les offres</Link></div>
+        <div className="grid gap-4 lg:grid-cols-12" style={{ marginTop: 40 }}>
+          <Parallax minWidth={1024} speed={0.04} className="lg:col-span-6 lg:row-span-2"><Tile style={{ height: '100%' }}>
+            <TileTitle>Un profil de compétences détaillé</TileTitle>
+            <p style={{ color: 'var(--ink-2)', fontSize: 15.5, lineHeight: 1.55, margin: '8px 0 0', maxWidth: 420 }}>Vos points forts, vos axes de progression et un plan pour vous améliorer.</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2" style={{ marginTop: 18 }} role="img" aria-label="Exemple de profil de compétences">
+              <div style={{ padding: '18px 34px' }}><RadarChart size={250} maxLabel={14} labelFactor={1.22} scores={{ Excel: 90, Facturation: 82, Écoute: 78, Organisation: 85, Anglais: 70, Négociation: 74 }} /></div>
+              <div style={{ whiteSpace: 'nowrap' }}>
+                <span className="tl-num" style={{ fontSize: 64, lineHeight: 1, color: 'var(--ink)' }}>82 %</span>
+                <div style={{ color: 'var(--ink-3)', fontSize: 14, margin: '4px 0 10px' }}>score global</div>
+                <span className="tl-chip tl-chip-gold">Admis · certificat délivré</span>
+              </div>
+            </div>
+          </Tile></Parallax>
+
+          <Parallax minWidth={1024} speed={-0.05} className="lg:col-span-6"><Tile dark style={{ height: '100%' }}>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <TileTitle dark>Un certificat vérifiable</TileTitle>
+                <p style={{ color: 'rgba(255,255,255,.72)', fontSize: 15.5, lineHeight: 1.55, margin: '8px 0 0', maxWidth: 300 }}>Un code et un QR code que tout recruteur peut contrôler en ligne.</p>
+                <div style={{ marginTop: 18, fontFamily: 'ui-monospace, monospace', letterSpacing: '.2em', color: '#FBBF24', fontSize: 17 }}>5F2F3E33</div>
+              </div>
+              <div aria-hidden style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 3, width: 112, flexShrink: 0, padding: 10, background: '#fff', borderRadius: 12 }}>
+                {QR.map((c, i) => <span key={i} style={{ aspectRatio: '1', background: c ? 'var(--ink)' : 'transparent', borderRadius: 1.5 }} />)}
+              </div>
+            </div>
+          </Tile></Parallax>
+
+          <Parallax minWidth={1024} speed={0.08} className="lg:col-span-3"><Tile style={{ height: '100%', background: 'var(--gold-soft)', borderColor: '#F6DDA6' }}>
+            <TileTitle>Un classement par offre</TileTitle>
+            <div className="tl-num" style={{ fontSize: 'clamp(44px,5vw,58px)', lineHeight: 1.05, color: 'var(--ink)', marginTop: 12 }}>1 204e</div>
+            <div style={{ color: 'var(--ink-2)', fontSize: 14.5 }}>sur 8 000, quand le nombre de participants le permet</div>
+          </Tile></Parallax>
+
+          <Parallax minWidth={1024} speed={-0.04} className="lg:col-span-3"><Tile style={{ height: '100%' }}>
+            <TileTitle>Le CV n’entre pas dans la note</TileTitle>
+            <div className="flex items-center gap-2 flex-wrap" style={{ marginTop: 16 }} aria-hidden>
+              <span className="tl-chip" style={{ textDecoration: 'line-through' }}>CV</span>
+              <span className="tl-chip" style={{ textDecoration: 'line-through' }}>École</span>
+              <span className="tl-chip" style={{ textDecoration: 'line-through' }}>Photo</span>
+            </div>
+            <p style={{ color: 'var(--ink-2)', fontSize: 14.5, lineHeight: 1.5, margin: '12px 0 0' }}>Seules vos réponses comptent.</p>
+          </Tile></Parallax>
         </div>
+        <div style={{ marginTop: 32 }}><Link href="/offres" className="tl-btn tl-btn-gold">Voir les offres</Link></div>
       </div>
     </section>
   )
@@ -232,7 +327,7 @@ function Steps() {
         <h2 className="tl-h2" style={{ maxWidth: 640 }}>De l’offre à l’entretien, en quatre étapes.</h2>
         <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" style={{ listStyle: 'none', padding: 0, margin: '48px 0 0' }}>
           {STEPS.map(([t, d], i) => (
-            <li key={t}><Parallax speed={i * 0.05} style={{ borderTop: '2px solid ' + (i === 0 ? 'var(--gold)' : 'var(--ink)'), paddingTop: 18 }}>
+            <li key={t}><Parallax minWidth={1024} speed={i * 0.05} style={{ borderTop: '2px solid ' + (i === 0 ? 'var(--gold)' : 'var(--ink)'), paddingTop: 18 }}>
               <span className="tl-num" style={{ fontSize: 30, color: 'var(--gold-deep)' }}>{i + 1}</span>
               <div style={{ fontWeight: 650, color: 'var(--ink)', fontSize: 17.5, marginTop: 4 }}>{t}</div>
               <p style={{ color: 'var(--ink-2)', fontSize: 15.5, lineHeight: 1.55, margin: '6px 0 0' }}>{d}</p>
@@ -285,18 +380,21 @@ const PROOFS = [
   ['Un dossier de transparence', 'Pour chaque offre, le recruteur peut imprimer la méthode, la pondération et des statistiques anonymisées.'],
 ]
 function Trust() {
+  const spans = ['lg:col-span-6 lg:row-span-2', 'lg:col-span-3', 'lg:col-span-3', 'lg:col-span-6', 'lg:col-span-6', 'lg:col-span-6']
   return (
     <section style={{ padding: 'clamp(64px,9vw,120px) 0', position: 'relative', overflow: 'hidden' }}>
       <NeuralLayer side="left" speed={-0.2} />
       <div className="tl-wrap" style={{ position: 'relative' }}>
         <h2 className="tl-h2" style={{ maxWidth: 640 }}>Ce que vous pouvez vérifier vous-même.</h2>
         <p className="tl-lead" style={{ marginTop: 16 }}>Un test ne vaut que si l’on peut lui faire confiance. TalentLink aide à décider ; il ne remplace ni l’entretien ni le jugement du recruteur.</p>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" style={{ marginTop: 44 }}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12" style={{ marginTop: 44 }}>
           {PROOFS.map(([t, d], i) => (
-            <Parallax key={t} speed={[0.0, 0.07, 0.14][i % 3]}><div className="tl-card" style={{ padding: '24px 24px 26px', height: '100%' }}>
-              <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontSize: 18.5, fontWeight: 650, color: 'var(--ink)', margin: 0, letterSpacing: '-0.015em' }}>{t}</h3>
-              <p style={{ color: 'var(--ink-2)', fontSize: 15.5, lineHeight: 1.6, margin: '8px 0 0' }}>{d}</p>
-            </div></Parallax>
+            <Parallax key={t} minWidth={1024} speed={[0.04, -0.03, 0.05, -0.04, 0.04, -0.04][i]} className={spans[i]}>
+              <div style={{ height: '100%', borderRadius: 22, padding: i === 0 ? 'clamp(26px,3.5vw,44px)' : 'clamp(20px,2.4vw,28px)', background: i === 0 ? 'var(--ink)' : '#fff', border: i === 0 ? '1px solid var(--ink)' : '1px solid var(--line)', display: 'flex', flexDirection: 'column', justifyContent: i === 0 ? 'flex-end' : 'flex-start', minHeight: i === 0 ? 280 : 0 }}>
+                <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontSize: i === 0 ? 'clamp(26px,3vw,36px)' : 19, fontWeight: 700, color: i === 0 ? '#fff' : 'var(--ink)', margin: 0, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{t}</h3>
+                <p style={{ color: i === 0 ? 'rgba(255,255,255,.75)' : 'var(--ink-2)', fontSize: i === 0 ? 17 : 15.5, lineHeight: 1.6, margin: '10px 0 0', maxWidth: i === 0 ? 460 : 'none' }}>{d}</p>
+              </div>
+            </Parallax>
           ))}
         </div>
       </div>
@@ -330,7 +428,9 @@ export default function Home() {
     <SiteShell bare>
       <Hero />
       <Strip />
+      <Manifesto />
       <ForRecruiters />
+      <Ribbon />
       <ForCandidates />
       <Steps />
       <Pool />
