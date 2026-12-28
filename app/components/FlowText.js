@@ -27,11 +27,19 @@ export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', mi
       spans.forEach(s => { s.style.opacity = 1; const c = s.querySelector('[data-k]'); if (c) c.className = 'tl-slam tl-slam-still' })
       return
     }
+    const track = el.closest('[data-flow-track]')
     let raf = 0
     function update() {
       raf = 0
       const r = el.getBoundingClientRect(), vh = window.innerHeight
-      const p = Math.min(1, Math.max(0, (vh * 0.82 - r.top) / (r.height + vh * 0.35)))
+      let p
+      if (track) {
+        // section « épinglée » : le texte s'écoule pendant que la page défile, sur ~85 % de la hauteur de la zone
+        const t = track.getBoundingClientRect()
+        p = Math.min(1, Math.max(0, -t.top / Math.max(1, t.height - vh) / 0.85))
+      } else {
+        p = Math.min(1, Math.max(0, (vh * 0.82 - r.top) / (r.height + vh * 0.35)))
+      }
       const n = spans.length
       spans.forEach((s, i) => {
         const k = Math.min(1, Math.max(0, p * (n + 6) - i) / 4)
