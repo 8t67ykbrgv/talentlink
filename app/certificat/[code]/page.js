@@ -89,7 +89,7 @@ function Certificat({ data }) {
     doc.text('Score global', 148.5, 145, { align: 'center' })
 
     // Scores détaillés
-    const details = [['Technique', tech], ['Soft skills', soft], ['Langue', lang], ['Métier', metier]]
+    const details = [['Technique', tech], ['Soft skills', soft], ['Langue', lang], ['Métier', metier]].filter(([, v]) => v > 0)
     details.forEach(([label, score], i) => {
       const x = 55 + i * 55
       doc.setFillColor(30, 41, 59)
@@ -166,8 +166,8 @@ function Certificat({ data }) {
           </div>
 
           {/* Scores détaillés */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8, marginBottom: 20 }}>
-            {[['Technique', tech], ['Soft skills', soft], ['Langue', lang], ['Métier', metier]].map(([label, score]) => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(70px,1fr))', gap: 8, marginBottom: 20 }}>
+            {[['Technique', tech], ['Soft skills', soft], ['Langue', lang], ['Métier', metier]].filter(([, v]) => v > 0).map(([label, score]) => (
               <div key={label} style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 10, padding: '10px 6px', textAlign: 'center' }}>
                 <div style={{ color: '#F59E0B', fontSize: 16, fontWeight: 700 }}>{score}%</div>
                 <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, marginTop: 2 }}>{label}</div>
