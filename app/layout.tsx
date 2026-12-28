@@ -10,8 +10,14 @@ const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['nor
 const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
 
 export const metadata = {
-  title: 'TalentLink — Recrutement par compétences',
-  description: 'Plateforme de recrutement basée sur des tests de compétences',
+  title: { default: 'TalentLink — Recrutement par compétences', template: '%s — TalentLink' },
+  description: 'TalentLink évalue les candidats sur leurs compétences, pas sur leur CV : tests en ligne, scores transparents, certificats vérifiables.',
+  openGraph: {
+    title: 'TalentLink — Le talent avant le CV',
+    description: 'Tests de compétences, scores transparents, certificats vérifiables en ligne.',
+    locale: 'fr_FR',
+    type: 'website',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

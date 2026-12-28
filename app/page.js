@@ -38,8 +38,9 @@ function Nav() {
       </Link>
       <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
         <Link className="tl-navlink" href="/offres" style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, textDecoration: 'none' }}>Offres</Link>
+        <Link className="tl-navlink" href="/talents" style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, textDecoration: 'none' }}>Talents invisibles</Link>
         <Link className="tl-navlink" href="/verifier" style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, textDecoration: 'none' }}>Vérifier</Link>
-        <Link href="/login" style={{ background: 'white', color: '#0F172A', padding: '8px 18px', borderRadius: 100, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Connexion</Link>
+        <Link href="/login" style={{ background: 'white', color: '#0F172A', padding: '8px 18px', borderRadius: 100, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Espace recruteur</Link>
       </div>
     </nav>
   )
@@ -58,17 +59,13 @@ function Hero() {
       <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(245,158,11,0.16), transparent 70%)' }} />
         <motion.div style={{ y, scale, opacity, textAlign: 'center', position: 'relative', padding: '0 24px' }}>
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}
-            style={{ color: '#FBBF24', fontSize: 14, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 22 }}>
-            TalentLink
-          </motion.p>
           <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: .1 }}
             style={{ fontSize: 'clamp(38px, 8vw, 108px)', fontWeight: 800, lineHeight: 0.98, letterSpacing: '-0.045em', color: 'white', margin: 0 }}>
             Le talent<br />avant le <GoldText>CV.</GoldText>
           </motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: .5 }}
             style={{ color: 'rgba(255,255,255,0.6)', fontSize: 'clamp(15px,1.6vw,19px)', maxWidth: 640, margin: '34px auto 40px', lineHeight: 1.5 }}>
-            Des tests de compétences. Des certificats infalsifiables. Un vivier de talents qui ne cesse de grandir.
+            Des tests de compétences. Des certificats vérifiables en ligne. Des profils classés sur ce que chacun sait faire.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .7 }}
             style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -112,7 +109,7 @@ function Manifesto() {
 function MockOffer() {
   return (
     <div style={{ width: '100%' }}>
-      <div style={{ color: '#FBBF24', fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 6 }}>Nouvelle offre</div>
+      <div style={{ color: '#FBBF24', fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 6 }}>Exemple d’offre</div>
       <div style={{ color: 'white', fontSize: 26, fontWeight: 800, marginBottom: 22, letterSpacing: '-0.02em' }}>Data Engineer</div>
       {[['Technique', 50, 'linear-gradient(90deg,#B45309,#F59E0B)'], ['Soft skills', 25, 'linear-gradient(90deg,#94A3B8,#CBD5E1)'], ['Langue', 15, 'linear-gradient(90deg,#CD7C2F,#FBBF24)'], ['Métier', 10, 'linear-gradient(90deg,#64748B,#94A3B8)']].map(([l, v, bg], i) => (
         <div key={l} style={{ marginBottom: 14 }}>
@@ -146,7 +143,7 @@ function MockCertificate() {
   return (
     <div style={{ width: '100%', textAlign: 'center' }}>
       <div style={{ display: 'inline-block', background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', borderRadius: 8, padding: '4px 12px', marginBottom: 12 }}><span style={{ color: '#0F172A', fontWeight: 800, fontSize: 12 }}>TalentLink</span></div>
-      <div style={{ color: '#FBBF24', fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', marginBottom: 6 }}>Certificat de compétences</div>
+      <div style={{ color: '#FBBF24', fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', marginBottom: 6 }}>Exemple de certificat</div>
       <div style={{ color: 'white', fontSize: 22, fontWeight: 800, marginBottom: 2 }}>Sophie Martin</div>
       <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, marginBottom: 16 }}>Data Engineer</div>
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22 }}>
@@ -329,7 +326,7 @@ function TwoDoors() {
             <div className="tl-glass tl-glass-navy" style={{ borderRadius: 32, padding: 40, minHeight: 360 }}>
               <div style={{ color: '#FBBF24', fontWeight: 700, fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 18 }}>Les offres</div>
               <h3 style={{ color: 'white', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px' }}>Publiez, les talents viennent.</h3>
-              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Créez une offre et son test. Partagez le lien. Les candidats sont classés par score, du meilleur au plus à l'aise.</p>
+              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Créez une offre et son test. Partagez le lien. Les candidats sont classés par score, sans nom ni photo.</p>
               <Link href="/login" style={{ color: '#FBBF24', fontWeight: 700, textDecoration: 'none' }}>Publier une offre →</Link>
             </div>
           </Float>
@@ -337,10 +334,46 @@ function TwoDoors() {
             <div className="tl-glass tl-glass-gold" style={{ borderRadius: 32, padding: 40, minHeight: 360 }}>
               <div style={{ color: '#B45309', fontWeight: 700, fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 18 }}>Le Talent Pool</div>
               <h3 style={{ color: '#0F172A', fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px' }}>Allez chercher, sans attendre.</h3>
-              <p style={{ color: '#78350F', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Parcourez les profils certifiés, filtrez par compétence, lisez leur radar, et invitez directement par email.</p>
+              <p style={{ color: '#78350F', fontSize: 17, lineHeight: 1.55, margin: '0 0 28px' }}>Parcourez les profils certifiés, filtrez par métier et par compétence, lisez leur radar, et invitez directement par email.</p>
               <Link href="/login" style={{ color: '#0F172A', fontWeight: 700, textDecoration: 'none' }}>Explorer le vivier →</Link>
             </div>
           </Float>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- Confiance : ce qui est vérifiable ---------- */
+const PROOFS = [
+  ['Un score calculé sur le serveur', 'Les bonnes réponses ne quittent jamais nos serveurs. Le navigateur du candidat ne peut pas les lire ni modifier le résultat.'],
+  ['Le CV n’entre pas dans la note', 'La note vient des réponses au test, et des critères que le recruteur a choisis. Ni le nom, ni l’école, ni la photo.'],
+  ['Une tentative par personne', 'Chaque adresse email passe un test une seule fois. Les changements d’onglet et les copier-coller sont signalés au recruteur.'],
+  ['Des candidats anonymes d’abord', 'Le recruteur compare des profils anonymes. L’identité n’est dévoilée que pour la liste finale, par une action volontaire.'],
+  ['Un certificat qui se vérifie', 'Chaque certificat porte un code et un QR code. N’importe qui peut en contrôler l’authenticité sur la page de vérification.'],
+  ['Un dossier de transparence', 'Pour chaque offre, le recruteur peut imprimer la méthode, la pondération et des statistiques anonymisées.'],
+]
+
+function Trust() {
+  return (
+    <section style={{ position: 'relative', padding: '16vh 0' }}>
+      <div style={wrap}>
+        <h2 style={{ fontSize: 'clamp(29px,4.5vw,56px)', fontWeight: 800, lineHeight: 1.02, letterSpacing: '-0.04em', color: 'white', margin: '0 0 18px', maxWidth: 720 }}>
+          Ce que vous pouvez vérifier.
+        </h2>
+        <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 18, lineHeight: 1.55, maxWidth: 620, margin: '0 0 56px' }}>
+          Un test ne vaut que si l’on peut lui faire confiance. Voici ce que fait TalentLink, et ce qu’il ne fait pas : il aide à décider, il ne remplace ni l’entretien ni le jugement du recruteur.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 18 }}>
+          {PROOFS.map(([t, d]) => (
+            <div key={t} className="tl-glass tl-glass-navy" style={{ borderRadius: 24, padding: '26px 26px 28px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                <span aria-hidden style={{ width: 22, height: 22, borderRadius: '50%', background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', display: 'grid', placeItems: 'center', color: '#0F172A', fontSize: 13, fontWeight: 800, flexShrink: 0 }}>✓</span>
+                <h3 style={{ color: 'white', fontSize: 19, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>{t}</h3>
+              </div>
+              <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 15.5, lineHeight: 1.55, margin: 0 }}>{d}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -372,7 +405,7 @@ function Final() {
           <Link href="/offres" style={{ color: '#94A3B8', textDecoration: 'none' }}>Offres</Link>
           <Link href="/talents" style={{ color: '#94A3B8', textDecoration: 'none' }}>Talents invisibles</Link>
           <Link href="/verifier" style={{ color: '#94A3B8', textDecoration: 'none' }}>Vérifier un certificat</Link>
-          <Link href="/login" style={{ color: '#94A3B8', textDecoration: 'none' }}>Connexion</Link>
+          <Link href="/login" style={{ color: '#94A3B8', textDecoration: 'none' }}>Espace recruteur</Link>
         </span>
       </footer>
     </section>
@@ -390,6 +423,7 @@ export default function Home() {
       <Podium />
       <Horizontal />
       <TestsRail />
+      <Trust />
       <TwoDoors />
       <Final />
     </main>

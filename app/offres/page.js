@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import SiteShell, { display } from '@/app/components/SiteShell'
 
 export default function Offres() {
   const [offres, setOffres] = useState([])
@@ -16,44 +17,46 @@ export default function Offres() {
   }
   const filtered = offres.filter(o => o.title.toLowerCase().includes(search.toLowerCase()))
   return (
-    <main className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center"><span className="text-white text-sm font-bold">TL</span></div>
-          <span className="font-semibold text-gray-900">TalentLink</span>
+    <SiteShell active="/offres">
+      <h1 className="text-white text-3xl sm:text-4xl font-extrabold mb-3" style={display}>Offres disponibles</h1>
+      <p className="mb-8 max-w-xl" style={{ color: 'rgba(255,255,255,.7)', lineHeight: 1.6 }}>
+        Choisissez une offre et passez le test en ligne, tout de suite. Votre score est calculé sur vos réponses uniquement : ni votre CV, ni votre parcours n’entrent dans la note.
+      </p>
+      <label htmlFor="q" className="sr-only">Rechercher un poste</label>
+      <input id="q" value={search} onChange={e => setSearch(e.target.value)}
+        className="w-full rounded-xl px-4 py-3 text-sm mb-6 outline-none focus:ring-2 focus:ring-yellow-400"
+        style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.14)', color: 'white' }}
+        placeholder="Rechercher un poste" />
+      {loading ? (
+        <p className="text-center py-12" style={{ color: 'rgba(255,255,255,.5)' }}>Chargement…</p>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-14 rounded-2xl" style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.10)' }}>
+          <p className="text-white font-semibold mb-1">{search ? 'Aucune offre ne correspond à votre recherche' : 'Aucune offre publiée pour le moment'}</p>
+          <p className="text-sm" style={{ color: 'rgba(255,255,255,.55)' }}>{search ? 'Essayez un autre mot-clé.' : 'Revenez bientôt : les entreprises publient leurs offres ici.'}</p>
         </div>
-        <Link href="/" className="text-sm text-gray-500">Accueil</Link>
-      </nav>
-      <div className="max-w-3xl mx-auto p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Offres disponibles</h1>
-        <p className="text-gray-500 mb-6">Choisissez une offre et passez le test en ligne, tout de suite : les résultats servent à vous démarquer.</p>
-        <input value={search} onChange={e => setSearch(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white mb-6" placeholder="Rechercher un poste..." />
-        {loading ? <div className="text-center py-12 text-gray-400">Chargement...</div> : filtered.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-2xl border border-gray-200"><p className="text-gray-400">Aucune offre disponible</p></div>
-        ) : (
-          <div className="space-y-4">
-            {filtered.map(offre => (
-              <div key={offre.id} className="bg-white rounded-2xl border border-gray-200 p-6 hover:border-blue-200 transition">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h2 className="font-semibold text-gray-900">{offre.title}</h2>
-                    <p className="text-sm text-gray-500 mt-0.5">{offre.company || 'Entreprise'}</p>
-                    {offre.description && <p className="text-sm text-gray-500 mt-2">{offre.description}</p>}
-                    <div className="flex gap-2 mt-3">
-                      <span className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-full">Test en ligne{offre.duration ? ` · ${offre.duration} min` : ''}</span>
-                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">Seuil : {offre.threshold}%</span>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-2 flex-shrink-0 text-center">
-                    <Link href={`/test/${offre.testId}`} className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 transition">Passer le test</Link>
-                    <Link href={`/offres/${offre.id}`} className="text-xs text-gray-500 hover:underline">Voir le détail</Link>
+      ) : (
+        <ul className="space-y-4">
+          {filtered.map(offre => (
+            <li key={offre.id} className="rounded-2xl p-6 transition hover:-translate-y-0.5" style={{ background: 'white', boxShadow: '0 18px 50px rgba(2,6,23,.35)', borderTop: '3px solid #FBBF24' }}>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-bold text-slate-900" style={display}>{offre.title}</h2>
+                  <p className="text-sm text-slate-500 mt-0.5">{offre.company || 'Entreprise'}</p>
+                  {offre.description && <p className="text-sm text-slate-600 mt-3 leading-relaxed">{offre.description}</p>}
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-full" style={{ background: '#FEF3C7', color: '#92400E' }}>Test en ligne{offre.duration ? ` · ${offre.duration} min` : ''}</span>
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Seuil d’admission : {offre.threshold} %</span>
                   </div>
                 </div>
+                <div className="flex sm:flex-col items-center sm:items-stretch gap-3 flex-shrink-0 text-center">
+                  <Link href={`/test/${offre.testId}`} className="rounded-xl px-5 py-2.5 text-sm font-bold transition hover:brightness-105" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A' }}>Passer le test</Link>
+                  <Link href={`/offres/${offre.id}`} className="text-sm text-slate-500 hover:text-slate-900 underline-offset-2 hover:underline">Voir le détail</Link>
+                </div>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </main>
+            </li>
+          ))}
+        </ul>
+      )}
+    </SiteShell>
   )
 }

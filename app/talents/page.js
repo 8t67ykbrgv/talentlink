@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-export const metadata = { title: 'Talents invisibles — TalentLink' }
+export const metadata = { title: 'Talents invisibles' }
 
 const BLOCKS = [
   { t: 'Un CV ne dit pas tout', p: "Un parcours atypique, une reconversion, l'absence de diplôme ou un trou dans le CV écartent souvent des candidats avant même qu'on regarde ce qu'ils savent faire." },

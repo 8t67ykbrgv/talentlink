@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { adminClient } from '@/lib/supabase-admin'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Vérifier un certificat — TalentLink' }
+export const metadata = { title: 'Vérifier un certificat' }
 
 async function getCertificate(code) {
   const db = adminClient()
