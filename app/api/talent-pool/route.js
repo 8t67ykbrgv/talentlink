@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireRecruiter } from '@/lib/require-recruiter'
 import { alias } from '@/lib/alias'
+import { loadPool, rankingFor } from '@/lib/rank'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +11,7 @@ export async function GET(req) {
   if (r.error) return NextResponse.json({ error: r.error }, { status: r.status })
 
   const { data, error } = await r.db.from('scores')
-    .select('id, session_id, score_tech, score_soft, score_lang, score_metier, score_global, test_sessions(invitations(users(full_name), job_offers(title, metier, specialite)))')
+    .select('id, session_id, score_tech, score_soft, score_lang, score_metier, score_global, test_sessions(invitations(users(full_name), job_offers(id, title, metier, specialite)))')
     .eq('admitted', true)
     .order('score_global', { ascending: false })
   if (error) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
@@ -32,10 +33,18 @@ export async function GET(req) {
     }
   }
   // Les identités restent masquées dans le Talent Pool : pseudonyme uniquement.
-  const candidates = (data || []).map(c => {
+  const pools = {}
+  const candidates = []
+  for (const c of data || []) {
     const inv = Array.isArray(c.test_sessions?.invitations) ? c.test_sessions.invitations[0] : c.test_sessions?.invitations
     const skills = Object.values(skillsBySession[c.session_id] || {}).filter(x => x.max > 0).map(x => ({ name: x.name, group: x.group, pct: Math.round(x.got / x.max * 100) }))
-    return { ...c, skills, test_sessions: { invitations: { job_offers: inv?.job_offers, users: { full_name: alias(c.session_id || c.id) } } } }
-  })
+    const offerId = (Array.isArray(inv?.job_offers) ? inv.job_offers[0] : inv?.job_offers)?.id
+    let ranking = null
+    if (offerId) {
+      pools[offerId] ||= await loadPool(r.db, offerId)
+      ranking = rankingFor(pools[offerId], c.session_id)
+    }
+    candidates.push({ ...c, skills, ranking, test_sessions: { invitations: { job_offers: inv?.job_offers, users: { full_name: alias(c.session_id || c.id) } } } })
+  }
   return NextResponse.json({ candidates })
 }

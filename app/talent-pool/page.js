@@ -177,6 +177,13 @@ export default function TalentPool() {
                         <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Certifié</span>
                       </div>
                       <div className="text-sm text-gray-500 mt-0.5">Évalué pour : {offer?.title || 'Poste non spécifié'}{offer?.metier ? ` · ${offer.metier}` : ''}{offer?.specialite ? ` › ${offer.specialite}` : ''}</div>
+                      {c.ranking?.available && c.ranking.global && (
+                        <div className="text-xs text-yellow-800 font-semibold mt-1.5">
+                          {c.ranking.global.rank === 1 ? '1er' : `${c.ranking.global.rank}e`} sur {c.ranking.total} pour ce test
+                          {c.ranking.soft && c.ranking.soft.rank <= 3 ? ` · ${c.ranking.soft.rank === 1 ? '1er' : `${c.ranking.soft.rank}e`} en soft skills` : ''}
+                          {c.ranking.tech && c.ranking.tech.rank <= 3 ? ` · ${c.ranking.tech.rank === 1 ? '1er' : `${c.ranking.tech.rank}e`} en technique` : ''}
+                        </div>
+                      )}
                       {(c.skills || []).length > 0 && (
                         <div className="flex gap-1.5 flex-wrap mt-2">
                           {[...c.skills].sort((x, y) => y.pct - x.pct).slice(0, 4).map(sk => (

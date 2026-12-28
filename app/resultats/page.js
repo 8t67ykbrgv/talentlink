@@ -72,6 +72,24 @@ function Resultats() {
         ))}
       </div>
 
+      {r.ranking && (
+        <div className="rounded-xl p-4 mb-6" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)' }}>
+          <div className="text-xs font-semibold tracking-wider uppercase mb-2" style={{ color: '#FBBF24' }}>Votre classement</div>
+          {r.ranking.available ? (
+            <div className="space-y-1.5 text-sm" style={{ color: 'rgba(255,255,255,0.8)' }}>
+              {[['global', 'Général'], ['tech', 'Technique'], ['soft', 'Soft skills'], ['lang', 'Langue'], ['metier', 'Métier']].filter(([k]) => r.ranking[k]).map(([k, label]) => (
+                <div key={k} className="flex justify-between">
+                  <span>{label}</span>
+                  <span className="font-semibold text-white">{r.ranking[k].rank === 1 ? '1er' : `${r.ranking[k].rank}e`} sur {r.ranking.total}{r.ranking[k].percentile !== null ? ` · mieux que ${r.ranking[k].percentile} %` : ''}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>Le classement s’affichera quand {r.ranking.min} personnes auront passé ce test ({r.ranking.total} pour l’instant). Il serait trompeur avant.</p>
+          )}
+        </div>
+      )}
+
       {r.admitted && (
         <div className="rounded-xl p-3 mb-6 text-center text-sm font-medium" style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', color: '#FBBF24' }}>
           🏆 Votre profil rejoint le Talent Pool certifié
