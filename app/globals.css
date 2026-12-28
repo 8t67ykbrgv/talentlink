@@ -197,3 +197,16 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 
 /* Barre de navigation : verre plus dense pour rester lisible au-dessus des bandes sombres */
 .lg-nav { background: linear-gradient(140deg, rgba(255,255,255,.9), rgba(255,255,255,.72)); }
+
+/* Mots-clés du manifeste : arrivée en zoom + chute avec éclat doré */
+.tl-slam { display: inline-block; transform-origin: 50% 85%; opacity: 0; transform: scale(2.4) translateY(-.5em); filter: blur(12px); will-change: transform, opacity, filter; }
+.tl-slam.tl-slam-on { animation: tl-slam .85s cubic-bezier(.2,.8,.25,1) both; }
+.tl-slam.tl-slam-still { opacity: 1; transform: none; filter: none; }
+@keyframes tl-slam {
+  0%   { opacity: 0; transform: scale(2.4) translateY(-.5em); filter: blur(12px); text-shadow: 0 0 0 rgba(251,191,36,0); }
+  50%  { opacity: 1; transform: scale(.93) translateY(.05em); filter: blur(0); text-shadow: 0 0 34px rgba(251,191,36,.95); }
+  70%  { transform: scale(1.05) translateY(-.01em); }
+  85%  { transform: scale(.99); }
+  100% { opacity: 1; transform: none; filter: none; text-shadow: 0 0 0 rgba(251,191,36,0); }
+}
+@media (prefers-reduced-motion: reduce) { .tl-slam { opacity: 1; transform: none; filter: none; animation: none !important; } }

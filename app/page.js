@@ -151,7 +151,7 @@ function Manifesto() {
         <FlowText
           minOpacity={0.2}
           hlColor="#FBBF24"
-          text="Un CV raconte un parcours. Un test montre ce que la personne sait faire, ici et maintenant. TalentLink remet les choses dans le bon ordre : *d’abord les compétences,* ensuite le CV, puis la rencontre."
+          text="Un {CV} raconte un parcours. Un {test} montre ce que la personne sait faire, ici et maintenant. {TalentLink} remet les choses dans le bon ordre : *d’abord les {compétences},* ensuite le {CV}, puis la {rencontre}."
           style={{ fontFamily: 'var(--font-display), system-ui', fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.12, color: '#fff', fontSize: 'clamp(30px, 4.8vw, 62px)', maxWidth: 980, margin: 0, textWrap: 'balance' }}
         />
       </div>

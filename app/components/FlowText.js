@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 
 // Texte qui « s'écoule » : les mots passent du gris pâle à l'encre au fil du défilement.
 // Les mots entre *astérisques* prennent la couleur or.
+// Les mots entre {accolades} sont des mots-clés : ils « tombent » en zoom avec un éclat doré quand ils s'allument.
 export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', minOpacity = 0.16 }) {
   const ref = useRef(null)
   // les groupes « *deux mots* » : on garde l'état d'emphase jusqu'à la fermeture
@@ -10,7 +11,11 @@ export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', mi
   const items = text.split(' ').map(raw => {
     const open = raw.startsWith('*'), close = raw.endsWith('*')
     if (open) on = true
-    const item = { w: raw.replace(/\*/g, ''), hl: on }
+    const clean = raw.replace(/\*/g, '')
+    const m = clean.match(/^(.*?)\{(.+?)\}(.*)$/)
+    const item = m
+      ? { w: m[1] + m[2] + m[3], pre: m[1], core: m[2], post: m[3], hl: on }
+      : { w: clean, pre: clean, core: '', post: '', hl: on }
     if (close) on = false
     return item
   })
@@ -18,7 +23,10 @@ export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', mi
     const el = ref.current
     if (!el) return
     const spans = Array.from(el.querySelectorAll('span[data-w]'))
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { spans.forEach(s => { s.style.opacity = 1 }); return }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      spans.forEach(s => { s.style.opacity = 1; const c = s.querySelector('[data-k]'); if (c) c.className = 'tl-slam tl-slam-still' })
+      return
+    }
     let raf = 0
     function update() {
       raf = 0
@@ -28,6 +36,11 @@ export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', mi
       spans.forEach((s, i) => {
         const k = Math.min(1, Math.max(0, p * (n + 6) - i) / 4)
         s.style.opacity = (minOpacity + (1 - minOpacity) * k).toFixed(2)
+        const c = s.querySelector('[data-k]')
+        if (c) {
+          const want = k > 0.3
+          if (want !== c.classList.contains('tl-slam-on')) c.classList.toggle('tl-slam-on', want)
+        }
       })
     }
     function onScroll() { if (!raf) raf = requestAnimationFrame(update) }
@@ -39,7 +52,7 @@ export default function FlowText({ text, style, hlColor = 'var(--gold-deep)', mi
   return (
     <p ref={ref} style={style} aria-label={items.map(i => i.w).join(' ')}>
       {items.map((it, i) => (
-        <span key={i} data-w aria-hidden="true" style={{ opacity: minOpacity, color: it.hl ? hlColor : 'inherit', transition: 'opacity .25s linear' }}>{it.w}{' '}</span>
+        <span key={i} data-w aria-hidden="true" style={{ opacity: minOpacity, color: it.hl ? hlColor : 'inherit', transition: 'opacity .25s linear' }}>{it.pre}{it.core ? <span data-k className="tl-slam">{it.core}</span> : null}{it.post}{' '}</span>
       ))}
     </p>
   )
