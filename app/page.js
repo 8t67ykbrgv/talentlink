@@ -18,12 +18,23 @@ const POOL = [
   { rank: 4, id: 'Candidat E6A4', score: 86, tags: ['Organisation 92 %', 'Excel 80 %'] },
 ]
 
+/* Réseau de neurones discret derrière une section, qui défile à contre-courant */
+function NeuralLayer({ side = 'right', speed = -0.2 }) {
+  const at = side === 'right' ? '85% 50%' : '15% 50%'
+  const mask = `radial-gradient(ellipse 55% 75% at ${at}, #000 0%, transparent 80%)`
+  return (
+    <Parallax speed={speed} style={{ position: 'absolute', inset: '-12% 0', pointerEvents: 'none', WebkitMaskImage: mask, maskImage: mask }}>
+      <div aria-hidden style={{ position: 'absolute', inset: 0 }}><NeuralBand light /></div>
+    </Parallax>
+  )
+}
+
 /* ---------- 1. Hero ---------- */
 function Hero() {
   return (
     <section style={{ position: 'relative', overflow: 'hidden' }}>
       <div className="tl-grid-bg" aria-hidden style={{ position: 'absolute', inset: 0 }} />
-      <Parallax speed={-0.12} style={{ position: 'absolute', inset: '-10% 0', pointerEvents: 'none', WebkitMaskImage: 'radial-gradient(ellipse 75% 75% at 72% 40%, #000 0%, transparent 78%)', maskImage: 'radial-gradient(ellipse 75% 75% at 72% 40%, #000 0%, transparent 78%)' }}>
+      <Parallax speed={-0.25} style={{ position: 'absolute', inset: '-15% 0', pointerEvents: 'none', WebkitMaskImage: 'radial-gradient(ellipse 75% 75% at 72% 40%, #000 0%, transparent 78%)', maskImage: 'radial-gradient(ellipse 75% 75% at 72% 40%, #000 0%, transparent 78%)' }}>
         <div aria-hidden style={{ position: 'absolute', inset: 0 }}><NeuralBand light /></div>
       </Parallax>
       <div className="tl-wrap" style={{ position: 'relative', padding: 'clamp(48px,8vw,104px) 24px clamp(56px,8vw,96px)' }}>
@@ -41,7 +52,7 @@ function Hero() {
           </div>
 
           {/* Aperçu produit */}
-          <Parallax speed={0.05}><div className="tl-in" style={{ position: 'relative', animationDelay: '.15s' }} role="img" aria-label="Exemple d’écran : classement de candidats anonymes pour une offre d’assistant commercial">
+          <Parallax speed={0.1}><div className="tl-in" style={{ position: 'relative', animationDelay: '.15s' }} role="img" aria-label="Exemple d’écran : classement de candidats anonymes pour une offre d’assistant commercial">
             <div className="tl-card" style={{ boxShadow: '0 30px 80px -20px rgba(11,21,48,.25), 0 2px 6px rgba(11,21,48,.06)', overflow: 'hidden' }}>
               <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface)' }}>
                 <div>
@@ -71,7 +82,7 @@ function Hero() {
                 ))}
               </ul>
             </div>
-            <Parallax speed={-0.07} className="hidden sm:block" style={{ position: 'absolute', left: -28, bottom: -36 }}><div className="tl-card" style={{ padding: '16px 20px', boxShadow: '0 20px 50px -12px rgba(11,21,48,.3)' }}>
+            <Parallax speed={-0.16} className="hidden sm:block" style={{ position: 'absolute', left: -28, bottom: -36 }}><div className="tl-card" style={{ padding: '16px 20px', boxShadow: '0 20px 50px -12px rgba(11,21,48,.3)' }}>
               <div style={{ fontSize: 12.5, color: 'var(--ink-3)' }}>Votre classement</div>
               <div className="flex items-baseline gap-2">
                 <span className="tl-num" style={{ fontSize: 44, color: 'var(--ink)', lineHeight: 1 }}>1 204e</span>
@@ -130,8 +141,9 @@ const WEIGHTS = [['Compétences techniques', 40], ['Soft skills', 30], ['Langue'
 
 function ForRecruiters() {
   return (
-    <section id="recruteurs" style={{ padding: 'clamp(64px,9vw,120px) 0' }}>
-      <div className="tl-wrap grid gap-14 lg:grid-cols-2 items-center">
+    <section id="recruteurs" style={{ padding: 'clamp(64px,9vw,120px) 0', position: 'relative', overflow: 'hidden' }}>
+      <NeuralLayer side="right" />
+      <div className="tl-wrap grid gap-14 lg:grid-cols-2 items-center" style={{ position: 'relative' }}>
         <div>
           <p style={{ color: 'var(--gold-deep)', fontWeight: 650, fontSize: 15, marginBottom: 12 }}>Pour les recruteurs</p>
           <h2 className="tl-h2">Un test à votre mesure, des candidats enfin comparables.</h2>
@@ -144,7 +156,7 @@ function ForRecruiters() {
           <div style={{ marginTop: 34 }}><Link href="/login" className="tl-btn tl-btn-ink">Créer mon espace recruteur</Link></div>
         </div>
 
-        <Parallax speed={0.05}><div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : répartition de la pondération d’un test">
+        <Parallax speed={0.14}><div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : répartition de la pondération d’un test">
           <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
             <div style={{ fontWeight: 700, color: 'var(--ink)' }}>Pondération du test</div>
             <Example />
@@ -169,9 +181,10 @@ function ForRecruiters() {
 
 function ForCandidates() {
   return (
-    <section id="candidats" style={{ padding: 'clamp(64px,9vw,120px) 0', background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
-      <div className="tl-wrap grid gap-14 lg:grid-cols-2 items-center">
-        <Parallax speed={0.05} className="order-2 lg:order-1"><div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : résultat d’un candidat avec profil de compétences et classement">
+    <section id="candidats" style={{ padding: 'clamp(64px,9vw,120px) 0', background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', position: 'relative', overflow: 'hidden' }}>
+      <NeuralLayer side="left" speed={-0.22} />
+      <div className="tl-wrap grid gap-14 lg:grid-cols-2 items-center" style={{ position: 'relative' }}>
+        <Parallax speed={0.14} className="order-2 lg:order-1"><div className="tl-card" style={{ padding: 28, background: 'var(--surface)' }} role="img" aria-label="Exemple : résultat d’un candidat avec profil de compétences et classement">
           <div className="flex items-center justify-between" style={{ marginBottom: 6 }}>
             <div style={{ fontWeight: 700, color: 'var(--ink)' }}>Votre résultat</div>
             <Example />
@@ -213,16 +226,17 @@ const STEPS = [
 ]
 function Steps() {
   return (
-    <section style={{ padding: 'clamp(64px,9vw,120px) 0' }}>
-      <div className="tl-wrap">
+    <section style={{ padding: 'clamp(64px,9vw,120px) 0', position: 'relative', overflow: 'hidden' }}>
+      <NeuralLayer side="right" speed={-0.18} />
+      <div className="tl-wrap" style={{ position: 'relative' }}>
         <h2 className="tl-h2" style={{ maxWidth: 640 }}>De l’offre à l’entretien, en quatre étapes.</h2>
         <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" style={{ listStyle: 'none', padding: 0, margin: '48px 0 0' }}>
           {STEPS.map(([t, d], i) => (
-            <li key={t} style={{ borderTop: '2px solid ' + (i === 0 ? 'var(--gold)' : 'var(--ink)'), paddingTop: 18 }}>
+            <li key={t}><Parallax speed={i * 0.05} style={{ borderTop: '2px solid ' + (i === 0 ? 'var(--gold)' : 'var(--ink)'), paddingTop: 18 }}>
               <span className="tl-num" style={{ fontSize: 30, color: 'var(--gold-deep)' }}>{i + 1}</span>
               <div style={{ fontWeight: 650, color: 'var(--ink)', fontSize: 17.5, marginTop: 4 }}>{t}</div>
               <p style={{ color: 'var(--ink-2)', fontSize: 15.5, lineHeight: 1.55, margin: '6px 0 0' }}>{d}</p>
-            </li>
+            </Parallax></li>
           ))}
         </ol>
       </div>
@@ -248,7 +262,7 @@ function Pool() {
         </p>
         <div className="grid gap-4 md:grid-cols-3">
           {cards.map(([t, big, sub], i) => (
-            <Parallax key={t} speed={[0.04, 0.0, -0.04][i]}><div style={{ borderRadius: 18, padding: 24, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+            <Parallax key={t} speed={[0.12, 0.0, -0.12][i]}><div style={{ borderRadius: 18, padding: 24, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
               <div style={{ color: 'rgba(255,255,255,.7)', fontSize: 14.5 }}>{t}</div>
               <div className="tl-num" style={{ color: '#FBBF24', fontSize: 38, lineHeight: 1.1, margin: '8px 0' }}>{big}</div>
               <div style={{ color: 'rgba(255,255,255,.6)', fontSize: 13.5 }}>{sub}</div>
@@ -272,16 +286,17 @@ const PROOFS = [
 ]
 function Trust() {
   return (
-    <section style={{ padding: 'clamp(64px,9vw,120px) 0' }}>
-      <div className="tl-wrap">
+    <section style={{ padding: 'clamp(64px,9vw,120px) 0', position: 'relative', overflow: 'hidden' }}>
+      <NeuralLayer side="left" speed={-0.2} />
+      <div className="tl-wrap" style={{ position: 'relative' }}>
         <h2 className="tl-h2" style={{ maxWidth: 640 }}>Ce que vous pouvez vérifier vous-même.</h2>
         <p className="tl-lead" style={{ marginTop: 16 }}>Un test ne vaut que si l’on peut lui faire confiance. TalentLink aide à décider ; il ne remplace ni l’entretien ni le jugement du recruteur.</p>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" style={{ marginTop: 44 }}>
-          {PROOFS.map(([t, d]) => (
-            <div key={t} className="tl-card" style={{ padding: '24px 24px 26px' }}>
+          {PROOFS.map(([t, d], i) => (
+            <Parallax key={t} speed={[0.0, 0.07, 0.14][i % 3]}><div className="tl-card" style={{ padding: '24px 24px 26px', height: '100%' }}>
               <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontSize: 18.5, fontWeight: 650, color: 'var(--ink)', margin: 0, letterSpacing: '-0.015em' }}>{t}</h3>
               <p style={{ color: 'var(--ink-2)', fontSize: 15.5, lineHeight: 1.6, margin: '8px 0 0' }}>{d}</p>
-            </div>
+            </div></Parallax>
           ))}
         </div>
       </div>
