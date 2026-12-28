@@ -4,6 +4,7 @@ import Link from 'next/link'
 const LINKS = [
   { href: '/recruteur', label: 'Mes offres' },
   { href: '/talent-pool', label: 'Talent Pool' },
+  { href: '/recruteur/equipes', label: 'Équipes' },
   { href: '/recruteur/sur-mesure', label: 'Test sur mesure' },
 ]
 

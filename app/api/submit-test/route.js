@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase-admin'
 import { normalizeWeights } from '@/lib/company'
 import { hasGroups, drawQuestions, readTicket } from '@/lib/draw'
-
-const CATS = ['tech', 'soft', 'lang', 'metier']
+import { gradeAnswers, CATS } from '@/lib/grade'
 
 export async function POST(req) {
   try {
@@ -57,27 +56,7 @@ export async function POST(req) {
     }
 
     // 4. Correction côté serveur
-    const sums = {}, maxs = {}
-    CATS.forEach(c => { sums[c] = 0; maxs[c] = 0 })
-    const graded = questions.map(q => {
-      const a = answers[q.id]
-      let points = 0
-      if (q.type === 'qcm') {
-        if (a !== undefined && a !== null) {
-          const w = q.correct_answer?.weights
-          if (Array.isArray(w) && w[a] !== undefined) points = Math.round(q.points * Math.max(0, Math.min(100, Number(w[a]) || 0)) / 100) // mise en situation : crédit partiel
-          else if (q.correct_answer?.index === a) points = q.points
-        }
-      } else if (typeof a === 'string' && a.trim().length > 0) {
-        points = Math.round(q.points * 0.7) // provisoire : correction IA des réponses ouvertes plus tard
-      }
-      sums[q.category] += points
-      maxs[q.category] += q.points
-      return { question_id: q.id, content: { value: a ?? null }, score: points }
-    })
-
-    const pct = {}
-    CATS.forEach(c => { pct[c] = maxs[c] > 0 ? Math.round(sums[c] / maxs[c] * 100) : 0 })
+    const { graded, sums, maxs, pct } = gradeAnswers(questions, answers)
 
     // Score global pondéré par les critères de l'offre, sur les catégories réellement testées
     const w = normalizeWeights(offer.weights)

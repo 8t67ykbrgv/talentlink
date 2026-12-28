@@ -21,9 +21,11 @@ export default function PasserTest() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [started, setStarted] = useState(false)
+  const [equipe, setEquipe] = useState(null) // jeton d'un salarié (Team DNA) : pas de nom ni d'email
   const [error, setError] = useState('')
   const sentRef = useRef(false)
 
+  useEffect(() => { try { setEquipe(new URLSearchParams(window.location.search).get('equipe')) } catch (e) {} }, [])
   useEffect(() => { fetchTest() }, [id])
 
   useEffect(() => {
@@ -93,7 +95,7 @@ export default function PasserTest() {
 
   function startTest(e) {
     e.preventDefault()
-    if (!name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
+    if (!equipe && (!name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()))) {
       setError('Merci de renseigner un nom et un email valides.')
       return
     }
@@ -111,14 +113,14 @@ export default function PasserTest() {
     sentRef.current = true
     setSubmitting(true)
     try {
-      const res = await fetch('/api/submit-test', {
+      const res = await fetch(equipe ? '/api/equipe/submit' : '/api/submit-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ testId: id, ticket, name, email, answers, tabSwitches, pasteCount }),
+        body: JSON.stringify(equipe ? { token: equipe, ticket, answers } : { testId: id, ticket, name, email, answers, tabSwitches, pasteCount }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erreur')
-      router.push(`/resultats?s=${data.sessionId}`)
+      router.push(equipe ? `/equipe/${equipe}/resultat` : `/resultats?s=${data.sessionId}`)
     } catch (e) {
       sentRef.current = false
       setSubmitting(false)
@@ -136,12 +138,14 @@ export default function PasserTest() {
       <form onSubmit={startTest} className="tl-rise bg-white rounded-3xl p-8 max-w-md w-full" style={{ boxShadow: '0 30px 80px rgba(0,0,0,0.45)', border: '1px solid rgba(245,158,11,0.35)' }}>
         <div className="inline-block rounded-lg px-3 py-1 mb-4" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)' }}><span className="text-xs font-extrabold" style={{ color: '#0F172A' }}>TalentLink</span></div>
         <h1 className="text-xl font-bold text-gray-900 mb-1">{poste || 'Test de compétences'}</h1>
-        <p className="text-sm text-gray-500 mb-6">{questions.length} questions · {duration} minutes. Votre score sera certifié et ajouté au Talent Pool si vous réussissez.</p>
+        <p className="text-sm text-gray-500 mb-6">{questions.length} questions · {duration} minutes. {equipe ? 'Vos résultats individuels ne sont visibles que par vous.' : 'Votre score sera certifié et ajouté au Talent Pool si vous réussissez.'}</p>
+        {!equipe && (<>
         <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet</label>
         <input value={name} onChange={e => setName(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Sophie Martin" />
         <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
         <input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="sophie@email.com" />
         <p className="text-xs text-gray-400 mb-4">Le test est surveillé : changements d'onglet et copier-coller sont signalés au recruteur. Une seule tentative par email.</p>
+        </>)}
         {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
         <button type="submit" className="w-full py-3 rounded-xl font-bold transition hover:brightness-105" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0F172A', boxShadow: '0 6px 24px rgba(245,158,11,0.35)' }}>Commencer le test →</button>
       </form>
