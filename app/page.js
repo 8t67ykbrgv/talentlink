@@ -2,6 +2,7 @@ import Link from 'next/link'
 import SiteShell from '@/app/components/SiteShell'
 import RadarChart from '@/app/components/RadarChart'
 import NeuralBand from '@/app/components/NeuralBand'
+import HeroTitle from '@/app/components/HeroTitle'
 import ProofGrid from '@/app/components/ProofGrid'
 import Parallax from '@/app/components/Parallax'
 import FlowText from '@/app/components/FlowText'
@@ -58,7 +59,7 @@ function Hero() {
       <div className="tl-wrap" style={{ position: 'relative', padding: 'clamp(48px,8vw,104px) 24px clamp(56px,8vw,96px)' }}>
         <div className="grid gap-14 lg:grid-cols-[1.05fr_1fr] items-center">
           <div className="tl-in">
-            <h1 className="tl-h1">Le talent<br />avant le CV.</h1>
+            <HeroTitle />
             <p className="tl-lead" style={{ marginTop: 24 }}>
               TalentLink évalue les candidats sur ce qu’ils savent faire : un test en ligne, un score expliqué, un certificat que l’on peut vérifier. Les recruteurs comparent des profils anonymes, classés par compétences.
             </p>

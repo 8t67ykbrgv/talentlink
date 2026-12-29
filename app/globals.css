@@ -251,3 +251,8 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 .tl-proof-detail[data-open="true"] { grid-template-rows: 1fr; }
 .tl-proof-detail > div { overflow: hidden; min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .tl-proof, .tl-proof-plus, .tl-proof-detail { transition: none; } .tl-proof:hover { transform: none; } }
+
+/* Mot « talent » en or */
+.tl-gold-text { background: linear-gradient(100deg, #D9860A 0%, #F5A524 35%, #FFD166 50%, #F5A524 65%, #C77D0A 100%); background-size: 220% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: tl-gold-shine 2.6s ease-out .3s 1 both; padding-right: .04em; }
+@keyframes tl-gold-shine { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .tl-gold-text { animation: none; background-position: 40% 0; } }
