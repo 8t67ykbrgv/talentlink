@@ -1,13 +1,27 @@
 import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase-admin'
-import { normalizeWeights } from '@/lib/company'
 import { hasGroups, drawQuestions, readTicket } from '@/lib/draw'
-import { gradeAnswers, CATS } from '@/lib/grade'
+import { gradeAnswers, globalScore } from '@/lib/grade'
 import { assessIntegrity, cleanTimings } from '@/lib/integrity'
 import { aiGradeAll } from '@/lib/ai-grade'
 
 // La correction des réponses libres par l'IA peut prendre quelques secondes.
 export const maxDuration = 60
+
+// Limites par défaut (modifiables par variables d'environnement) : soumissions des 60 dernières minutes
+// pour une offre, et des 24 dernières heures pour tout le site.
+async function overCaps(db, offerId) {
+  const perOffer = parseInt(process.env.AI_MAX_PER_OFFER_PER_HOUR) || 60
+  const perDay = parseInt(process.env.AI_MAX_PER_DAY) || 300
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString()
+  const dayAgo = new Date(Date.now() - 86400e3).toISOString()
+  const [a, b] = await Promise.all([
+    db.from('invitations').select('id, test_sessions!inner(completed_at)', { count: 'exact', head: true }).eq('offer_id', offerId).gte('test_sessions.completed_at', hourAgo),
+    db.from('test_sessions').select('id', { count: 'exact', head: true }).gte('completed_at', dayAgo),
+  ])
+  if (a.error || b.error) console.error('overCaps', a.error || b.error)
+  return (a.count || 0) >= perOffer || (b.count || 0) >= perDay
+}
 
 export async function POST(req) {
   try {
@@ -62,16 +76,12 @@ export async function POST(req) {
 
     // 4. Correction côté serveur
     const timings = cleanTimings(body.timings, questions)
-    const ai = await aiGradeAll(questions, answers, { offerTitle: offer.title })
+    // Plafonds de coût : au-delà, le test est accepté mais les réponses libres ne partent pas vers l'IA.
+    const capped = await overCaps(db, offer.id)
+    const ai = await aiGradeAll(questions, answers, { offerTitle: offer.title, skipReason: capped ? 'plafond_atteint' : null })
     const { graded, sums, maxs, pct } = gradeAnswers(questions, answers, timings, ai)
 
-    // Score global pondéré par les critères de l'offre, sur les catégories réellement testées
-    const w = normalizeWeights(offer.weights)
-    let wSum = 0, wTot = 0
-    CATS.forEach(c => { if (maxs[c] > 0) { const wc = Number(w[c]) || 0; wSum += wc * pct[c]; wTot += wc } })
-    const global = wTot > 0
-      ? Math.round(wSum / wTot)
-      : Math.round(CATS.reduce((a, c) => a + sums[c], 0) / CATS.reduce((a, c) => a + maxs[c], 0) * 100)
+    const global = globalScore(sums, maxs, pct, offer.weights)
 
     // L'indicateur de confiance est un signal pour le recruteur : il ne décide pas de l'admission.
     const integrity = assessIntegrity({ tabSwitches, pasteCount, timings, questions, answers })
@@ -94,7 +104,7 @@ export async function POST(req) {
     const { data: score, error: scErr } = await db.from('scores').insert({
       session_id: session.id,
       score_tech: pct.tech, score_soft: pct.soft, score_lang: pct.lang, score_metier: pct.metier,
-      score_global: Math.max(0, Math.min(100, global)),
+      score_global: global,
       admitted,
     }).select('id').single()
     if (scErr) throw scErr

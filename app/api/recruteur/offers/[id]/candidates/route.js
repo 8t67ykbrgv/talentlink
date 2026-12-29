@@ -27,7 +27,7 @@ export async function GET(req, { params }) {
   // montré qu'après le dévoilement, car une réponse libre peut contenir des éléments identifiants.
   const sids = (data || []).map(i => one(i.test_sessions)?.id).filter(Boolean)
   const { data: wr } = sids.length
-    ? await r.db.from('answers').select('session_id, score, content, ai_feedback, questions(content, points, type)').in('session_id', sids).not('ai_feedback', 'is', null)
+    ? await r.db.from('answers').select('id, session_id, score, content, ai_feedback, questions(content, points, type)').in('session_id', sids).not('ai_feedback', 'is', null)
     : { data: [] }
   const writtenBy = {}
   ;(wr || []).forEach(x => { (writtenBy[x.session_id] ||= []).push(x) })
@@ -35,7 +35,7 @@ export async function GET(req, { params }) {
   const candidates = await Promise.all((data || []).map(async i => {
     const s = one(i.test_sessions); const sc = s && one(s.scores)
     return {
-      written: (writtenBy[s?.id] || []).map(x => ({ question: one(x.questions)?.content || '', type: one(x.questions)?.type, points: x.score, max: one(x.questions)?.points || 0, feedback: x.ai_feedback, answer: i.revealed_at ? (x.content?.value ?? null) : null })),
+      written: (writtenBy[s?.id] || []).map(x => ({ answerId: x.id, question: one(x.questions)?.content || '', type: one(x.questions)?.type, points: x.score, max: one(x.questions)?.points || 0, feedback: x.ai_feedback, answer: i.revealed_at ? (x.content?.value ?? null) : null })),
       id: i.id, sessionId: s?.id || null, profile: s?.id ? await loadProfile(r.db, s.id) : null, revealed: !!i.revealed_at,
       name: i.revealed_at ? one(i.users)?.full_name : alias(i.id), email: i.revealed_at ? one(i.users)?.email : null, invitation: i.status,
       session: s ? { status: s.status, tabSwitches: s.tab_switches, pasteCount: s.paste_count, integrity: s.integrity || { level: s.status === 'flagged' ? 'alerte' : 'ok', reasons: [] }, completedAt: s.completed_at } : null,

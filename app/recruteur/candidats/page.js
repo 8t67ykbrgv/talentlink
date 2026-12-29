@@ -15,6 +15,7 @@ function Candidats() {
   const [openW, setOpenW] = useState('')
   const [revealing, setRevealing] = useState(false)
   const [notice, setNotice] = useState('')
+  const [fixing, setFixing] = useState('')
 
   async function reveal() {
     const n = data.offer.shortlistSize
@@ -24,6 +25,19 @@ function Candidats() {
     setRevealing(false)
     if (!ok) { setError(d.error || 'Action impossible'); return }
     setNotice(d.total === 0 ? 'Aucun candidat au-dessus du seuil pour le moment.' : `${d.revealed} identité${d.revealed > 1 ? 's' : ''} dévoilée${d.revealed > 1 ? 's' : ''} (liste finale : ${d.total}).`)
+    load()
+  }
+
+  async function correct(w, percent, confirmRevoke = false) {
+    setFixing(w.answerId); setError(''); setNotice('')
+    const { ok, status, data: d } = await apiFetch(`/api/recruteur/answers/${w.answerId}`, { method: 'PATCH', body: JSON.stringify({ percent, confirmRevoke }) })
+    setFixing('')
+    if (status === 409 && d.needConfirm) {
+      if (window.confirm(`${d.error} Confirmer la correction ?`)) return correct(w, percent, true)
+      return
+    }
+    if (!ok) { setError(d.error || 'Correction impossible'); return }
+    setNotice(`Note corrigée : score global ${d.global} %${d.certificate === 'revoque' ? ' (certificat révoqué)' : d.certificate === 'emis' ? ' (certificat émis)' : ''}.`)
     load()
   }
 
@@ -114,6 +128,13 @@ function Candidats() {
                                 ? <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Notée par l’IA{w.feedback.grille === 'generique' ? ' · sans grille spécifique, à relire' : ''}</span>
                                 : <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium">{w.feedback?.raison === 'trop_court' ? 'Réponse trop courte' : 'Note provisoire, à relire'}</span>}
                               {w.feedback?.manipulation && <span className="text-xs bg-red-50 text-red-700 px-2 py-0.5 rounded-full font-medium">Tentative d’influencer la correction</span>}
+                            </div>
+                            {w.feedback?.override && <p className="text-xs text-gray-600 mt-1">Corrigée par un recruteur (note initiale : {w.feedback.override.previous}/{w.max}).</p>}
+                            <div className="flex items-center gap-1.5 flex-wrap mt-2">
+                              <span className="text-xs text-gray-500 mr-1">Corriger la note :</span>
+                              {[0, 25, 50, 75, 100].map(pc => (
+                                <button key={pc} disabled={fixing === w.answerId} onClick={() => correct(w, pc)} className={`text-xs px-2 py-1 rounded-lg border ${Math.round(w.points / (w.max || 1) * 100) === pc ? 'bg-yellow-100 border-yellow-300 text-yellow-900 font-medium' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'} disabled:opacity-50`}>{pc} %</button>
+                              ))}
                             </div>
                             {w.feedback?.justification && <p className="text-gray-600 mt-1">{w.feedback.justification}</p>}
                             {w.feedback?.couverts?.length > 0 && <p className="text-xs text-gray-500 mt-1">Couvert : {w.feedback.couverts.join(' · ')}</p>}
