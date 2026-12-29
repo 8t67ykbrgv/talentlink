@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import ProfilePanel from '@/app/components/ProfilePanel'
+import CandidateShell from '@/app/components/CandidateShell'
 
 const CATS = [['tech', 'Technique'], ['soft', 'Soft skills'], ['lang', 'Langue'], ['metier', 'Métier']]
 
@@ -17,29 +18,29 @@ export default function ResultatSalarie() {
   }, [token])
 
   return (
-    <main className="min-h-screen flex flex-col items-center p-6 gap-5" style={{ background: 'radial-gradient(ellipse at top, #1E293B 0%, #0F172A 60%)' }}>
-      <div className="w-full max-w-md rounded-3xl p-8 mt-6" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)' }}>
-        <h1 className="text-xl font-extrabold text-white mb-1">Merci d’avoir participé</h1>
-        <p className="text-sm mb-6" style={{ color: 'rgba(255,255,255,0.6)' }}>Voici votre profil. Il n’est visible que par vous : gardez ce lien si vous voulez le revoir.</p>
-        {err && <p className="text-red-300 text-sm">{err}</p>}
-        {!r && !err && <p style={{ color: 'rgba(255,255,255,0.5)' }}>Chargement…</p>}
+    <CandidateShell>
+      <div className="tl-card p-7 sm:p-8" style={{ boxShadow: '0 24px 60px rgba(11,21,48,.08)' }}>
+        <h1 className="text-2xl font-bold mb-1" style={{ fontFamily: 'var(--font-display), system-ui', letterSpacing: '-0.025em', color: 'var(--ink)' }}>Merci d’avoir participé</h1>
+        <p className="text-sm mb-6" style={{ color: 'var(--ink-2)' }}>Voici votre profil. Il n’est visible que par vous : gardez ce lien si vous voulez le revoir.</p>
+        {err && <p className="text-sm" style={{ color: '#B42318' }}>{err}</p>}
+        {!r && !err && <p style={{ color: 'var(--ink-3)' }}>Chargement…</p>}
         {r && (
           <div className="space-y-4">
             {CATS.filter(([k]) => typeof r.categories?.[k] === 'number').map(([k, label]) => (
               <div key={k}>
-                <div className="flex justify-between text-sm mb-1.5"><span style={{ color: 'rgba(255,255,255,0.65)' }}>{label}</span><span className="font-semibold text-white">{r.categories[k]}%</span></div>
-                <div className="h-2 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }}><div className="h-2 rounded-full" style={{ width: `${r.categories[k]}%`, background: 'linear-gradient(90deg,#B45309,#FBBF24)' }} /></div>
+                <div className="flex justify-between text-sm mb-1.5"><span style={{ color: 'var(--ink-2)' }}>{label}</span><span className="font-semibold" style={{ color: 'var(--ink)' }}>{r.categories[k]}%</span></div>
+                <div className="h-2 rounded-full" style={{ background: 'var(--surface)' }}><div className="h-2 rounded-full" style={{ width: `${r.categories[k]}%`, background: 'linear-gradient(90deg,#F5A524,#FBBF24)' }} /></div>
               </div>
             ))}
           </div>
         )}
       </div>
       {r?.profile?.skills?.length > 0 && (
-        <div className="w-full max-w-md rounded-3xl p-8" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)' }}>
-          <h2 className="text-lg font-extrabold text-white mb-5">Votre profil de compétences</h2>
-          <ProfilePanel profile={r.profile} dark />
+        <div className="tl-card p-7 sm:p-8">
+          <h2 className="text-xl font-bold mb-5" style={{ fontFamily: 'var(--font-display), system-ui', letterSpacing: '-0.025em', color: 'var(--ink)' }}>Votre profil de compétences</h2>
+          <ProfilePanel profile={r.profile} />
         </div>
       )}
-    </main>
+    </CandidateShell>
   )
 }
