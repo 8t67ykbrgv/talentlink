@@ -16,6 +16,9 @@ function Candidats() {
   const [revealing, setRevealing] = useState(false)
   const [notice, setNotice] = useState('')
   const [fixing, setFixing] = useState('')
+  const [accs, setAccs] = useState([])
+  const [accEmail, setAccEmail] = useState('')
+  const [accFactor, setAccFactor] = useState('1.5')
 
   async function reveal() {
     const n = data.offer.shortlistSize
@@ -41,6 +44,20 @@ function Candidats() {
     load()
   }
 
+  function loadAccs() {
+    if (!offerId) return
+    apiFetch(`/api/recruteur/accommodations?offer=${offerId}`).then(({ ok, data }) => { if (ok) setAccs(data.items || []) })
+  }
+  async function addAcc() {
+    setError('')
+    const { ok, data: d } = await apiFetch('/api/recruteur/accommodations', { method: 'POST', body: JSON.stringify({ offerId, email: accEmail, factor: Number(accFactor) }) })
+    if (!ok) { setError(d.error || 'Enregistrement impossible'); return }
+    setAccEmail(''); loadAccs()
+  }
+  async function removeAcc(id) {
+    await apiFetch(`/api/recruteur/accommodations?id=${id}`, { method: 'DELETE' }); loadAccs()
+  }
+
   function load() {
     if (!offerId) { setError('Offre non précisée'); return }
     apiFetch(`/api/recruteur/offers/${offerId}/candidates`).then(({ ok, status, data }) => {
@@ -49,7 +66,7 @@ function Candidats() {
       else setData(data)
     })
   }
-  useEffect(() => { load() }, [offerId])
+  useEffect(() => { load(); loadAccs() }, [offerId])
 
   const rows = data?.candidates || []
   const done = rows.filter(c => c.scores).sort((a, b) => b.scores.global - a.scores.global)
@@ -78,6 +95,25 @@ function Candidats() {
             <p className="text-xs text-gray-500 mb-3">Le dévoilement est définitif et n'est jamais automatique : vous choisissez le moment.</p>
             <button onClick={reveal} disabled={revealing} className="bg-yellow-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-yellow-600 transition disabled:opacity-50">{revealing ? 'Dévoilement...' : 'Dévoiler la liste finale'}</button>
             {notice && <p className="text-sm text-green-700 mt-2">{notice}</p>}
+          </div>
+
+          <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-6">
+            <p className="text-sm font-semibold text-gray-900">Temps supplémentaire (aménagement)</p>
+            <p className="text-xs text-gray-500 mt-1 mb-3">Pour un candidat qui en a besoin, saisissez son email et un coefficient : chaque minuteur est allongé à due proportion, uniquement pour lui. On ne conserve que l’email et le coefficient, jamais le motif. Le candidat doit utiliser cet email pour passer le test.</p>
+            <div className="flex flex-wrap gap-2">
+              <input value={accEmail} onChange={e => setAccEmail(e.target.value)} placeholder="email du candidat" className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm flex-1 min-w-[200px]" />
+              <select value={accFactor} onChange={e => setAccFactor(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm">
+                <option value="1.25">×1,25</option><option value="1.5">×1,5</option><option value="2">×2</option>
+              </select>
+              <button onClick={addAcc} className="bg-yellow-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-yellow-600">Ajouter</button>
+            </div>
+            {accs.length > 0 && (
+              <ul className="mt-3 divide-y divide-gray-100 text-sm">
+                {accs.map(a => (
+                  <li key={a.id} className="py-1.5 flex items-center justify-between"><span className="text-gray-800">{a.email} · ×{String(Number(a.factor)).replace('.', ',')}</span><button onClick={() => removeAcc(a.id)} className="text-xs text-gray-500 hover:underline">Retirer</button></li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {done.length === 0 && (

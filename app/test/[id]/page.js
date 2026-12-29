@@ -24,6 +24,7 @@ export default function PasserTest() {
   const [warning, setWarning] = useState('')
   const [pasteCount, setPasteCount] = useState(0)
   const [duration, setDuration] = useState(30)
+  const [factor, setFactor] = useState(1)
   const [poste, setPoste] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -84,7 +85,7 @@ export default function PasserTest() {
   useEffect(() => {
     if (questions.length === 0 || !started) return
     const q = questions[current]
-    const limit = limitOf(q)
+    const limit = Math.round(limitOf(q) * factor)
     startRef.current = Date.now()
     const deadline = startRef.current + limit * 1000
     setQuestionTime(limit)
@@ -121,14 +122,23 @@ export default function PasserTest() {
     setLoading(false)
   }
 
-  function startTest(e) {
+  async function startTest(e) {
     e.preventDefault()
     if (!equipe && (!name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()))) {
       setError('Merci de renseigner un nom et un email valides.')
       return
     }
     setError('')
-    setTimeLeft(duration * 60)
+    // Temps supplémentaire éventuellement prévu par le recruteur pour cet email (aménagement), sinon ×1.
+    let f = 1
+    if (!equipe) {
+      try {
+        const res = await fetch(`/api/test/${id}/accommodation`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim() }) })
+        if (res.ok) f = Number((await res.json()).factor) || 1
+      } catch (e) {}
+    }
+    setFactor(f)
+    setTimeLeft(Math.round(duration * 60 * f))
     setStarted(true)
   }
 
