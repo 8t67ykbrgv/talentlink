@@ -2,6 +2,7 @@ import Link from 'next/link'
 import SiteShell from '@/app/components/SiteShell'
 import RadarChart from '@/app/components/RadarChart'
 import NeuralBand from '@/app/components/NeuralBand'
+import HeroReveal from '@/app/components/HeroReveal'
 import HeroTitle from '@/app/components/HeroTitle'
 import ProofGrid from '@/app/components/ProofGrid'
 import Parallax from '@/app/components/Parallax'
@@ -60,6 +61,7 @@ function Hero() {
         <div className="grid gap-14 lg:grid-cols-[1.05fr_1fr] items-center">
           <div className="tl-in">
             <HeroTitle />
+            <HeroReveal>
             <p className="tl-lead" style={{ marginTop: 24 }}>
               TalentLink évalue les candidats sur ce qu’ils savent faire : un test en ligne, un score expliqué, un certificat que l’on peut vérifier. Les recruteurs comparent des profils anonymes, classés par compétences.
             </p>
@@ -68,6 +70,7 @@ function Hero() {
               <Link href="/offres" className="tl-btn lg-btn">Je cherche un poste</Link>
             </div>
             <p style={{ marginTop: 18, color: 'var(--ink-3)', fontSize: 14 }}>Gratuit pour les candidats. Aucun CV demandé pour passer un test.</p>
+            </HeroReveal>
           </div>
 
           {/* Aperçu produit */}

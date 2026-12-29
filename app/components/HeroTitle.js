@@ -52,9 +52,11 @@ export default function HeroTitle() {
       }
       const ctx = cnv.getContext('2d'); ctx.scale(dpr, dpr)
       const t0 = performance.now()
+      const first = !window.__tlRevealed
       span.style.color = 'transparent'
       function frame(now) {
         const t = now - t0
+        if (first) { window.dispatchEvent(new CustomEvent('tl-crumble', { detail: t / 2300 })); if (t >= 2300) window.__tlRevealed = true }
         ctx.clearRect(0, 0, W + PADR, H + PADB)
         let alive = 0
         for (const p of parts) {
@@ -85,7 +87,7 @@ export default function HeroTitle() {
 
     if (reduce) ghost()
     else {
-      const start = () => timers.push(setTimeout(crumble, 1500))
+      const start = () => timers.push(setTimeout(crumble, 1200))
       if (document.fonts?.ready) document.fonts.ready.then(start); else start()
     }
     cvr_?.addEventListener('pointerenter', replay)
