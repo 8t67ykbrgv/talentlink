@@ -60,7 +60,12 @@ export default function SiteShell({ children, active, narrow = false, bare = fal
             {contact && <a href={`mailto:${contact}`} className="hover:underline">Contact</a>}
           </div>
         </div>
-        <div className="tl-wrap pb-8 text-xs" style={{ color: 'var(--ink-3)' }}>© TalentLink</div>
+        <div className="tl-wrap pb-8 text-xs flex flex-wrap gap-x-5 gap-y-2" style={{ color: 'var(--ink-3)' }}>
+          <span>© TalentLink</span>
+          <Link href="/mentions-legales" className="hover:underline">Mentions légales</Link>
+          <Link href="/confidentialite" className="hover:underline">Confidentialité</Link>
+          <Link href="/cgu" className="hover:underline">Conditions d’utilisation</Link>
+        </div>
       </footer>
     </div>
   )

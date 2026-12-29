@@ -51,7 +51,7 @@ export async function POST(req) {
           <h1 style="font-size: 24px; color: #111827;">Bonjour ${esc(candidate.full_name)} !</h1>
           <p style="color: #6B7280;">Votre profil certifié TalentLink a retenu l'attention d'un recruteur, qui vous invite à passer un test pour le poste de <strong style="color: #111827">${esc(offer.title)}</strong>.</p>
           <a href="${link}" style="display: block; background: #2563EB; color: white; text-align: center; padding: 14px; border-radius: 12px; text-decoration: none; font-weight: 500; margin: 24px 0;">Passer le test →</a>
-          <p style="color: #9CA3AF; font-size: 12px; text-align: center;">Utilisez l'adresse email de cette invitation pour passer le test. Valable 5 jours.</p>
+          <p style="color: #9CA3AF; font-size: 12px; text-align: center;">Utilisez l'adresse email de cette invitation pour passer le test.</p>
         </div>`,
     })
     if (mailError) return NextResponse.json({ error: "L'email n'a pas pu être envoyé" }, { status: 502 })
