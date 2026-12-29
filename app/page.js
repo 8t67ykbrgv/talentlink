@@ -2,6 +2,7 @@ import Link from 'next/link'
 import SiteShell from '@/app/components/SiteShell'
 import RadarChart from '@/app/components/RadarChart'
 import NeuralBand from '@/app/components/NeuralBand'
+import ProofGrid from '@/app/components/ProofGrid'
 import Parallax from '@/app/components/Parallax'
 import FlowText from '@/app/components/FlowText'
 import SkillRibbon from '@/app/components/SkillRibbon'
@@ -285,8 +286,8 @@ function ForCandidates() {
         <h2 className="tl-h2" style={{ maxWidth: 760 }}>Prouvez ce que vous savez faire, pas seulement ce que votre CV raconte.</h2>
         <p style={{ marginTop: 10 }}><Example /></p>
 
-        <div className="grid gap-4 lg:grid-cols-12" style={{ marginTop: 40 }}>
-          <Parallax minWidth={1024} speed={0.04} className="lg:col-span-6 lg:row-span-2"><Tile style={{ height: '100%' }}>
+        <Parallax minWidth={1024} speed={0.03} style={{ marginTop: 40 }}><div className="grid gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-6 lg:row-span-2"><Tile style={{ height: '100%' }}>
             <TileTitle>Un profil de compétences détaillé</TileTitle>
             <p style={{ color: 'var(--ink-2)', fontSize: 15.5, lineHeight: 1.55, margin: '8px 0 0', maxWidth: 420 }}>Vos points forts, vos axes de progression et un plan pour vous améliorer.</p>
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2" style={{ marginTop: 18 }} role="img" aria-label="Exemple de profil de compétences">
@@ -297,9 +298,9 @@ function ForCandidates() {
                 <span className="tl-chip tl-chip-gold">Admis · certificat délivré</span>
               </div>
             </div>
-          </Tile></Parallax>
+          </Tile></div>
 
-          <Parallax minWidth={1024} speed={-0.05} className="lg:col-span-6"><Tile dark style={{ height: '100%' }}>
+          <div className="lg:col-span-6"><Tile dark style={{ height: '100%' }}>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <TileTitle dark>Un certificat vérifiable</TileTitle>
@@ -310,15 +311,15 @@ function ForCandidates() {
                 {QR.map((c, i) => <span key={i} style={{ aspectRatio: '1', background: c ? 'var(--ink)' : 'transparent', borderRadius: 1.5 }} />)}
               </div>
             </div>
-          </Tile></Parallax>
+          </Tile></div>
 
-          <Parallax minWidth={1024} speed={0.08} className="lg:col-span-3"><Tile className="lg-gold" style={{ height: '100%' }}>
+          <div className="lg:col-span-3"><Tile className="lg-gold" style={{ height: '100%' }}>
             <TileTitle>Un classement par offre</TileTitle>
             <div className="tl-num" style={{ fontSize: 'clamp(44px,5vw,58px)', lineHeight: 1.05, color: 'var(--ink)', marginTop: 12 }}>1 204e</div>
             <div style={{ color: 'var(--ink-2)', fontSize: 14.5 }}>sur 8 000, quand le nombre de participants le permet</div>
-          </Tile></Parallax>
+          </Tile></div>
 
-          <Parallax minWidth={1024} speed={-0.04} className="lg:col-span-3"><Tile style={{ height: '100%' }}>
+          <div className="lg:col-span-3"><Tile style={{ height: '100%' }}>
             <TileTitle>Le CV n’entre pas dans la note</TileTitle>
             <div className="flex items-center gap-2 flex-wrap" style={{ marginTop: 16 }} aria-hidden>
               <span className="tl-chip" style={{ textDecoration: 'line-through' }}>CV</span>
@@ -326,8 +327,8 @@ function ForCandidates() {
               <span className="tl-chip" style={{ textDecoration: 'line-through' }}>Photo</span>
             </div>
             <p style={{ color: 'var(--ink-2)', fontSize: 14.5, lineHeight: 1.5, margin: '12px 0 0' }}>Seules vos réponses comptent.</p>
-          </Tile></Parallax>
-        </div>
+          </Tile></div>
+        </div></Parallax>
         <div style={{ marginTop: 32 }}><Link href="/offres" className="tl-btn tl-btn-gold">Voir les offres</Link></div>
       </div>
     </section>
@@ -406,15 +407,14 @@ function Pool() {
 
 /* ---------- 7. Confiance ---------- */
 const PROOFS = [
-  ['Un score calculé sur le serveur', 'Les bonnes réponses ne quittent jamais nos serveurs. Le navigateur du candidat ne peut pas les lire ni modifier le résultat.'],
-  ['Le CV n’entre pas dans la note', 'La note vient des réponses au test et des critères choisis par le recruteur. Ni le nom, ni l’école, ni la photo.'],
-  ['Une tentative par personne', 'Chaque adresse email passe un test une seule fois. Les changements d’onglet et les copier-coller sont signalés au recruteur.'],
-  ['Des candidats anonymes d’abord', 'Le recruteur compare des profils anonymes. L’identité n’est dévoilée que pour la liste finale, par une action volontaire.'],
-  ['Un certificat qui se vérifie', 'Chaque certificat porte un code et un QR code. N’importe qui peut en contrôler l’authenticité sur la page de vérification.'],
-  ['Un dossier de transparence', 'Pour chaque offre, le recruteur peut imprimer la méthode, la pondération et des statistiques anonymisées.'],
+  { title: 'Un score calculé sur le serveur', summary: 'Les bonnes réponses ne quittent jamais nos serveurs. Le navigateur du candidat ne peut pas les lire ni modifier le résultat.', detail: 'Quand un candidat termine son test, son navigateur envoie uniquement ses réponses. Le serveur les corrige, calcule le score et l’enregistre. Les corrigés ne sont jamais transmis à la page : il n’y a rien à lire ni à modifier côté candidat.' },
+  { title: 'Le CV n’entre pas dans la note', summary: 'La note vient des réponses au test et des critères choisis par le recruteur. Ni le nom, ni l’école, ni la photo.', detail: 'Le score global est une moyenne pondérée de quatre critères : technique, soft skills, langue et métier. Le recruteur choisit le poids de chacun, pour un total de 100 %. Aucune information de CV, d’école ou de photo n’entre dans le calcul.' },
+  { title: 'Une tentative par personne', summary: 'Chaque adresse email passe un test une seule fois. Les changements d’onglet et les copier-coller sont signalés au recruteur.', detail: 'Une adresse email ne peut passer un test qu’une fois. Pendant l’épreuve, chaque changement d’onglet et chaque copier-coller sont comptés, puis affichés au recruteur à côté du résultat.' },
+  { title: 'Des candidats anonymes d’abord', summary: 'Le recruteur compare des profils anonymes. L’identité n’est dévoilée que pour la liste finale, par une action volontaire.', detail: 'Les candidats apparaissent sous un code (par exemple « Candidat 7F3A »), sans nom ni photo. Le recruteur choisit le moment de dévoiler la liste finale, qui réunit les meilleurs scores au-dessus du seuil. Le dévoilement est définitif et n’est jamais automatique.' },
+  { title: 'Un certificat qui se vérifie', summary: 'Chaque certificat porte un code et un QR code. N’importe qui peut en contrôler l’authenticité sur la page de vérification.', detail: 'Chaque certificat reçoit un code unique et un QR code. Il suffit de saisir le code sur la page de vérification pour voir le nom, le poste et les scores délivrés.', href: '/verifier', cta: 'Ouvrir la page de vérification' },
+  { title: 'Un dossier de transparence', summary: 'Pour chaque offre, le recruteur peut imprimer la méthode, la pondération et des statistiques anonymisées.', detail: 'Pour chaque offre, le recruteur peut imprimer un dossier qui décrit la méthode de notation, la pondération choisie et des statistiques anonymisées sur les candidats.' },
 ]
 function Trust() {
-  const spans = ['lg:col-span-6 lg:row-span-2', 'lg:col-span-3', 'lg:col-span-3', 'lg:col-span-6', 'lg:col-span-6', 'lg:col-span-6']
   return (
     <section style={{ padding: 'clamp(64px,9vw,120px) 0', position: 'relative', overflow: 'hidden' }}>
       <NeuralLayer side="left" speed={-0.2} />
@@ -422,16 +422,7 @@ function Trust() {
       <div className="tl-wrap" style={{ position: 'relative' }}>
         <h2 className="tl-h2" style={{ maxWidth: 640 }}>Ce que vous pouvez vérifier vous-même.</h2>
         <p className="tl-lead" style={{ marginTop: 16 }}>Un test ne vaut que si l’on peut lui faire confiance. TalentLink aide à décider ; il ne remplace ni l’entretien ni le jugement du recruteur.</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12" style={{ marginTop: 44 }}>
-          {PROOFS.map(([t, d], i) => (
-            <Parallax key={t} minWidth={1024} speed={[0.04, -0.03, 0.05, -0.04, 0.04, -0.04][i]} className={spans[i]}>
-              <div className={i === 0 ? 'lg-rim' : 'lg'} style={{ height: '100%', borderRadius: 22, padding: i === 0 ? 'clamp(26px,3.5vw,44px)' : 'clamp(20px,2.4vw,28px)', ...(i === 0 ? { background: 'var(--ink)', border: '1px solid var(--ink)' } : {}), display: 'flex', flexDirection: 'column', justifyContent: i === 0 ? 'flex-end' : 'flex-start', minHeight: i === 0 ? 280 : 0 }}>
-                <h3 style={{ fontFamily: 'var(--font-display), system-ui', fontSize: i === 0 ? 'clamp(26px,3vw,36px)' : 19, fontWeight: 700, color: i === 0 ? '#fff' : 'var(--ink)', margin: 0, letterSpacing: '-0.02em', lineHeight: 1.15 }}>{t}</h3>
-                <p style={{ color: i === 0 ? 'rgba(255,255,255,.75)' : 'var(--ink-2)', fontSize: i === 0 ? 17 : 15.5, lineHeight: 1.6, margin: '10px 0 0', maxWidth: i === 0 ? 460 : 'none' }}>{d}</p>
-              </div>
-            </Parallax>
-          ))}
-        </div>
+        <div style={{ marginTop: 44 }}><ProofGrid items={PROOFS} /></div>
       </div>
     </section>
   )

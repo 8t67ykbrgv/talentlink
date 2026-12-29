@@ -239,3 +239,15 @@ a.bg-blue-600:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25); }
 .rec-scope .bg-gray-900 { background: var(--ink); }
 .rec-scope button:focus-visible, .rec-scope a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .rec-scope input[type=range] { accent-color: var(--gold); }
+
+/* Blocs de preuve dépliables */
+.tl-proof { transition: transform .25s ease, box-shadow .25s ease; }
+.tl-proof:hover { transform: translateY(-2px); }
+.tl-proof-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+.tl-proof-plus { flex-shrink: 0; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; transition: transform .3s ease, background .2s ease; }
+.tl-proof:hover .tl-proof-plus { background: rgba(245,165,36,.18); }
+.tl-proof-plus[data-open="true"] { transform: rotate(45deg); background: rgba(245,165,36,.25); }
+.tl-proof-detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.tl-proof-detail[data-open="true"] { grid-template-rows: 1fr; }
+.tl-proof-detail > div { overflow: hidden; min-height: 0; }
+@media (prefers-reduced-motion: reduce) { .tl-proof, .tl-proof-plus, .tl-proof-detail { transition: none; } .tl-proof:hover { transform: none; } }
