@@ -3,6 +3,7 @@ import { adminClient } from '@/lib/supabase-admin'
 import { normalizeWeights } from '@/lib/company'
 import { hasGroups, drawQuestions, readTicket } from '@/lib/draw'
 import { gradeAnswers, CATS } from '@/lib/grade'
+import { assessIntegrity, cleanTimings } from '@/lib/integrity'
 
 export async function POST(req) {
   try {
@@ -56,7 +57,8 @@ export async function POST(req) {
     }
 
     // 4. Correction côté serveur
-    const { graded, sums, maxs, pct } = gradeAnswers(questions, answers)
+    const timings = cleanTimings(body.timings, questions)
+    const { graded, sums, maxs, pct } = gradeAnswers(questions, answers, timings)
 
     // Score global pondéré par les critères de l'offre, sur les catégories réellement testées
     const w = normalizeWeights(offer.weights)
@@ -66,14 +68,18 @@ export async function POST(req) {
       ? Math.round(wSum / wTot)
       : Math.round(CATS.reduce((a, c) => a + sums[c], 0) / CATS.reduce((a, c) => a + maxs[c], 0) * 100)
 
-    const flagged = Number(tabSwitches) >= 3 || Number(pasteCount) >= 3
-    const admitted = global >= offer.threshold && !flagged
+    // L'indicateur de confiance est un signal pour le recruteur : il ne décide pas de l'admission.
+    const integrity = assessIntegrity({ tabSwitches, pasteCount, timings, questions, answers })
+    const flagged = integrity.level === 'alerte'
+    const admitted = global >= offer.threshold
 
     // 5. Enregistrement
     const { data: session, error: sErr } = await db.from('test_sessions').insert({
       invitation_id: inv.id,
       completed_at: new Date().toISOString(),
       tab_switches: Math.min(Number(tabSwitches) || 0, 1000),
+      paste_count: Math.min(Number(pasteCount) || 0, 1000),
+      integrity,
       status: flagged ? 'flagged' : 'completed',
     }).select('id').single()
     if (sErr) throw sErr
@@ -95,7 +101,7 @@ export async function POST(req) {
     }
     await db.from('invitations').update({ status: 'completed' }).eq('id', inv.id)
 
-    return NextResponse.json({ sessionId: session.id, code, admitted, flagged })
+    return NextResponse.json({ sessionId: session.id, code, admitted, flagged, integrity: integrity.level })
   } catch (e) {
     console.error('submit-test', e)
     return NextResponse.json({ error: "Impossible d'enregistrer le test" }, { status: 500 })

@@ -19,7 +19,7 @@ export async function GET(req, { params }) {
   if (!offer) return NextResponse.json({ error: 'Offre introuvable' }, { status: 404 })
 
   const { data, error } = await r.db.from('invitations')
-    .select('id, status, created_at, revealed_at, users(full_name, email), test_sessions(id, completed_at, tab_switches, status, scores(score_global, score_tech, score_soft, score_lang, score_metier, admitted))')
+    .select('id, status, created_at, revealed_at, users(full_name, email), test_sessions(id, completed_at, tab_switches, paste_count, integrity, status, scores(score_global, score_tech, score_soft, score_lang, score_metier, admitted))')
     .eq('offer_id', id).order('created_at', { ascending: false })
   if (error) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
 
@@ -28,7 +28,7 @@ export async function GET(req, { params }) {
     return {
       id: i.id, sessionId: s?.id || null, profile: s?.id ? await loadProfile(r.db, s.id) : null, revealed: !!i.revealed_at,
       name: i.revealed_at ? one(i.users)?.full_name : alias(i.id), email: i.revealed_at ? one(i.users)?.email : null, invitation: i.status,
-      session: s ? { status: s.status, tabSwitches: s.tab_switches, completedAt: s.completed_at } : null,
+      session: s ? { status: s.status, tabSwitches: s.tab_switches, pasteCount: s.paste_count, integrity: s.integrity || { level: s.status === 'flagged' ? 'alerte' : 'ok', reasons: [] }, completedAt: s.completed_at } : null,
       scores: sc ? { global: sc.score_global, tech: sc.score_tech, soft: sc.score_soft, lang: sc.score_lang, metier: sc.score_metier, admitted: sc.admitted } : null,
     }
   }))

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import SiteShell, { display } from '@/app/components/SiteShell'
 import { adminClient } from '@/lib/supabase-admin'
+import { loadPool, rankingFor } from '@/lib/rank'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Vérifier un certificat' }
@@ -8,12 +9,17 @@ export const metadata = { title: 'Vérifier un certificat' }
 async function getCertificate(code) {
   const db = adminClient()
   const { data: c } = await db.from('certificates')
-    .select('code, issued_at, scores(score_tech, score_soft, score_lang, score_metier, score_global, test_sessions(status, invitations(users(full_name), job_offers(title))))')
+    .select('code, issued_at, scores(score_tech, score_soft, score_lang, score_metier, score_global, test_sessions(id, status, invitations(offer_id, users(full_name), job_offers(title))))')
     .eq('code', String(code).trim().toUpperCase()).maybeSingle()
   if (!c) return null
   const sc = c.scores
-  const inv = sc?.test_sessions?.invitations
+  const ts = sc?.test_sessions
+  const inv = Array.isArray(ts?.invitations) ? ts.invitations[0] : ts?.invitations
+  // Classement en direct dans le Talent Pool de l'offre (le même test pour tous les candidats comparés)
+  let ranking = null
+  try { if (inv?.offer_id && ts?.id) ranking = rankingFor(await loadPool(db, inv.offer_id), ts.id) } catch (e) {}
   return {
+    ranking,
     code: c.code,
     date: new Date(c.issued_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
     name: inv?.users?.full_name || 'Candidat',
@@ -56,6 +62,16 @@ export default async function Page({ params }) {
                 </div>
               ))}
             </div>
+            <div className="rounded-xl px-4 py-3.5 mb-5" style={{ background: 'var(--gold-soft)', border: '1px solid #F6DDA6' }}>
+              <p className="text-xs font-semibold mb-1" style={{ color: 'var(--gold-deep)' }}>Classement dans le Talent Pool (à l’instant)</p>
+              {cert.ranking?.available && cert.ranking.global ? (<>
+                <p className="text-sm font-semibold" style={{ color: 'var(--ink)' }}>{cert.ranking.global.rank === 1 ? '1er' : `${cert.ranking.global.rank}e`} sur {cert.ranking.total} candidats ayant passé ce test</p>
+                {cert.ranking.global.percentile !== null && <p className="text-sm" style={{ color: 'var(--ink-2)' }}>Meilleur score que {cert.ranking.global.percentile} % des autres candidats.</p>}
+              </>) : (
+                <p className="text-sm" style={{ color: 'var(--ink-2)' }}>Pas encore disponible : un classement n’a de sens qu’à partir de {cert.ranking?.min || 200} candidats ayant passé ce test ({cert.ranking?.total ?? 0} à ce jour).</p>
+              )}
+            </div>
+            <p className="text-center text-xs mb-3" style={{ color: 'var(--ink-3)' }}>Test passé à distance, sans surveillance. Le classement évolue à mesure que d’autres candidats passent le test.</p>
             <p className="text-center text-xs font-mono" style={{ color: 'var(--ink-3)' }}>Code : {cert.code}</p>
           </div>
         ) : (

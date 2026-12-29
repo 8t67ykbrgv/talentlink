@@ -175,6 +175,8 @@ export default function TalentPool() {
                       <div className="flex items-center gap-3 flex-wrap">
                         <span className="font-semibold text-gray-900">{user?.full_name || 'Candidat'}</span>
                         <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Certifié</span>
+                        {c.integrity === 'attention' && <span className="text-xs bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-full font-medium" title="Quelques signaux notés pendant le test (onglets, collages, rapidité). Confirmer par un court échange.">À confirmer en visio</span>}
+                        {c.integrity === 'alerte' && <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium" title="Plusieurs signaux notés pendant le test. Confirmer par un échange avant de décider.">Signaux forts : confirmer en visio</span>}
                       </div>
                       <div className="text-sm text-gray-500 mt-0.5">Évalué pour : {offer?.title || 'Poste non spécifié'}{offer?.metier ? ` · ${offer.metier}` : ''}{offer?.specialite ? ` › ${offer.specialite}` : ''}</div>
                       {c.ranking?.available && c.ranking.global && (

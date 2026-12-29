@@ -76,9 +76,13 @@ function Candidats() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-gray-900">{c.name}</span>
                       {c.scores.admitted && <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Admis</span>}
-                      {c.session?.status === 'flagged' && <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium">⚠️ Session signalée ({c.session.tabSwitches} chgt d'onglet)</span>}
+                      {c.session?.integrity?.level === 'ok' && <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Confiance : aucun signal</span>}
+                      {c.session?.integrity?.level === 'attention' && <span className="text-xs bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-full font-medium">Confiance : à confirmer</span>}
+                      {c.session?.integrity?.level === 'alerte' && <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium">Confiance : signaux forts</span>}
                     </div>
                     <div className="text-sm text-gray-500">{c.revealed ? c.email : 'Identité masquée'}</div>
+                    {c.session?.integrity?.reasons?.length > 0 && <div className="text-xs text-gray-500 mt-1">Signaux relevés : {c.session.integrity.reasons.join(' · ')}. Ils ne changent pas le score : un échange de 10 minutes en visio permet de confirmer le niveau.</div>}
+                    {c.session?.integrity?.reasons?.length === 0 && c.scores.admitted && <div className="text-xs text-gray-400 mt-1">Test passé à distance, sans surveillance. Pour les finalistes, un échange de 10 minutes en visio confirme le niveau (le profil détaillé propose des questions).</div>}
                   </div>
                   {c.revealed && <span className="text-xs bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-full font-medium">Liste finale</span>}
                   <div className="text-2xl font-bold text-gray-900">{c.scores.global}%</div>

@@ -10,7 +10,7 @@ export async function GET(_req, { params }) {
   const { id } = await params
   const db = adminClient()
   const { data: s } = await db.from('scores')
-    .select('score_tech, score_soft, score_lang, score_metier, score_global, admitted, certificates(code), test_sessions(status, invitations(offer_id))')
+    .select('score_tech, score_soft, score_lang, score_metier, score_global, admitted, certificates(code), test_sessions(status, integrity, invitations(offer_id))')
     .eq('session_id', id).maybeSingle()
   if (!s) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
   const cert = Array.isArray(s.certificates) ? s.certificates[0] : s.certificates
@@ -20,6 +20,6 @@ export async function GET(_req, { params }) {
   return NextResponse.json({
     profile, ranking,
     global: s.score_global, tech: s.score_tech, soft: s.score_soft, lang: s.score_lang, metier: s.score_metier,
-    admitted: s.admitted, flagged: s.test_sessions?.status === 'flagged', code: cert?.code || null,
+    admitted: s.admitted, flagged: s.test_sessions?.status === 'flagged', integrity: s.test_sessions?.integrity?.level || 'ok', code: cert?.code || null,
   })
 }

@@ -41,9 +41,8 @@ function Resultats() {
   if (error) return shell(<p className="text-center" style={{ color: 'var(--ink-3)' }}>Résultat introuvable</p>)
   if (!r) return shell(<p className="text-center" style={{ color: 'var(--ink-3)' }}>Calcul de votre résultat…</p>)
 
-  const tone = r.admitted ? 'Félicitations !' : r.flagged ? 'Session signalée' : 'Test terminé'
+  const tone = r.admitted ? 'Félicitations !' : 'Test terminé'
   const sub = r.admitted ? "Vous avez passé le seuil d'admission."
-    : r.flagged ? 'Une activité suspecte (changements d\'onglet ou copier-coller) a été signalée au recruteur.'
     : "Vous n'avez pas atteint le seuil d'admission cette fois."
   const display = { fontFamily: 'var(--font-display), system-ui', letterSpacing: '-0.025em' }
 
@@ -54,6 +53,12 @@ function Resultats() {
         <h1 className="text-3xl font-bold" style={{ ...display, color: 'var(--ink)' }}>{tone}</h1>
         <p className="text-sm mt-1.5" style={{ color: 'var(--ink-2)' }}>{sub}</p>
       </div>
+
+      {r.integrity && r.integrity !== 'ok' && (
+        <p className="text-sm rounded-xl px-4 py-3 mb-6" style={{ background: 'var(--gold-soft)', color: 'var(--gold-deep)' }}>
+          Quelques signaux inhabituels ont été notés pendant votre test (changements d’onglet, collages ou réponses très rapides). Ce n’est pas une sanction : votre score reste valable, et le recruteur pourra simplement vous proposer un court échange pour confirmer vos réponses.
+        </p>
+      )}
 
       <div className="space-y-4 mb-6">
         {[['Technique', r.tech], ['Soft skills', r.soft], ['Langue', r.lang], ['Métier', r.metier]].map(([label, val]) => (

@@ -5,6 +5,9 @@ import CandidateShell from '@/app/components/CandidateShell'
 import { Logo } from '@/app/components/SiteShell'
 
 const CAT_LABELS = { tech: 'Technique', soft: 'Soft skills', lang: 'Langue', metier: 'Métier' }
+// Temps par question selon son type (secondes) : lire un QCM, rédiger une réponse, écrire du code
+const LIMITS = { qcm: 60, open: 180, situation: 180, code: 300 }
+const limitOf = (q) => LIMITS[q?.type] || 90
 
 export default function PasserTest() {
   const { id } = useParams()
@@ -16,7 +19,7 @@ export default function PasserTest() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [timeLeft, setTimeLeft] = useState(null)
-  const [questionTime, setQuestionTime] = useState(90)
+  const [questionTime, setQuestionTime] = useState(60)
   const [tabSwitches, setTabSwitches] = useState(0)
   const [warning, setWarning] = useState('')
   const [pasteCount, setPasteCount] = useState(0)
@@ -28,6 +31,14 @@ export default function PasserTest() {
   const [equipe, setEquipe] = useState(null) // jeton d'un salarié (Team DNA) : pas de nom ni d'email
   const [error, setError] = useState('')
   const sentRef = useRef(false)
+  const answersRef = useRef({})
+  const tabsRef = useRef(0)
+  const pasteRef = useRef(0)
+  const timingsRef = useRef({})
+  const startRef = useRef(0)
+  useEffect(() => { answersRef.current = answers }, [answers])
+  useEffect(() => { tabsRef.current = tabSwitches }, [tabSwitches])
+  useEffect(() => { pasteRef.current = pasteCount }, [pasteCount])
 
   useEffect(() => { try { setEquipe(new URLSearchParams(window.location.search).get('equipe')) } catch (e) {} }, [])
   useEffect(() => { fetchTest() }, [id])
@@ -68,20 +79,33 @@ export default function PasserTest() {
     return () => clearTimeout(timer)
   }, [timeLeft])
 
+  // Chaque question a son propre temps, mesuré avec une échéance (insensible aux onglets en veille).
+  // On ne revient pas en arrière : le temps passé sur une question est enregistré en la quittant.
   useEffect(() => {
     if (questions.length === 0 || !started) return
-    setQuestionTime(90)
+    const q = questions[current]
+    const limit = limitOf(q)
+    startRef.current = Date.now()
+    const deadline = startRef.current + limit * 1000
+    setQuestionTime(limit)
     const timer = setInterval(() => {
-      setQuestionTime(t => {
-        if (t <= 1) {
-          if (current < questions.length - 1) setCurrent(c => c + 1)
-          return 90
-        }
-        return t - 1
-      })
-    }, 1000)
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setQuestionTime(left)
+      if (left <= 0) { clearInterval(timer); next() }
+    }, 250)
     return () => clearInterval(timer)
   }, [current, questions.length, started])
+
+  function leaveQuestion() {
+    const q = questions[current]
+    if (q) timingsRef.current[q.id] = Math.round((Date.now() - startRef.current) / 1000)
+  }
+
+  function next() {
+    leaveQuestion()
+    if (current < questions.length - 1) setCurrent(c => c + 1)
+    else submitTest()
+  }
 
   async function fetchTest() {
     try {
@@ -115,12 +139,13 @@ export default function PasserTest() {
   async function submitTest() {
     if (sentRef.current) return
     sentRef.current = true
+    leaveQuestion()
     setSubmitting(true)
     try {
       const res = await fetch(equipe ? '/api/equipe/submit' : '/api/submit-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(equipe ? { token: equipe, ticket, answers } : { testId: id, ticket, name, email, answers, tabSwitches, pasteCount }),
+        body: JSON.stringify(equipe ? { token: equipe, ticket, answers: answersRef.current } : { testId: id, ticket, name, email, answers: answersRef.current, tabSwitches: tabsRef.current, pasteCount: pasteRef.current, timings: timingsRef.current }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erreur')
@@ -130,6 +155,8 @@ export default function PasserTest() {
       setSubmitting(false)
       setTimeLeft(null)
       setStarted(false)
+      setCurrent(0)
+      timingsRef.current = {}
       setError(e.message || "Impossible d'enregistrer le test")
     }
   }
@@ -154,7 +181,11 @@ export default function PasserTest() {
         <input id="nom" value={name} onChange={e => setName(e.target.value)} className={field} style={fieldStyle} placeholder="Sophie Martin" />
         <label htmlFor="email" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Email</label>
         <input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} className={field} style={fieldStyle} placeholder="sophie@email.com" />
-        <p className="text-xs mb-5" style={{ color: 'var(--ink-3)' }}>Le test est surveillé : changements d'onglet et copier-coller sont signalés au recruteur. Une seule tentative par email.</p>
+        <ul className="text-xs mb-5 space-y-1.5" style={{ color: 'var(--ink-3)', paddingLeft: 16, listStyle: 'disc' }}>
+          <li>Chaque question a son temps : 1 minute pour un QCM, 3 minutes pour une réponse rédigée, 5 minutes pour du code. On ne revient pas en arrière.</li>
+          <li>Le test n’est ni filmé ni enregistré. Les changements d’onglet, les copier-coller et les temps de réponse sont notés et visibles du recruteur, qui peut vous proposer un court échange de confirmation.</li>
+          <li>Une seule tentative par email.</li>
+        </ul>
         </>)}
         {error && <p className="text-sm mb-4" style={{ color: '#B42318' }}>{error}</p>}
         <button type="submit" className="tl-btn tl-btn-gold w-full" style={{ padding: '15px 22px' }}>Commencer le test</button>
@@ -166,7 +197,7 @@ export default function PasserTest() {
   const minutes = Math.floor(timeLeft / 60)
   const seconds = timeLeft % 60
   const progress = ((current + 1) / questions.length) * 100
-  const questionProgress = (questionTime / 90) * 100
+  const questionProgress = (questionTime / limitOf(q)) * 100
 
   return (
     <main className="min-h-screen" style={{ background: 'var(--surface)' }}>
@@ -197,13 +228,13 @@ export default function PasserTest() {
         <div className="flex items-center justify-between mb-4">
           <span className="text-sm font-medium" style={{ color: 'var(--ink-2)' }}>Question {current + 1} sur {questions.length}</span>
           <div className="flex items-center gap-3">
-            <span className="text-sm tabular-nums" style={{ color: questionTime < 20 ? '#B42318' : 'var(--ink-3)' }}>{questionTime} s</span>
+            <span className="text-sm tabular-nums" style={{ color: questionTime < 15 ? '#B42318' : 'var(--ink-3)' }}>{questionTime >= 100 ? `${Math.floor(questionTime / 60)}:${String(questionTime % 60).padStart(2, '0')}` : `${questionTime} s`}</span>
             <span className="tl-chip">{CAT_LABELS[q.category] || q.category}</span>
           </div>
         </div>
 
         <div className="h-1 rounded-full mb-6" style={{ background: 'var(--line)' }}>
-          <div className="h-1 rounded-full transition-all" style={{ width: `${questionProgress}%`, background: questionTime < 20 ? '#D92D20' : 'var(--gold)' }}></div>
+          <div className="h-1 rounded-full transition-all" style={{ width: `${questionProgress}%`, background: questionTime < 15 ? '#D92D20' : 'var(--gold)' }}></div>
         </div>
 
         <div className="tl-card p-6 sm:p-7 mb-6" style={{ boxShadow: '0 18px 48px rgba(11,21,48,.06)' }}>
@@ -240,13 +271,8 @@ export default function PasserTest() {
         </div>
 
         <div className="flex gap-3">
-          {current > 0 && (
-            <button onClick={() => setCurrent(c => c - 1)} className="tl-btn tl-btn-line flex-1">
-              Précédent
-            </button>
-          )}
           {current < questions.length - 1 ? (
-            <button onClick={() => setCurrent(c => c + 1)} className="tl-btn tl-btn-ink flex-1">
+            <button onClick={next} className="tl-btn tl-btn-ink flex-1">
               Suivant
             </button>
           ) : (
