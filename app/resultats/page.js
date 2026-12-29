@@ -28,6 +28,8 @@ function Resultats() {
   const sessionId = useSearchParams().get('s')
   const [r, setR] = useState(null)
   const [error, setError] = useState(false)
+  const [erased, setErased] = useState(false)
+  const [eraseError, setEraseError] = useState('')
 
   useEffect(() => {
     if (!sessionId) { setError(true); return }
@@ -37,8 +39,17 @@ function Resultats() {
       .catch(() => setError(true))
   }, [sessionId])
 
+  async function erase() {
+    if (!window.confirm('Supprimer définitivement vos réponses, vos scores, votre certificat et votre passeport ? Cette action est irréversible : vous ne pourrez plus repasser ce test avec cet email sans repartir de zéro.')) return
+    setEraseError('')
+    const res = await fetch(`/api/result/${sessionId}`, { method: 'DELETE' })
+    if (res.ok) setErased(true)
+    else setEraseError((await res.json().catch(() => ({}))).error || 'Suppression impossible.')
+  }
+
   const shell = (children) => <CandidateShell>{children}</CandidateShell>
   if (error) return shell(<p className="text-center" style={{ color: 'var(--ink-3)' }}>Résultat introuvable</p>)
+  if (erased) return shell(<p className="text-center" style={{ color: 'var(--ink-2)' }}>Vos données ont été supprimées. Merci d’avoir passé ce test.</p>)
   if (!r) return shell(<p className="text-center" style={{ color: 'var(--ink-3)' }}>Calcul de votre résultat…</p>)
 
   const tone = r.admitted ? 'Félicitations !' : 'Test terminé'
@@ -115,6 +126,15 @@ function Resultats() {
         Mon passeport de compétences (à partager)
       </Link>
     )}
+    <div className="tl-rise tl-card p-6 text-sm" style={{ color: 'var(--ink-2)' }}>
+      <h2 className="font-semibold mb-2" style={{ color: 'var(--ink)' }}>Vos données</h2>
+      <p className="mb-3" style={{ color: 'var(--ink-3)' }}>Vous pouvez à tout moment télécharger les données conservées sur cette tentative, ou les supprimer définitivement.</p>
+      <div className="flex flex-wrap gap-3">
+        <a href={`/api/result/${sessionId}/donnees`} className="tl-btn tl-btn-line">Télécharger mes données</a>
+        <button onClick={erase} className="tl-btn tl-btn-line" style={{ color: '#B42318' }}>Supprimer mes données</button>
+      </div>
+      {eraseError && <p className="mt-3" style={{ color: '#B42318' }}>{eraseError}</p>}
+    </div>
     </>
   )
 }

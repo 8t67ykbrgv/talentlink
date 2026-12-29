@@ -23,3 +23,35 @@ export async function GET(_req, { params }) {
     admitted: s.admitted, flagged: s.test_sessions?.status === 'flagged', integrity: s.test_sessions?.integrity?.level || 'ok', code: cert?.code || null,
   })
 }
+
+// Droit à l'effacement : le candidat supprime définitivement sa tentative et ses données associées.
+// Le lien de la page de résultats (identifiant de session non devinable) fait office de preuve d'accès.
+export async function DELETE(_req, { params }) {
+  const { id } = await params
+  const db = adminClient()
+  const { data: sess } = await db.from('test_sessions').select('id, invitation_id, invitations(candidate_id)').eq('id', id).maybeSingle()
+  if (!sess) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
+  const inv = Array.isArray(sess.invitations) ? sess.invitations[0] : sess.invitations
+  try {
+    const { data: scores } = await db.from('scores').select('id').eq('session_id', id)
+    const scoreIds = (scores || []).map(x => x.id)
+    const steps = [
+      scoreIds.length ? db.from('certificates').delete().in('score_id', scoreIds) : null,
+      db.from('scores').delete().eq('session_id', id),
+      db.from('answers').delete().eq('session_id', id),
+    ].filter(Boolean)
+    for (const st of steps) { const { error } = await st; if (error) throw error }
+    for (const st of [db.from('test_sessions').delete().eq('id', id), db.from('invitations').delete().eq('id', sess.invitation_id)]) {
+      const { error } = await st; if (error) throw error
+    }
+    // Le compte candidat n'est supprimé que s'il n'a plus aucune autre tentative.
+    if (inv?.candidate_id) {
+      const { count } = await db.from('invitations').select('id', { count: 'exact', head: true }).eq('candidate_id', inv.candidate_id)
+      if (!count) await db.from('users').delete().eq('id', inv.candidate_id).eq('role', 'candidate')
+    }
+    return NextResponse.json({ deleted: true })
+  } catch (e) {
+    console.error('delete result', e)
+    return NextResponse.json({ error: 'Suppression impossible, réessayez ou contactez-nous.' }, { status: 500 })
+  }
+}
