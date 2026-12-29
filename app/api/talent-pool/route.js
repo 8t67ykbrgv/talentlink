@@ -11,12 +11,14 @@ export async function GET(req) {
   if (r.error) return NextResponse.json({ error: r.error }, { status: r.status })
 
   const { data, error } = await r.db.from('scores')
-    .select('id, session_id, score_tech, score_soft, score_lang, score_metier, score_global, test_sessions(integrity, invitations(users(full_name), job_offers(id, title, metier, specialite)))')
+    .select('id, session_id, score_tech, score_soft, score_lang, score_metier, score_global, test_sessions(integrity, pool_opt_out, invitations(users(full_name), job_offers(id, title, metier, specialite)))')
     .eq('admitted', true)
     .order('score_global', { ascending: false })
   if (error) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
+  // Les candidats qui ont demandé à sortir du Talent Pool n'apparaissent plus.
+  const visible = (data || []).filter(c => !(Array.isArray(c.test_sessions) ? c.test_sessions[0] : c.test_sessions)?.pool_opt_out)
   // Compétences de chaque candidat (regroupées à partir de ses réponses), sans identité.
-  const sessionIds = (data || []).map(c => c.session_id).filter(Boolean)
+  const sessionIds = visible.map(c => c.session_id).filter(Boolean)
   const skillsBySession = {}
   if (sessionIds.length > 0) {
     const { data: ans } = await r.db.from('answers').select('session_id, question_id, score').in('session_id', sessionIds)
@@ -35,7 +37,7 @@ export async function GET(req) {
   // Les identités restent masquées dans le Talent Pool : pseudonyme uniquement.
   const pools = {}
   const candidates = []
-  for (const c of data || []) {
+  for (const c of visible) {
     const inv = Array.isArray(c.test_sessions?.invitations) ? c.test_sessions.invitations[0] : c.test_sessions?.invitations
     const skills = Object.values(skillsBySession[c.session_id] || {}).filter(x => x.max > 0).map(x => ({ name: x.name, group: x.group, pct: Math.round(x.got / x.max * 100) }))
     const offerId = (Array.isArray(inv?.job_offers) ? inv.job_offers[0] : inv?.job_offers)?.id

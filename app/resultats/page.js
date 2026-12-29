@@ -29,15 +29,23 @@ function Resultats() {
   const [r, setR] = useState(null)
   const [error, setError] = useState(false)
   const [erased, setErased] = useState(false)
+  const [optOut, setOptOut] = useState(false)
   const [eraseError, setEraseError] = useState('')
 
   useEffect(() => {
     if (!sessionId) { setError(true); return }
     fetch(`/api/result/${sessionId}`)
       .then(res => res.ok ? res.json() : Promise.reject())
-      .then(setR)
+      .then(d => { setR(d); setOptOut(!!d.poolOptOut) })
       .catch(() => setError(true))
   }, [sessionId])
+
+  async function togglePool() {
+    const next = !optOut
+    const res = await fetch(`/api/result/${sessionId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ poolOptOut: next }) })
+    if (res.ok) setOptOut(next)
+    else setEraseError('Modification impossible, réessayez.')
+  }
 
   async function erase() {
     if (!window.confirm('Supprimer définitivement vos réponses, vos scores, votre certificat et votre passeport ? Cette action est irréversible : vous ne pourrez plus repasser ce test avec cet email sans repartir de zéro.')) return
@@ -128,9 +136,10 @@ function Resultats() {
     )}
     <div className="tl-rise tl-card p-6 text-sm" style={{ color: 'var(--ink-2)' }}>
       <h2 className="font-semibold mb-2" style={{ color: 'var(--ink)' }}>Vos données</h2>
-      <p className="mb-3" style={{ color: 'var(--ink-3)' }}>Vous pouvez à tout moment télécharger les données conservées sur cette tentative, ou les supprimer définitivement.</p>
+      <p className="mb-3" style={{ color: 'var(--ink-3)' }}>Vous pouvez à tout moment télécharger les données conservées sur cette tentative, les supprimer définitivement, ou ne plus apparaître dans le Talent Pool (votre score et votre certificat restent valables).</p>
       <div className="flex flex-wrap gap-3">
         <a href={`/api/result/${sessionId}/donnees`} className="tl-btn tl-btn-line">Télécharger mes données</a>
+        {r.admitted && <button onClick={togglePool} className="tl-btn tl-btn-line">{optOut ? 'Réapparaître dans le Talent Pool' : 'Ne plus apparaître dans le Talent Pool'}</button>}
         <button onClick={erase} className="tl-btn tl-btn-line" style={{ color: '#B42318' }}>Supprimer mes données</button>
       </div>
       {eraseError && <p className="mt-3" style={{ color: '#B42318' }}>{eraseError}</p>}

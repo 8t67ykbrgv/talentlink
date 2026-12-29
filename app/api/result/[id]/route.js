@@ -10,7 +10,7 @@ export async function GET(_req, { params }) {
   const { id } = await params
   const db = adminClient()
   const { data: s } = await db.from('scores')
-    .select('score_tech, score_soft, score_lang, score_metier, score_global, admitted, certificates(code), test_sessions(status, integrity, invitations(offer_id))')
+    .select('score_tech, score_soft, score_lang, score_metier, score_global, admitted, certificates(code), test_sessions(status, integrity, pool_opt_out, invitations(offer_id))')
     .eq('session_id', id).maybeSingle()
   if (!s) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
   const cert = Array.isArray(s.certificates) ? s.certificates[0] : s.certificates
@@ -20,7 +20,7 @@ export async function GET(_req, { params }) {
   return NextResponse.json({
     profile, ranking,
     global: s.score_global, tech: s.score_tech, soft: s.score_soft, lang: s.score_lang, metier: s.score_metier,
-    admitted: s.admitted, flagged: s.test_sessions?.status === 'flagged', integrity: s.test_sessions?.integrity?.level || 'ok', code: cert?.code || null,
+    admitted: s.admitted, poolOptOut: !!s.test_sessions?.pool_opt_out, flagged: s.test_sessions?.status === 'flagged', integrity: s.test_sessions?.integrity?.level || 'ok', code: cert?.code || null,
   })
 }
 
@@ -54,4 +54,16 @@ export async function DELETE(_req, { params }) {
     console.error('delete result', e)
     return NextResponse.json({ error: 'Suppression impossible, réessayez ou contactez-nous.' }, { status: 500 })
   }
+}
+
+// Le candidat choisit de ne plus apparaître (ou de réapparaître) dans le Talent Pool consulté par les recruteurs.
+// Cela ne change ni son score, ni son certificat, ni sa candidature à l'offre pour laquelle il a passé le test.
+export async function PATCH(req, { params }) {
+  const { id } = await params
+  const body = await req.json().catch(() => ({}))
+  if (typeof body.poolOptOut !== 'boolean') return NextResponse.json({ error: 'Requête invalide' }, { status: 400 })
+  const db = adminClient()
+  const { data, error } = await db.from('test_sessions').update({ pool_opt_out: body.poolOptOut }).eq('id', id).select('id').maybeSingle()
+  if (error || !data) return NextResponse.json({ error: 'Introuvable' }, { status: error ? 500 : 404 })
+  return NextResponse.json({ poolOptOut: body.poolOptOut })
 }

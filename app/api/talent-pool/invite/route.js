@@ -16,10 +16,10 @@ export async function POST(req) {
 
     // Candidat (l'email ne quitte jamais le serveur)
     const { data: score } = await db.from('scores')
-      .select('id, test_sessions(invitations(users(id, email, full_name)))')
+      .select('id, test_sessions(pool_opt_out, invitations(users(id, email, full_name)))')
       .eq('id', scoreId).eq('admitted', true).maybeSingle()
     const candidate = score?.test_sessions?.invitations?.users
-    if (!candidate) return NextResponse.json({ error: 'Candidat introuvable' }, { status: 404 })
+    if (!candidate || score?.test_sessions?.pool_opt_out) return NextResponse.json({ error: 'Candidat introuvable' }, { status: 404 })
 
     // Offre + son test
     const company = await getOrCreateCompany(db, r.user)
