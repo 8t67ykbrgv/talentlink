@@ -184,6 +184,7 @@ export default function PasserTest() {
         <ul className="text-xs mb-5 space-y-1.5" style={{ color: 'var(--ink-3)', paddingLeft: 16, listStyle: 'disc' }}>
           <li>Chaque question a son temps : 1 minute pour un QCM, 3 minutes pour une réponse rédigée, 5 minutes pour du code. On ne revient pas en arrière.</li>
           <li>Le test n’est ni filmé ni enregistré. Les changements d’onglet, les copier-coller et les temps de réponse sont notés et visibles du recruteur, qui peut vous proposer un court échange de confirmation.</li>
+          <li>Les réponses rédigées peuvent être corrigées avec l’aide d’une IA, selon une grille de critères. Votre nom et votre email ne lui sont pas transmis. Le recruteur reste responsable de la décision.</li>
           <li>Une seule tentative par email.</li>
         </ul>
         </>)}
@@ -277,7 +278,7 @@ export default function PasserTest() {
             </button>
           ) : (
             <button onClick={submitTest} disabled={submitting} className="tl-btn tl-btn-gold flex-1 disabled:opacity-50">
-              {submitting ? 'Calcul du score…' : 'Terminer le test'}
+              {submitting ? 'Correction en cours, quelques secondes…' : 'Terminer le test'}
             </button>
           )}
         </div>

@@ -12,6 +12,7 @@ function Candidats() {
   const [error, setError] = useState('')
   const [needLogin, setNeedLogin] = useState(false)
   const [open, setOpen] = useState('')
+  const [openW, setOpenW] = useState('')
   const [revealing, setRevealing] = useState(false)
   const [notice, setNotice] = useState('')
 
@@ -95,6 +96,36 @@ function Candidats() {
                     </div>
                   ))}
                 </div>
+                {c.written?.length > 0 && (
+                  <div className="mt-4">
+                    <button onClick={() => setOpenW(openW === c.id ? '' : c.id)} className="text-sm font-medium text-yellow-700 hover:underline">
+                      {openW === c.id ? 'Masquer les réponses rédigées ▴' : `Réponses rédigées et correction (${c.written.length}) ▾`}
+                    </button>
+                    {c.written.some(w => w.feedback?.mode !== 'ia') && <div className="text-xs text-orange-700 mt-1">Certaines réponses n’ont pas pu être corrigées par l’IA : leur note est provisoire, à relire.</div>}
+                    {openW === c.id && (
+                      <div className="mt-3 pt-3 border-t border-gray-100 space-y-4">
+                        <p className="text-xs text-gray-500">La note des réponses rédigées est proposée par une IA à partir d’une grille de critères. C’est une aide à la lecture, pas un verdict : vous gardez la décision.</p>
+                        {c.written.map((w, k) => (
+                          <div key={k} className="text-sm">
+                            <div className="font-medium text-gray-900">{w.question}</div>
+                            <div className="flex items-center gap-2 flex-wrap mt-1">
+                              <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-medium">{w.points}/{w.max} pts</span>
+                              {w.feedback?.mode === 'ia'
+                                ? <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Notée par l’IA{w.feedback.grille === 'generique' ? ' · sans grille spécifique, à relire' : ''}</span>
+                                : <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium">{w.feedback?.raison === 'trop_court' ? 'Réponse trop courte' : 'Note provisoire, à relire'}</span>}
+                              {w.feedback?.manipulation && <span className="text-xs bg-red-50 text-red-700 px-2 py-0.5 rounded-full font-medium">Tentative d’influencer la correction</span>}
+                            </div>
+                            {w.feedback?.justification && <p className="text-gray-600 mt-1">{w.feedback.justification}</p>}
+                            {w.feedback?.couverts?.length > 0 && <p className="text-xs text-gray-500 mt-1">Couvert : {w.feedback.couverts.join(' · ')}</p>}
+                            {w.feedback?.manquants?.length > 0 && <p className="text-xs text-gray-500">Manquant : {w.feedback.manquants.join(' · ')}</p>}
+                            {w.answer ? <blockquote className="mt-2 text-gray-700 border-l-2 border-gray-200 pl-3 whitespace-pre-wrap">{w.answer}</blockquote>
+                              : <p className="text-xs text-gray-400 mt-2">Le texte de la réponse est visible après le dévoilement de la liste finale.</p>}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {c.profile?.skills?.length > 0 && (
                   <div className="mt-4">
                     <button onClick={() => setOpen(open === c.id ? '' : c.id)} className="text-sm font-medium text-yellow-700 hover:underline">

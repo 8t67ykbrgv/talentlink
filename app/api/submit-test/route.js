@@ -4,6 +4,10 @@ import { normalizeWeights } from '@/lib/company'
 import { hasGroups, drawQuestions, readTicket } from '@/lib/draw'
 import { gradeAnswers, CATS } from '@/lib/grade'
 import { assessIntegrity, cleanTimings } from '@/lib/integrity'
+import { aiGradeAll } from '@/lib/ai-grade'
+
+// La correction des réponses libres par l'IA peut prendre quelques secondes.
+export const maxDuration = 60
 
 export async function POST(req) {
   try {
@@ -58,7 +62,8 @@ export async function POST(req) {
 
     // 4. Correction côté serveur
     const timings = cleanTimings(body.timings, questions)
-    const { graded, sums, maxs, pct } = gradeAnswers(questions, answers, timings)
+    const ai = await aiGradeAll(questions, answers, { offerTitle: offer.title })
+    const { graded, sums, maxs, pct } = gradeAnswers(questions, answers, timings, ai)
 
     // Score global pondéré par les critères de l'offre, sur les catégories réellement testées
     const w = normalizeWeights(offer.weights)
