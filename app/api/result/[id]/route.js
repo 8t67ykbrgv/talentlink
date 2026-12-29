@@ -29,11 +29,18 @@ export async function GET(_req, { params }) {
 export async function DELETE(_req, { params }) {
   const { id } = await params
   const db = adminClient()
-  const { data: sess } = await db.from('test_sessions').select('id, invitation_id, invitations(candidate_id)').eq('id', id).maybeSingle()
+  const { data: sess } = await db.from('test_sessions').select('id, invitation_id, invitations(candidate_id, offer_id, users(email))').eq('id', id).maybeSingle()
   if (!sess) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
   const inv = Array.isArray(sess.invitations) ? sess.invitations[0] : sess.invitations
+  const user = Array.isArray(inv?.users) ? inv.users[0] : inv?.users
   try {
-    const { data: scores } = await db.from('scores').select('id').eq('session_id', id)
+    // Aménagement de temps : rattaché à l'email et à l'offre, supprimé en premier tant que l'on connaît l'email.
+    if (user?.email && inv?.offer_id) {
+      const { error } = await db.from('time_accommodations').delete().eq('offer_id', inv.offer_id).eq('email', user.email.toLowerCase())
+      if (error) throw error
+    }
+    const { data: scores, error: scoresError } = await db.from('scores').select('id').eq('session_id', id)
+    if (scoresError) throw scoresError
     const scoreIds = (scores || []).map(x => x.id)
     const steps = [
       scoreIds.length ? db.from('certificates').delete().in('score_id', scoreIds) : null,
@@ -46,8 +53,12 @@ export async function DELETE(_req, { params }) {
     }
     // Le compte candidat n'est supprimé que s'il n'a plus aucune autre tentative.
     if (inv?.candidate_id) {
-      const { count } = await db.from('invitations').select('id', { count: 'exact', head: true }).eq('candidate_id', inv.candidate_id)
-      if (!count) await db.from('users').delete().eq('id', inv.candidate_id).eq('role', 'candidate')
+      const { count, error } = await db.from('invitations').select('id', { count: 'exact', head: true }).eq('candidate_id', inv.candidate_id)
+      if (error) throw error
+      if (count === 0) {
+        const { error: userError } = await db.from('users').delete().eq('id', inv.candidate_id).eq('role', 'candidate')
+        if (userError) throw userError
+      }
     }
     return NextResponse.json({ deleted: true })
   } catch (e) {
