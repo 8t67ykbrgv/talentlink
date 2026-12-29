@@ -48,7 +48,7 @@ function Resultats() {
   }
 
   async function erase() {
-    if (!window.confirm('Supprimer définitivement vos réponses, vos scores, votre certificat et votre passeport ? Cette action est irréversible : vous ne pourrez plus repasser ce test avec cet email sans repartir de zéro.')) return
+    if (!window.confirm('Supprimer définitivement vos réponses, vos scores, votre certificat et votre passeport ? Cette action est irréversible. Elle ne permet pas de repasser ce test : une empreinte chiffrée de votre email, sans vos réponses ni vos scores, est conservée jusqu’à 6 mois après le test.')) return
     setEraseError('')
     const res = await fetch(`/api/result/${sessionId}`, { method: 'DELETE' })
     if (res.ok) setErased(true)
@@ -57,7 +57,7 @@ function Resultats() {
 
   const shell = (children) => <CandidateShell>{children}</CandidateShell>
   if (error) return shell(<p className="text-center" style={{ color: 'var(--ink-3)' }}>Résultat introuvable</p>)
-  if (erased) return shell(<p className="text-center" style={{ color: 'var(--ink-2)' }}>Vos données ont été supprimées. Merci d’avoir passé ce test.</p>)
+  if (erased) return shell(<p className="text-center" style={{ color: 'var(--ink-2)' }}>Vos données ont été supprimées. Seule une empreinte chiffrée de votre email est conservée, jusqu’à 6 mois après le test, pour éviter une deuxième tentative. Merci d’avoir passé ce test.</p>)
   if (!r) return shell(<p className="text-center" style={{ color: 'var(--ink-3)' }}>Calcul de votre résultat…</p>)
 
   const tone = r.admitted ? 'Félicitations !' : 'Test terminé'

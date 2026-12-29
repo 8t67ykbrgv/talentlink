@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { lockRetake } from '@/lib/retake'
 import { adminClient } from '@/lib/supabase-admin'
 import { loadProfile } from '@/lib/profile'
 import { loadPool, rankingFor } from '@/lib/rank'
@@ -29,11 +30,13 @@ export async function GET(_req, { params }) {
 export async function DELETE(_req, { params }) {
   const { id } = await params
   const db = adminClient()
-  const { data: sess } = await db.from('test_sessions').select('id, invitation_id, invitations(candidate_id, offer_id, users(email))').eq('id', id).maybeSingle()
+  const { data: sess } = await db.from('test_sessions').select('id, completed_at, invitation_id, invitations(candidate_id, offer_id, users(email))').eq('id', id).maybeSingle()
   if (!sess) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
   const inv = Array.isArray(sess.invitations) ? sess.invitations[0] : sess.invitations
   const user = Array.isArray(inv?.users) ? inv.users[0] : inv?.users
   try {
+    // Empreinte anti-nouvelle tentative (sans email ni résultat), posée avant tout effacement.
+    if (user?.email && inv?.offer_id) await lockRetake(db, inv.offer_id, user.email, sess.completed_at)
     // Aménagement de temps : rattaché à l'email et à l'offre, supprimé en premier tant que l'on connaît l'email.
     if (user?.email && inv?.offer_id) {
       const { error } = await db.from('time_accommodations').delete().eq('offer_id', inv.offer_id).eq('email', user.email.toLowerCase())

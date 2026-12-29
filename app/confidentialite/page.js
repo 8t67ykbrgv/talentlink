@@ -35,6 +35,7 @@ export default function Page() {
 
       <Section title="Combien de temps ?">
         <p>Durée de conservation : <Fill v={process.env.NEXT_PUBLIC_LEGAL_RETENTION} label="durée de conservation à définir" />. Vous pouvez supprimer vos données à tout moment (voir ci-dessous).</p>
+        <p><b>Après une suppression</b> : pour éviter qu’un même test soit passé deux fois, nous gardons une empreinte chiffrée de votre email, liée à l’offre, pendant 6 mois à compter du passage du test. Elle ne contient ni votre nom, ni vos réponses, ni vos scores, et ne permet pas de lire votre email. Passé ce délai, elle n’est plus utilisée et elle est effacée lors du nettoyage suivant.</p>
       </Section>
 
       <Section title="Vos droits">

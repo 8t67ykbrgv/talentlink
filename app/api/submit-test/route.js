@@ -4,6 +4,7 @@ import { hasGroups, drawQuestions, readTicket } from '@/lib/draw'
 import { gradeAnswers, globalScore } from '@/lib/grade'
 import { assessIntegrity, cleanTimings } from '@/lib/integrity'
 import { aiGradeAll } from '@/lib/ai-grade'
+import { isRetakeLocked } from '@/lib/retake'
 
 // La correction des réponses libres par l'IA peut prendre quelques secondes.
 export const maxDuration = 60
@@ -51,6 +52,9 @@ export async function POST(req) {
       if (!seed) return NextResponse.json({ error: 'Session de test expirée : rechargez la page et recommencez.' }, { status: 400 })
       questions = drawQuestions(allQuestions, seed)
     }
+
+    // Déjà passé, puis données supprimées par le candidat : vérifié avant de recréer quoi que ce soit à son nom.
+    if (await isRetakeLocked(db, offer.id, email)) return NextResponse.json({ error: 'Ce test a déjà été passé avec cet email.' }, { status: 409 })
 
     // 2. Candidat (trouvé ou créé par email)
     let { data: user } = await db.from('users').select('id').eq('email', email).maybeSingle()
