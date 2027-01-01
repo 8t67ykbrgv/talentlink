@@ -1,4 +1,5 @@
 'use client'
+import { catLabel } from '@/lib/pending'
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -40,7 +41,7 @@ function Candidats() {
       return
     }
     if (!ok) { setError(d.error || 'Correction impossible'); return }
-    setNotice(`Note corrigée : score global ${d.global} %${d.certificate === 'revoque' ? ' (certificat révoqué)' : d.certificate === 'emis' ? ' (certificat émis)' : ''}.`)
+    setNotice(`Note enregistrée : score global ${d.global} %${d.certificate === 'revoque' ? ' (certificat révoqué)' : d.certificate === 'emis' ? ' (certificat émis)' : ''}.`)
     load()
   }
 
@@ -93,6 +94,7 @@ function Candidats() {
           <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 mb-6">
             <p className="text-sm text-gray-800 mb-1"><span className="font-semibold">Candidats anonymes.</span> Les identités ne sont dévoilées que pour la liste finale : les {data.offer.shortlistSize} meilleurs scores au-dessus du seuil de {data.offer.threshold}% (à égalité de score avec le dernier retenu, tous sont retenus).</p>
             <p className="text-xs text-gray-500 mb-3">Le dévoilement est définitif et n'est jamais automatique : vous choisissez le moment.</p>
+            {done.some(c => c.pending?.count > 0) && <p className="text-sm text-orange-700 mb-3">Avant de dévoiler, notez les réponses rédigées : {done.filter(c => c.pending?.count > 0).length} candidat(s) ont encore un score provisoire, et la liste finale en dépend.</p>}
             <button onClick={reveal} disabled={revealing} className="bg-yellow-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-yellow-600 transition disabled:opacity-50">{revealing ? 'Dévoilement...' : 'Dévoiler la liste finale'}</button>
             {notice && <p className="text-sm text-green-700 mt-2">{notice}</p>}
           </div>
@@ -136,12 +138,12 @@ function Candidats() {
                     {c.session?.integrity?.reasons?.length === 0 && c.scores.admitted && <div className="text-xs text-gray-400 mt-1">Test passé à distance, sans surveillance. Pour les finalistes, un échange de 10 minutes en visio confirme le niveau (le profil détaillé propose des questions).</div>}
                   </div>
                   {c.revealed && <span className="text-xs bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-full font-medium">Liste finale</span>}
-                  <div className="text-2xl font-bold text-gray-900">{c.scores.global}%</div>
+                  <div className="text-right"><div className="text-2xl font-bold text-gray-900">{c.pending?.none ? '—' : `${c.scores.global}%`}</div>{c.pending?.count > 0 && <div className="text-xs text-orange-700">{c.pending.none ? 'à noter' : 'provisoire'}</div>}</div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-gray-100">
-                  {[['Technique', c.scores.tech, '#0B1530'], ['Soft skills', c.scores.soft, '#F5A524'], ['Langue', c.scores.lang, '#8A97B2'], ['Métier', c.scores.metier, '#C77D0A']].map(([label, val, color]) => (
+                  {[['Technique', c.scores.tech, '#0B1530', 'tech'], ['Soft skills', c.scores.soft, '#F5A524', 'soft'], ['Langue', c.scores.lang, '#8A97B2', 'lang'], ['Métier', c.scores.metier, '#C77D0A', 'metier']].map(([label, val, color, k]) => (
                     <div key={label}>
-                      <div className="flex justify-between text-xs text-gray-500 mb-1"><span>{label}</span><span>{val}%</span></div>
+                      <div className="flex justify-between text-xs text-gray-500 mb-1"><span>{label}</span><span>{catLabel(c.pending, k, val, '%')}</span></div>
                       <div className="h-1.5 bg-gray-100 rounded-full"><div className="h-1.5 rounded-full" style={{ width: `${val}%`, background: color }}></div></div>
                     </div>
                   ))}
@@ -151,32 +153,32 @@ function Candidats() {
                     <button onClick={() => setOpenW(openW === c.id ? '' : c.id)} className="text-sm font-medium text-yellow-700 hover:underline">
                       {openW === c.id ? 'Masquer les réponses rédigées ▴' : `Réponses rédigées et correction (${c.written.length}) ▾`}
                     </button>
-                    {c.written.some(w => w.feedback?.mode !== 'ia') && <div className="text-xs text-orange-700 mt-1">Certaines réponses n’ont pas pu être corrigées par l’IA : leur note est provisoire, à relire.</div>}
+                    {c.pending?.count > 0 && <div className="text-xs text-orange-700 mt-1">{c.pending.count > 1 ? `${c.pending.count} réponses sont à noter : elles ne comptent` : 'Une réponse est à noter : elle ne compte'} pas encore dans le score.</div>}
                     {openW === c.id && (
                       <div className="mt-3 pt-3 border-t border-gray-100 space-y-4">
-                        <p className="text-xs text-gray-500">La note des réponses rédigées est proposée par une IA à partir d’une grille de critères. C’est une aide à la lecture, pas un verdict : vous gardez la décision.</p>
+                        <p className="text-xs text-gray-500">Lisez la réponse, puis choisissez une note : le score se met à jour aussitôt. Quand une IA propose une note, c’est une aide à la lecture, pas un verdict.{!c.revealed && ' Le nom du candidat, les emails, téléphones et liens sont masqués dans le texte ; d’autres détails peuvent rester reconnaissables.'}</p>
                         {c.written.map((w, k) => (
                           <div key={k} className="text-sm">
                             <div className="font-medium text-gray-900">{w.question}</div>
                             <div className="flex items-center gap-2 flex-wrap mt-1">
-                              <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-medium">{w.points}/{w.max} pts</span>
+                              <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-medium">{w.pending ? `${w.max} pts possibles` : `${w.points}/${w.max} pts`}</span>
                               {w.feedback?.mode === 'ia'
                                 ? <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Notée par l’IA{w.feedback.grille === 'generique' ? ' · sans grille spécifique, à relire' : ''}</span>
-                                : <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium">{w.feedback?.raison === 'trop_court' ? 'Réponse trop courte' : 'Note provisoire, à relire'}</span>}
+                                : <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium">{w.pending ? 'À noter' : w.feedback?.override ? 'Notée par un recruteur' : w.feedback?.raison === 'trop_court' ? 'Réponse trop courte' : !w.answer ? 'Sans réponse' : 'Ancienne note automatique, à relire'}</span>}
                               {w.feedback?.manipulation && <span className="text-xs bg-red-50 text-red-700 px-2 py-0.5 rounded-full font-medium">Tentative d’influencer la correction</span>}
                             </div>
-                            {w.feedback?.override && <p className="text-xs text-gray-600 mt-1">Corrigée par un recruteur (note initiale : {w.feedback.override.previous}/{w.max}).</p>}
+                            {w.answer ? <blockquote className="mt-2 text-gray-700 border-l-2 border-gray-200 pl-3 whitespace-pre-wrap">{w.answer}</blockquote>
+                              : <p className="text-xs text-gray-400 mt-2">Le candidat n’a pas répondu.</p>}
+                            {w.feedback?.override && w.feedback.override.previous !== null && <p className="text-xs text-gray-600 mt-1">Corrigée par un recruteur (note initiale : {w.feedback.override.previous}/{w.max}).</p>}
                             <div className="flex items-center gap-1.5 flex-wrap mt-2">
-                              <span className="text-xs text-gray-500 mr-1">Corriger la note :</span>
+                              <span className="text-xs text-gray-500 mr-1">{w.pending ? 'Noter :' : 'Corriger la note :'}</span>
                               {[0, 25, 50, 75, 100].map(pc => (
-                                <button key={pc} disabled={fixing === w.answerId} onClick={() => correct(w, pc)} className={`text-xs px-2 py-1 rounded-lg border ${Math.round(w.points / (w.max || 1) * 100) === pc ? 'bg-yellow-100 border-yellow-300 text-yellow-900 font-medium' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'} disabled:opacity-50`}>{pc} %</button>
+                                <button key={pc} disabled={fixing === w.answerId} onClick={() => correct(w, pc)} className={`text-xs px-2 py-1 rounded-lg border ${!w.pending && (w.feedback?.override ? w.feedback.override.percent : Math.round(w.points / (w.max || 1) * 100)) === pc ? 'bg-yellow-100 border-yellow-300 text-yellow-900 font-medium' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'} disabled:opacity-50`}>{pc} %</button>
                               ))}
                             </div>
                             {w.feedback?.justification && <p className="text-gray-600 mt-1">{w.feedback.justification}</p>}
                             {w.feedback?.couverts?.length > 0 && <p className="text-xs text-gray-500 mt-1">Couvert : {w.feedback.couverts.join(' · ')}</p>}
                             {w.feedback?.manquants?.length > 0 && <p className="text-xs text-gray-500">Manquant : {w.feedback.manquants.join(' · ')}</p>}
-                            {w.answer ? <blockquote className="mt-2 text-gray-700 border-l-2 border-gray-200 pl-3 whitespace-pre-wrap">{w.answer}</blockquote>
-                              : <p className="text-xs text-gray-400 mt-2">Le texte de la réponse est visible après le dévoilement de la liste finale.</p>}
                           </div>
                         ))}
                       </div>

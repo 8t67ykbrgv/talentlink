@@ -2,6 +2,7 @@ import Link from 'next/link'
 import SiteShell, { display } from '@/app/components/SiteShell'
 import { adminClient } from '@/lib/supabase-admin'
 import { loadPool, rankingFor } from '@/lib/rank'
+import { catLabel, pendingFor } from '@/lib/pending'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Vérifier un certificat' }
@@ -18,14 +19,15 @@ async function getCertificate(code) {
   // Classement en direct dans le Talent Pool de l'offre (le même test pour tous les candidats comparés)
   let ranking = null
   try { if (inv?.offer_id && ts?.id) ranking = rankingFor(await loadPool(db, inv.offer_id), ts.id) } catch (e) {}
+  const pending = ts?.id ? (await pendingFor(db, [ts.id]))[ts.id] : null
   return {
-    ranking,
+    ranking, pending,
     code: c.code,
     date: new Date(c.issued_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
     name: inv?.users?.full_name || 'Candidat',
     poste: inv?.job_offers?.title || 'Poste',
     global: sc.score_global,
-    details: [['Technique', sc.score_tech], ['Soft skills', sc.score_soft], ['Langue', sc.score_lang], ['Métier', sc.score_metier]],
+    details: [['Technique', sc.score_tech, 'tech'], ['Soft skills', sc.score_soft, 'soft'], ['Langue', sc.score_lang, 'lang'], ['Métier', sc.score_metier, 'metier']].map(([l, v, k]) => [l, catLabel(pending, k, v, '%')]),
   }
 }
 
@@ -52,12 +54,13 @@ export default async function Page({ params }) {
             </div>
             <div className="text-center mb-6">
               <div className="inline-flex w-20 h-20 rounded-full items-center justify-center text-2xl font-extrabold" style={{ background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', color: '#0B1530' }}>{cert.global}%</div>
-              <p className="text-xs mt-1" style={{ color: 'var(--ink-3)' }}>Score global</p>
+              <p className="text-xs mt-1" style={{ color: 'var(--ink-3)' }}>Score global{cert.pending?.count > 0 ? ' provisoire' : ''}</p>
+              {cert.pending?.count > 0 && <p className="text-xs mt-2" style={{ color: 'var(--ink-2)' }}>{cert.pending.count > 1 ? `${cert.pending.count} réponses rédigées restent` : 'Une réponse rédigée reste'} à noter par le recruteur : le score peut changer.</p>}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
               {cert.details.map(([label, v]) => (
                 <div key={label} className="rounded-xl py-3 text-center" style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}>
-                  <div className="font-bold" style={{ color: 'var(--ink)' }}>{v}%</div>
+                  <div className="font-bold" style={{ color: 'var(--ink)' }}>{v}</div>
                   <div className="text-[11px]" style={{ color: 'var(--ink-3)' }}>{label}</div>
                 </div>
               ))}

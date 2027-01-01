@@ -4,13 +4,14 @@ import Link from 'next/link'
 import { Suspense, useEffect, useState } from 'react'
 import ProfilePanel from '@/app/components/ProfilePanel'
 import ProgressPlan from '@/app/components/ProgressPlan'
+import { catLabel, hasScore } from '@/lib/pending'
 import CandidateShell from '@/app/components/CandidateShell'
 
-function Ring({ value }) {
+function Ring({ value, none }) {
   const r = 70, c = 2 * Math.PI * r
-  const offset = c * (1 - value / 100)
+  const offset = c * (1 - (none ? 0 : value) / 100)
   return (
-    <svg width="180" height="180" viewBox="0 0 180 180" style={{ '--tl-circ': c, '--tl-offset': offset }} role="img" aria-label={`Score global ${value} %`}>
+    <svg width="180" height="180" viewBox="0 0 180 180" style={{ '--tl-circ': c, '--tl-offset': offset }} role="img" aria-label={none ? 'Score en attente' : `Score global ${value} %`}>
       <defs>
         <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#FBBF24" /><stop offset="100%" stopColor="#D97706" />
@@ -19,7 +20,7 @@ function Ring({ value }) {
       <circle cx="90" cy="90" r={r} fill="none" stroke="#E9ECF3" strokeWidth="12" />
       <circle className="tl-ring" cx="90" cy="90" r={r} fill="none" stroke="url(#g)" strokeWidth="12" strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={offset} transform="rotate(-90 90 90)" />
-      <text x="90" y="101" textAnchor="middle" fill="#0B1530" fontSize="38" fontWeight="700" style={{ fontFamily: 'var(--font-display), system-ui' }}>{value} %</text>
+      <text x="90" y="101" textAnchor="middle" fill="#0B1530" fontSize="38" fontWeight="700" style={{ fontFamily: 'var(--font-display), system-ui' }}>{none ? '—' : `${value} %`}</text>
     </svg>
   )
 }
@@ -61,17 +62,26 @@ function Resultats() {
   if (!r) return shell(<p className="text-center" style={{ color: 'var(--ink-3)' }}>Calcul de votre résultat…</p>)
 
   const tone = r.admitted ? 'Félicitations !' : 'Test terminé'
-  const sub = r.admitted ? "Vous avez passé le seuil d'admission."
+  const wait = r.pending
+  const sub = wait?.none ? 'Vos réponses doivent être lues par le recruteur avant qu’un score soit calculé.'
+    : r.admitted ? "Vous avez passé le seuil d'admission."
+    : wait?.count > 0 ? "Votre score provisoire est sous le seuil d'admission."
     : "Vous n'avez pas atteint le seuil d'admission cette fois."
   const display = { fontFamily: 'var(--font-display), system-ui', letterSpacing: '-0.025em' }
 
   return shell(<>
     <div className="tl-rise tl-card p-7 sm:p-8" style={{ boxShadow: '0 24px 60px rgba(11,21,48,.08)' }}>
       <div className="text-center mb-7">
-        <div className="flex justify-center mb-3"><Ring value={r.global} /></div>
+        <div className="flex justify-center mb-3"><Ring value={r.global} none={wait?.none} /></div>
         <h1 className="text-3xl font-bold" style={{ ...display, color: 'var(--ink)' }}>{tone}</h1>
         <p className="text-sm mt-1.5" style={{ color: 'var(--ink-2)' }}>{sub}</p>
       </div>
+
+      {wait?.count > 0 && (
+        <p className="text-sm rounded-xl px-4 py-3 mb-6" style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}>
+          <b>Score provisoire.</b> {wait.count > 1 ? `${wait.count} de vos réponses rédigées ne sont pas encore notées : elles ne comptent` : 'Une de vos réponses rédigées n’est pas encore notée : elle ne compte'} pas dans ce score. Il pourra monter ou descendre quand le recruteur les aura lues{r.code ? ', et votre certificat avec lui' : ''}. Gardez le lien de cette page pour suivre la mise à jour.
+        </p>
+      )}
 
       {r.integrity && r.integrity !== 'ok' && (
         <p className="text-sm rounded-xl px-4 py-3 mb-6" style={{ background: 'var(--gold-soft)', color: 'var(--gold-deep)' }}>
@@ -80,11 +90,11 @@ function Resultats() {
       )}
 
       <div className="space-y-4 mb-6">
-        {[['Technique', r.tech], ['Soft skills', r.soft], ['Langue', r.lang], ['Métier', r.metier]].map(([label, val]) => (
+        {[['Technique', r.tech, 'tech'], ['Soft skills', r.soft, 'soft'], ['Langue', r.lang, 'lang'], ['Métier', r.metier, 'metier']].map(([label, val, k]) => (
           <div key={label}>
             <div className="flex justify-between text-sm mb-1.5">
               <span style={{ color: 'var(--ink-2)' }}>{label}</span>
-              <span className="font-semibold" style={{ color: 'var(--ink)' }}>{val} %</span>
+              <span className="font-semibold" style={{ color: hasScore(wait, k) ? 'var(--ink)' : 'var(--ink-3)' }}>{catLabel(wait, k, val)}</span>
             </div>
             <div className="h-2 rounded-full" style={{ background: 'var(--surface)' }}>
               <div className="h-2 rounded-full" style={{ width: `${val}%`, background: 'linear-gradient(90deg,#F5A524,#FBBF24)', transition: 'width 1s ease' }}></div>
@@ -98,7 +108,7 @@ function Resultats() {
           <div className="text-sm font-semibold mb-2" style={{ color: 'var(--gold-deep)' }}>Votre classement</div>
           {r.ranking.available ? (
             <div className="space-y-1.5 text-sm" style={{ color: 'var(--ink-2)' }}>
-              {[['global', 'Général'], ['tech', 'Technique'], ['soft', 'Soft skills'], ['lang', 'Langue'], ['metier', 'Métier']].filter(([k]) => r.ranking[k]).map(([k, label]) => (
+              {[['global', 'Général'], ['tech', 'Technique'], ['soft', 'Soft skills'], ['lang', 'Langue'], ['metier', 'Métier']].filter(([k]) => r.ranking[k] && (k === 'global' || hasScore(wait, k))).map(([k, label]) => (
                 <div key={k} className="flex justify-between gap-3">
                   <span>{label}</span>
                   <span className="font-semibold text-right" style={{ color: 'var(--ink)' }}>{r.ranking[k].rank === 1 ? '1er' : `${r.ranking[k].rank}e`} sur {r.ranking.total}{r.ranking[k].percentile !== null ? ` · mieux que ${r.ranking[k].percentile}\u00A0%` : ''}</span>

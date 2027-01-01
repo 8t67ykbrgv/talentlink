@@ -1,4 +1,5 @@
 'use client'
+import { catLabel, hasScore } from '@/lib/pending'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
@@ -164,6 +165,7 @@ export default function TalentPool() {
             {filtered.map(c => {
               const user = c.test_sessions?.invitations?.users
               const offer = c.test_sessions?.invitations?.job_offers
+              const axes = [['Technique', c.score_tech, 'tech'], ['Soft skills', c.score_soft, 'soft'], ['Langue', c.score_lang, 'lang'], ['Métier', c.score_metier, 'metier']].filter(([, , k]) => hasScore(c.pending, k))
               const initials = user?.full_name?.split(' ').pop()?.slice(0, 2) || '?'
               return (
                 <div key={c.id} className="bg-white rounded-2xl border border-gray-200 p-6 hover:border-yellow-300 hover:shadow-lg transition">
@@ -175,6 +177,7 @@ export default function TalentPool() {
                       <div className="flex items-center gap-3 flex-wrap">
                         <span className="font-semibold text-gray-900">{user?.full_name || 'Candidat'}</span>
                         <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">Certifié</span>
+                        {c.pending?.count > 0 && <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-medium" title="Des réponses rédigées ne sont pas encore notées : elles ne comptent pas dans ce score.">Score provisoire</span>}
                         {c.integrity === 'attention' && <span className="text-xs bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-full font-medium" title="Quelques signaux notés pendant le test (onglets, collages, rapidité). Confirmer par un court échange.">À confirmer en visio</span>}
                         {c.integrity === 'alerte' && <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium" title="Plusieurs signaux notés pendant le test. Confirmer par un échange avant de décider.">Signaux forts : confirmer en visio</span>}
                       </div>
@@ -194,19 +197,14 @@ export default function TalentPool() {
                         </div>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 max-w-full overflow-hidden mx-auto sm:mx-0"><div className="text-2xl font-bold text-gray-900">{c.score_global}%</div><RadarChart scores={{
-  'Technique': c.score_tech,
-  'Soft skills': c.score_soft,
-  'Langue': c.score_lang,
-  'Métier': c.score_metier
-}} size={160} /></div>
+                    <div className="flex items-center gap-2 max-w-full overflow-hidden mx-auto sm:mx-0"><div className="text-2xl font-bold text-gray-900">{c.score_global}%</div>{axes.length >= 3 && <RadarChart scores={Object.fromEntries(axes.map(([l, v]) => [l, v]))} size={160} />}</div>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-gray-100">
-                    {[['Technique', c.score_tech, '#0B1530'], ['Soft skills', c.score_soft, '#F5A524'], ['Langue', c.score_lang, '#8A97B2'], ['Métier', c.score_metier, '#C77D0A']].map(([label, val, color]) => (
+                    {[['Technique', c.score_tech, '#0B1530', 'tech'], ['Soft skills', c.score_soft, '#F5A524', 'soft'], ['Langue', c.score_lang, '#8A97B2', 'lang'], ['Métier', c.score_metier, '#C77D0A', 'metier']].map(([label, val, color, k]) => (
                       <div key={label}>
                         <div className="flex justify-between text-xs text-gray-500 mb-1">
-                          <span>{label}</span><span>{val}%</span>
+                          <span>{label}</span><span>{catLabel(c.pending, k, val, '%')}</span>
                         </div>
                         <div className="h-1.5 bg-gray-100 rounded-full">
                           <div className="h-1.5 rounded-full" style={{ width: `${val}%`, background: color }}></div>

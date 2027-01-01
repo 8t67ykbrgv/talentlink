@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { requireRecruiter } from '@/lib/require-recruiter'
 import { getOrCreateCompany } from '@/lib/company'
-import { CATS, globalScore } from '@/lib/grade'
+import { globalScore } from '@/lib/grade'
+import { isPending, tally } from '@/lib/pending'
 
 export const dynamic = 'force-dynamic'
 const one = (x) => (Array.isArray(x) ? x[0] : x)
@@ -31,16 +32,15 @@ export async function PATCH(req, { params }) {
   if (!offer || offer.company_id !== company.id) return NextResponse.json({ error: 'Réponse introuvable' }, { status: 404 })
 
   const newPoints = Math.round(q.points * percent / 100)
-  const { data: all } = await r.db.from('answers').select('id, score, questions(category, points)').eq('session_id', ans.session_id)
-  const sums = {}, maxs = {}
-  CATS.forEach(c => { sums[c] = 0; maxs[c] = 0 })
-  ;(all || []).forEach(a => {
-    const qq = one(a.questions); if (!qq || !CATS.includes(qq.category)) return
-    sums[qq.category] += a.id === ans.id ? newPoints : a.score
-    maxs[qq.category] += qq.points
-  })
-  const pct = {}
-  CATS.forEach(c => { pct[c] = maxs[c] > 0 ? Math.round(sums[c] / maxs[c] * 100) : 0 })
+  // Une réponse encore « à noter » n'a pas de note précédente.
+  const previous = ans.ai_feedback?.override ? ans.ai_feedback.override.previous : isPending(ans.ai_feedback) ? null : ans.score
+  const feedback = { ...(ans.ai_feedback || { v: 1 }), override: { points: newPoints, percent, previous, at: new Date().toISOString() } }
+  const { data: all, error: allError } = await r.db.from('answers').select('id, score, ai_feedback, questions(category, points)').eq('session_id', ans.session_id)
+  if (allError || !all?.length) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
+  const { sums, maxs, pct, pending } = tally(all.filter(a => one(a.questions)).map(a => ({
+    category: one(a.questions).category, points: one(a.questions).points,
+    score: a.id === ans.id ? newPoints : a.score, feedback: a.id === ans.id ? feedback : a.ai_feedback,
+  })))
   const global = globalScore(sums, maxs, pct, offer.weights)
   const admitted = global >= offer.threshold
 
@@ -51,8 +51,6 @@ export async function PATCH(req, { params }) {
     return NextResponse.json({ needConfirm: true, error: `Avec cette note, le candidat passe à ${global} %, sous le seuil de ${offer.threshold} %. Son certificat, déjà émis, serait révoqué.` }, { status: 409 })
   }
 
-  const previous = ans.ai_feedback?.override?.previous ?? ans.score
-  const feedback = { ...(ans.ai_feedback || { v: 1 }), override: { points: newPoints, percent, previous, at: new Date().toISOString() } }
   const { error: e1 } = await r.db.from('answers').update({ score: newPoints, ai_feedback: feedback }).eq('id', ans.id)
   if (e1) return NextResponse.json({ error: 'Correction impossible' }, { status: 500 })
   const { error: e2 } = await r.db.from('scores').update({ score_tech: pct.tech, score_soft: pct.soft, score_lang: pct.lang, score_metier: pct.metier, score_global: global, admitted }).eq('id', score.id)
@@ -61,5 +59,5 @@ export async function PATCH(req, { params }) {
   let certificate = null
   if (admitted && !cert) { const { data: c } = await r.db.from('certificates').insert({ score_id: score.id }).select('code').single(); certificate = c ? 'emis' : null }
   if (!admitted && cert) { await r.db.from('certificates').delete().eq('id', cert.id); certificate = 'revoque' }
-  return NextResponse.json({ global, admitted, certificate })
+  return NextResponse.json({ global, admitted, certificate, remaining: pending.count })
 }

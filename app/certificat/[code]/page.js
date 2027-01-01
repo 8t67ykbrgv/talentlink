@@ -22,6 +22,7 @@ export default function Page() {
 
 function Certificat({ data }) {
   const { name, poste, global, tech, soft, lang, metier, code } = data
+  const waiting = data.pending?.count > 0
   const date = new Date(data.issued_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
   async function downloadPDF() {
@@ -86,7 +87,7 @@ function Certificat({ data }) {
     doc.setTextColor(180, 180, 180)
     doc.setFontSize(9)
     doc.setFont('helvetica', 'normal')
-    doc.text('Score global', 148.5, 145, { align: 'center' })
+    doc.text(waiting ? 'Score global provisoire à la date du certificat (réponses rédigées encore à noter). Score à jour : scannez le code.' : 'Score global', 148.5, 145, { align: 'center' })
 
     // Scores détaillés
     const details = [['Technique', tech], ['Soft skills', soft], ['Langue', lang], ['Métier', metier]].filter(([, v]) => v > 0)
@@ -165,7 +166,7 @@ function Certificat({ data }) {
             }}>
               <span style={{ color: '#0F172A', fontSize: 22, fontWeight: 800 }}>{global}%</span>
             </div>
-            <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11 }}>Score global</div>
+            <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11 }}>{waiting ? 'Score global provisoire : des réponses rédigées restent à noter' : 'Score global'}</div>
           </div>
 
           {/* Scores détaillés */}

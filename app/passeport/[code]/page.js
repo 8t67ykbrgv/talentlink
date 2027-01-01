@@ -33,8 +33,9 @@ export default function Passeport() {
       <p className="text-sm mt-1 mb-6" style={{ color: 'var(--ink-3)' }}>Évalué le {date}</p>
       <div className="flex items-end gap-3 mb-5">
         <span className="text-6xl font-bold" style={{ ...display, color: 'var(--ink)' }}>{p.global} %</span>
-        <span className="text-sm pb-2" style={{ color: 'var(--ink-2)' }}>score global</span>
+        <span className="text-sm pb-2" style={{ color: 'var(--ink-2)' }}>score global{p.pending?.count > 0 ? ' provisoire' : ''}</span>
       </div>
+      {p.pending?.count > 0 && <p className="text-sm mb-4" style={{ color: 'var(--ink-2)' }}>{p.pending.count > 1 ? `${p.pending.count} réponses rédigées restent` : 'Une réponse rédigée reste'} à noter par le recruteur : ce score peut changer.</p>}
       <div className="grid grid-cols-2 gap-3">
         {cats.map(([l, v]) => (
           <div key={l} className="rounded-xl p-3" style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}>

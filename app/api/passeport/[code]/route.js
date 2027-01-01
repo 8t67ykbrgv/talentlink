@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase-admin'
 import { loadProfile } from '@/lib/profile'
+import { pendingFor } from '@/lib/pending'
 
 export const dynamic = 'force-dynamic'
 const one = (x) => (Array.isArray(x) ? x[0] : x)
@@ -21,6 +22,6 @@ export async function GET(_req, { params }) {
   return NextResponse.json({
     code: c.code, issued_at: c.issued_at, name: one(inv?.users)?.full_name || 'Candidat',
     global: sc.score_global, tech: sc.score_tech, soft: sc.score_soft, lang: sc.score_lang, metier: sc.score_metier,
-    profile,
+    profile, pending: sc.session_id ? (await pendingFor(db, [sc.session_id]))[sc.session_id] : null,
   })
 }

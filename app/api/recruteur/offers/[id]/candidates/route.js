@@ -3,6 +3,8 @@ import { requireRecruiter } from '@/lib/require-recruiter'
 import { getOrCreateCompany } from '@/lib/company'
 import { loadProfile } from '@/lib/profile'
 import { alias } from '@/lib/alias'
+import { answersOf, isPending, tally } from '@/lib/pending'
+import { maskIdentity } from '@/lib/mask'
 
 export const dynamic = 'force-dynamic'
 const one = (x) => (Array.isArray(x) ? x[0] : x)
@@ -23,19 +25,31 @@ export async function GET(req, { params }) {
     .eq('offer_id', id).order('created_at', { ascending: false })
   if (error) return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 })
 
-  // Réponses rédigées : note, justification de l'IA ou mention « règle provisoire ». Le texte brut n'est
-  // montré qu'après le dévoilement, car une réponse libre peut contenir des éléments identifiants.
+  // Réponses rédigées : le recruteur doit pouvoir les lire pour les noter. Avant le dévoilement, le nom du
+  // candidat, les emails, téléphones et liens y sont masqués ; le texte complet vient après.
   const sids = (data || []).map(i => one(i.test_sessions)?.id).filter(Boolean)
-  const { data: wr } = sids.length
-    ? await r.db.from('answers').select('id, session_id, score, content, ai_feedback, questions(content, points, type)').in('session_id', sids).not('ai_feedback', 'is', null)
-    : { data: [] }
-  const writtenBy = {}
-  ;(wr || []).forEach(x => { (writtenBy[x.session_id] ||= []).push(x) })
+  let all
+  try { all = await answersOf(r.db, sids, 'id, session_id, score, content, ai_feedback, questions(content, points, type, category, position)') }
+  catch (e) { console.error('candidates answers', e); return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 }) }
+  const writtenBy = {}, rowsBy = {}
+  for (const x of all) {
+    const q = one(x.questions); if (!q) continue
+    ;(rowsBy[x.session_id] ||= []).push({ category: q.category, points: q.points, score: x.score, feedback: x.ai_feedback })
+    if (q.type !== 'qcm') (writtenBy[x.session_id] ||= []).push({ ...x, q })
+  }
+  Object.values(writtenBy).forEach(l => l.sort((a, b) => a.q.position - b.q.position))
 
   const candidates = await Promise.all((data || []).map(async i => {
     const s = one(i.test_sessions); const sc = s && one(s.scores)
+    const who = { name: one(i.users)?.full_name }
+    const show = (t) => (i.revealed_at ? (t ?? null) : maskIdentity(t, who))
     return {
-      written: (writtenBy[s?.id] || []).map(x => ({ answerId: x.id, question: one(x.questions)?.content || '', type: one(x.questions)?.type, points: x.score, max: one(x.questions)?.points || 0, feedback: x.ai_feedback, answer: i.revealed_at ? (x.content?.value ?? null) : null })),
+      written: (writtenBy[s?.id] || []).map(x => ({
+        answerId: x.id, question: x.q.content, type: x.q.type, points: x.score, max: x.q.points, pending: isPending(x.ai_feedback),
+        feedback: x.ai_feedback ? { ...x.ai_feedback, justification: show(x.ai_feedback.justification), couverts: (x.ai_feedback.couverts || []).map(show), manquants: (x.ai_feedback.manquants || []).map(show) } : null,
+        answer: show(x.content?.value),
+      })),
+      pending: tally(rowsBy[s?.id] || []).pending,
       id: i.id, sessionId: s?.id || null, profile: s?.id ? await loadProfile(r.db, s.id) : null, revealed: !!i.revealed_at,
       name: i.revealed_at ? one(i.users)?.full_name : alias(i.id), email: i.revealed_at ? one(i.users)?.email : null, invitation: i.status,
       session: s ? { status: s.status, tabSwitches: s.tab_switches, pasteCount: s.paste_count, integrity: s.integrity || { level: s.status === 'flagged' ? 'alerte' : 'ok', reasons: [] }, completedAt: s.completed_at } : null,

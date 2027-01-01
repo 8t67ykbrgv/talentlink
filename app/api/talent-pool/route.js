@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireRecruiter } from '@/lib/require-recruiter'
 import { alias } from '@/lib/alias'
 import { loadPool, rankingFor } from '@/lib/rank'
+import { answersOf, isPending, tally } from '@/lib/pending'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,14 +20,18 @@ export async function GET(req) {
   const visible = (data || []).filter(c => !(Array.isArray(c.test_sessions) ? c.test_sessions[0] : c.test_sessions)?.pool_opt_out)
   // Compétences de chaque candidat (regroupées à partir de ses réponses), sans identité.
   const sessionIds = visible.map(c => c.session_id).filter(Boolean)
-  const skillsBySession = {}
+  const skillsBySession = {}, rowsBySession = {}
   if (sessionIds.length > 0) {
-    const { data: ans } = await r.db.from('answers').select('session_id, question_id, score').in('session_id', sessionIds)
-    const qIds = [...new Set((ans || []).map(a => a.question_id))]
+    let ans
+    try { ans = await answersOf(r.db, sessionIds, 'id, session_id, question_id, score, ai_feedback') }
+    catch (e) { console.error('talent-pool answers', e); return NextResponse.json({ error: 'Lecture impossible' }, { status: 500 }) }
+    const qIds = [...new Set(ans.map(a => a.question_id))]
     const { data: qs } = qIds.length ? await r.db.from('questions').select('id, category, points, options').in('id', qIds) : { data: [] }
     const qById = Object.fromEntries((qs || []).map(q => [q.id, q]))
-    for (const a of ans || []) {
+    for (const a of ans) {
       const q = qById[a.question_id]
+      if (q) (rowsBySession[a.session_id] ||= []).push({ category: q.category, points: q.points, score: a.score, feedback: a.ai_feedback })
+      if (isPending(a.ai_feedback)) continue
       const skill = q && q.options && typeof q.options === 'object' ? q.options.skill : null
       if (!skill) continue
       const m = (skillsBySession[a.session_id] ||= {})
@@ -47,7 +52,7 @@ export async function GET(req) {
       ranking = rankingFor(pools[offerId], c.session_id)
     }
     const integrity = c.test_sessions?.integrity?.level || 'ok'
-    candidates.push({ ...c, skills, ranking, integrity, test_sessions: { invitations: { job_offers: inv?.job_offers, users: { full_name: alias(c.session_id || c.id) } } } })
+    candidates.push({ ...c, pending: tally(rowsBySession[c.session_id] || []).pending, skills, ranking, integrity, test_sessions: { invitations: { job_offers: inv?.job_offers, users: { full_name: alias(c.session_id || c.id) } } } })
   }
   return NextResponse.json({ candidates })
 }

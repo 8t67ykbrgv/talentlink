@@ -23,13 +23,13 @@ export default function Page() {
       </Section>
 
       <Section title="Correction assistée par intelligence artificielle">
-        <p>Les réponses rédigées (questions ouvertes, mises en situation, code) peuvent être corrigées avec l’aide d’une IA, à partir d’une grille de critères. Votre nom et votre email ne lui sont pas transmis, seulement la question, la grille et votre réponse. Le recruteur voit la note proposée, sa justification, et peut la corriger.</p>
+        <p>Les réponses rédigées (questions ouvertes, mises en situation, code) peuvent être corrigées avec l’aide d’une IA, à partir d’une grille de critères. Votre nom et votre email ne lui sont pas transmis, seulement la question, la grille et votre réponse. Le recruteur voit la note proposée, sa justification, et peut la corriger. Une réponse que ni l’IA ni le recruteur n’a notée ne compte pas dans le score.</p>
         <p>L’admission au Talent Pool et la délivrance d’un certificat reposent sur un score calculé automatiquement par rapport à un seuil défini par l’offre. La décision de recruter reste prise par une personne. Pour contester une note, écrivez-nous : une personne la réexaminera.</p>
         <p>Les signaux de passation (onglets, copier-coller, vitesse de réponse) donnent un indicateur à confirmer, jamais un refus automatique : ils servent au recruteur à décider s’il veut un échange de confirmation.</p>
       </Section>
 
       <Section title="Qui voit vos données ?">
-        <p>Dans l’espace du recruteur de l’offre, votre profil est d’abord présenté sans identité ; votre identité est communiquée à l’entreprise lorsque le recruteur dévoile la liste finale. Dans le Talent Pool, les recruteurs voient un pseudonyme et vos résultats, jamais votre email : s’ils vous invitent à un test, l’invitation part de notre serveur.</p>
+        <p>Dans l’espace du recruteur de l’offre, votre profil est d’abord présenté sans identité ; votre identité est communiquée à l’entreprise lorsque le recruteur dévoile la liste finale. Il peut lire vos réponses rédigées avant ce dévoilement pour les noter : votre nom, les emails, numéros de téléphone et liens y sont masqués automatiquement, mais d’autres détails que vous auriez écrits peuvent rester reconnaissables. Dans le Talent Pool, les recruteurs voient un pseudonyme et vos résultats, jamais votre email : s’ils vous invitent à un test, l’invitation part de notre serveur.</p>
         <p>Nos prestataires techniques : Supabase (base de données, Union européenne), Vercel (hébergement du site), Resend (envoi d’emails), Anthropic (correction assistée par IA). Transferts hors Union européenne et garanties : <Fill v={process.env.NEXT_PUBLIC_LEGAL_TRANSFERS} label="à documenter avec un juriste (clauses contractuelles, contrats de sous-traitance)" />.</p>
       </Section>
 

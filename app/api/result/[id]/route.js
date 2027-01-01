@@ -3,6 +3,7 @@ import { lockRetake } from '@/lib/retake'
 import { adminClient } from '@/lib/supabase-admin'
 import { loadProfile } from '@/lib/profile'
 import { loadPool, rankingFor } from '@/lib/rank'
+import { pendingFor } from '@/lib/pending'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,7 @@ export async function GET(_req, { params }) {
   const inv = Array.isArray(s.test_sessions?.invitations) ? s.test_sessions.invitations[0] : s.test_sessions?.invitations
   const ranking = inv?.offer_id && s.test_sessions?.status === 'completed' ? rankingFor(await loadPool(db, inv.offer_id), id) : null
   return NextResponse.json({
-    profile, ranking,
+    profile, ranking, pending: (await pendingFor(db, [id]))[id],
     global: s.score_global, tech: s.score_tech, soft: s.score_soft, lang: s.score_lang, metier: s.score_metier,
     admitted: s.admitted, poolOptOut: !!s.test_sessions?.pool_opt_out, flagged: s.test_sessions?.status === 'flagged', integrity: s.test_sessions?.integrity?.level || 'ok', code: cert?.code || null,
   })

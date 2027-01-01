@@ -83,14 +83,15 @@ export async function POST(req) {
     // Plafonds de coût : au-delà, le test est accepté mais les réponses libres ne partent pas vers l'IA.
     const capped = await overCaps(db, offer.id)
     const ai = await aiGradeAll(questions, answers, { offerTitle: offer.title, skipReason: capped ? 'plafond_atteint' : null })
-    const { graded, sums, maxs, pct } = gradeAnswers(questions, answers, timings, ai)
+    const { graded, sums, maxs, pct, pending } = gradeAnswers(questions, answers, timings, ai)
 
     const global = globalScore(sums, maxs, pct, offer.weights)
 
     // L'indicateur de confiance est un signal pour le recruteur : il ne décide pas de l'admission.
     const integrity = assessIntegrity({ tabSwitches, pasteCount, timings, questions, answers })
     const flagged = integrity.level === 'alerte'
-    const admitted = global >= offer.threshold
+    // Si tout reste à noter, il n'y a pas encore de score : pas d'admission automatique.
+    const admitted = !pending.none && global >= offer.threshold
 
     // 5. Enregistrement
     const { data: session, error: sErr } = await db.from('test_sessions').insert({
